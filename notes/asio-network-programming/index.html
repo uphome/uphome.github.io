@@ -142,7 +142,7 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
 <p>buffer也有可能不是连续的，是封装了指向内存的指针和该内存块的大小。</p>
 </blockquote>
 <p>asio提出了<strong>MutableBufferSequence和ConstBufferSequence</strong>概念，他们是由多个asio::mutable_buffer和asio::const_buffer组成的。</p>
-<p>可以理解为MutableBufferSequence的数据结构为**<code>std::vector&lt;asio::mutable_buffer&gt;</code>**。这就将离散的空间组合起来了，增大了内存利用率。</p>
+<p>可以理解为MutableBufferSequence的数据结构为<strong><code>std::vector&lt;asio::mutable_buffer&gt;</code></strong>。这就将离散的空间组合起来了，增大了内存利用率。</p>
 <p><strong>vector存放的对象包括一个指向buffer的指针以及每个buffer的大小。</strong></p>
 <p><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"> <span class="function">asio::const_buffer <span class="title">asio_buf</span><span class="params">(buf.data(),buf.size())</span></span>;</span><br><span class="line"><span class="comment">//利用构造函数，第一个是指针，第二个是大小</span></span><br></pre></td></tr></table></figure></p>
 <p><img src="/images/notes/asio-network-programming/3-5c499a57a46a.webp" alt="插图"></p>
@@ -164,7 +164,7 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
 <p>这是C++ 中<strong>最常用且最安全的显式类型转换运算符</strong>。用于在兼容类型之间进行转换。它提供了编译时的类型检查。</p>
 <p><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">NewType new_value = <span class="keyword">static_cast</span>&lt;NewType&gt;(expression);</span><br></pre></td></tr></table></figure></p>
 <h4 id="size-t">size_t</h4>
-<p>是<strong>无符号整数类型</strong>，用于表示对象的**大小（字节数）**或数组的索引。</p>
+<p>是<strong>无符号整数类型</strong>，用于表示对象的<strong>大小（字节数）</strong>或数组的索引。</p>
 <hr>
 <h2 id="同步读写接口">同步读写接口</h2>
 <h3 id="写">写</h3>
@@ -173,7 +173,7 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
 <p><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">write_to_socket</span><span class="params">(asio::ip::tcp::socket &amp;sock)</span> </span>&#123;</span><br><span class="line">     std::string buf = <span class="string">&quot;hello world&quot;</span>;</span><br><span class="line">     <span class="comment">//总共写了多少数据</span></span><br><span class="line">     std::<span class="type">size_t</span> total_bytes_written = <span class="number">0</span>;</span><br><span class="line">     <span class="comment">//循环写入</span></span><br><span class="line">     <span class="comment">//write_some返回每次写入的字节数</span></span><br><span class="line">     <span class="comment">//粘包，缓存区不足，客户端的socket在接受小包的时候，会凑齐大包再给客户端</span></span><br><span class="line">     <span class="keyword">while</span> (total_bytes_written!=buf.<span class="built_in">length</span>()) &#123;</span><br><span class="line">         <span class="comment">//发送数据</span></span><br><span class="line">         total_bytes_written += sock.<span class="built_in">write_some</span>(asio::<span class="built_in">buffer</span>(buf.<span class="built_in">data</span>() + total_bytes_written,</span><br><span class="line">         buf.<span class="built_in">length</span>() - total_bytes_written));</span><br><span class="line">     &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></p>
 <ul>
 <li>
-<p>这是<strong>同步写入循环</strong>。它处理了网络编程中**常见的&quot;部分写入&quot;**问题，即单次写操作可能无法发送全部数据的情况。</p>
+<p>这是<strong>同步写入循环</strong>。它处理了网络编程中<strong>常见的&quot;部分写入&quot;</strong>问题，即单次写操作可能无法发送全部数据的情况。</p>
 </li>
 <li>
 <p><code>buf.data()</code>: 缓冲区起始地址</p>
@@ -319,7 +319,7 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
 </li>
 </ul>
 <h3 id="异步模型（Asynchronous）">异步模型（Asynchronous）</h3>
-<p>在异步模型中，当一个请求到达时，服务器会接受该请求并开始处理。**如果处理过程中遇到I/O操作（如数据库查询），服务器不会阻塞等待，而是将I/O操作交给系统内核或其他异步接口，并立即释放当前线程去处理其他请求。**当I/O操作完成后，服务器会收到通知，然后安排一个线程（可能是同一个线程，也可能是另一个线程）继续处理该请求的后续步骤。</p>
+<p>在异步模型中，当一个请求到达时，服务器会接受该请求并开始处理。<strong>如果处理过程中遇到I/O操作（如数据库查询），服务器不会阻塞等待，而是将I/O操作交给系统内核或其他异步接口，并立即释放当前线程去处理其他请求。</strong>当I/O操作完成后，服务器会收到通知，然后安排一个线程（可能是同一个线程，也可能是另一个线程）继续处理该请求的后续步骤。</p>
 <p><strong>特点</strong>：</p>
 <ul>
 <li>
@@ -370,7 +370,7 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
 <p>这里有个bug，6章，关于asio封装的模型有关。会导致重复发送相同的数据。</p>
 <p><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">//用户发送数据  </span></span><br><span class="line"><span class="built_in">WriteToSocketErr</span>(<span class="string">&quot;Hello World!&quot;</span>);</span><br><span class="line"><span class="comment">//循环调用的情况</span></span><br><span class="line"><span class="comment">//用户无感知下层调用情况又一次发送了数据  </span></span><br><span class="line"><span class="built_in">WriteToSocketErr</span>(<span class="string">&quot;Hello World!&quot;</span>);</span><br><span class="line"></span><br><span class="line">那么很可能第一次只发送了Hello，后面的数据没发完，第二次发送了Hello World!之后又发送了World! 所以对端收到的数据很可能是<span class="string">&quot;HelloHello World! World!&quot;</span></span><br></pre></td></tr></table></figure></p>
 <p>因为异步是很难保持发送顺序。</p>
-<p><strong>解决方法：<strong>使用队列来</strong>规定发送顺序</strong>。同时，<strong>重写发送函数以及回调函数</strong></p>
+<p><strong>解决方法：</strong>使用队列来<strong>规定发送顺序</strong>。同时，<strong>重写发送函数以及回调函数</strong></p>
 <blockquote>
 <p>队列，先进先出。</p>
 </blockquote>

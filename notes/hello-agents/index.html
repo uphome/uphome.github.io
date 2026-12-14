@@ -46,7 +46,7 @@
 <p>智能体是能够通过<strong>传感器</strong>来感知自己所处<strong>环境</strong>，并<strong>自主</strong>通过<strong>执行器</strong>来做出行动以<strong>达成特定目标</strong>的实体。</p>
 <p><strong>符号主义AI</strong>：以<strong>显式符号与逻辑规则</strong>为核心，将知识整理为规则库、知识图谱，通过逻辑推理实现智能，决策透明可解释，但高度依赖人工构建规则，存在知识获取瓶颈，面对复杂现实场景易失效。</p>
 <p><strong>亚符号主义AI</strong>：以<strong>神经网络的隐式统计模式</strong>为核心，知识分布存储于网络参数中，从海量数据自主学习，擅长图像、声音等非结构化数据的模式识别，鲁棒性强，但决策过程为黑箱、可解释性差，逻辑推理薄弱且易产生事实幻觉。</p>
-<p><strong>神经符号AI</strong>：**融合前两者优势的混合范式，**对应人类 “快直觉 + 慢理性” 的双系统思维，既保留神经网络的数据学习与感知能力，又具备符号系统的逻辑推理、可解释性</p>
+<p><strong>神经符号AI</strong>：<strong>融合前两者优势的混合范式，</strong>对应人类 “快直觉 + 慢理性” 的双系统思维，既保留神经网络的数据学习与感知能力，又具备符号系统的逻辑推理、可解释性</p>
 <p>Agent的任务环境是使用<strong>PEAS</strong>模型定义的，包括：<strong>性能度量（在预算和时间内，最大化用户满意度和行程合理性），环境，执行器，传感器</strong>。</p>
 <p>Agent的运行机制主要是一个循环，这个循环包括了<strong>感知，规划，工具选择，行动</strong>。行动不是循环的终点，行动会让任务环境变化，<strong>继续下一个循环</strong>，向目标前进。这就是<strong>Thought-Action-Observation</strong>范式。</p>
 <p>Agent的驱动是由LLM来完成的，需要明确的<strong>交互协议</strong>来规范LLM与环境的信息交换。这个协议就是规定智能体的<strong>每次输出必须按照一定的结构化定义。</strong></p>
@@ -64,7 +64,7 @@
 <p><strong>缩放法则</strong> 揭示了模型<strong>性能</strong>与模型<strong>参数量</strong>、训练<strong>数据量</strong>以及计算<strong>资源</strong>之间存在着可预测的<strong>幂律</strong>关系。为了达到最优的模型性能，<strong>模型参数数量和训练数据量之间存在一个最优配比。</strong></p>
 <p><strong>模型幻觉</strong>： 即模型生成了与事实并不相符的信息，过度自信地<strong>编造</strong>了信息。原因有：数据集中有错误，矛盾的信息。模型缺失事实核查模块。在逻辑链条中错误。</p>
 <ul>
-<li>解决方法： 引入<strong>高质量的数据清洗</strong>，引入事实性知识以及强化学习。探索新的模型架构，使模型能够表达其对生成内容的不确定性**。检索增强生成（RAG）**，<strong>多步推理与验证</strong>，引入外部工具。</li>
+<li>解决方法： 引入<strong>高质量的数据清洗</strong>，引入事实性知识以及强化学习。探索新的模型架构，使模型能够表达其对生成内容的不确定性<strong>。检索增强生成（RAG）</strong>，<strong>多步推理与验证</strong>，引入外部工具。</li>
 </ul>
 <hr>
 <h3 id="大模型概念">大模型概念</h3>
@@ -90,7 +90,7 @@
 </li>
 <li>
 <p><strong>指令调优</strong></p>
-<p>使用大量的**”指令-回答”格式的数据<strong>对预训练模型进行进一步的</strong>训练**。经过这个训练之后，模型能够更好地理解并遵循用户的指令。</p>
+<p>使用大量的<strong>”指令-回答”格式的数据</strong>对预训练模型进行进一步的<strong>训练</strong>。经过这个训练之后，模型能够更好地理解并遵循用户的指令。</p>
 </li>
 <li>
 <p><strong>基础提示技巧</strong>： 赋予模型一个特定的角色，可以引导它的回答风格，使其输出更符合特定场景的需求。</p>
@@ -194,7 +194,7 @@
 <p>一个框架的本质，<strong>是提供一套经过验证的“规范”。它</strong>将所有智能体共有的、重复性的工作（如主循环、状态管理、工具调用、日志记录等）进行抽象和封装，让我们在构建新的智能体时，<strong>能够专注于其独特的业务逻辑，而非通用的底层实现。</strong></p>
 <p>框架的价值注意体现在：</p>
 <ul>
-<li>**提升代码复用率，**能够基于 框架提供的标准组件快速搭建，从而避免重复劳动。</li>
+<li><strong>提升代码复用率，</strong>能够基于 框架提供的标准组件快速搭建，从而避免重复劳动。</li>
 <li>实现核心组件的<strong>解耦</strong>和<strong>可拓展性</strong>。即将<strong>模型层，工具层，记忆层</strong>区分开。</li>
 <li>能够实现长时间地更好地状态管理。</li>
 </ul>
@@ -209,14 +209,14 @@
 <li><strong>core</strong>：是框架的底层基础，封装了与<strong>语言模型交互</strong>，<strong>消息传递</strong>等核心功能。</li>
 <li><strong>AgentChat</strong>：是用来开发<strong>对话式智能体应用的高级接口</strong>。降低系统的耦合度。</li>
 <li><strong>异步优先</strong>：在<strong>LLM调用等待</strong>的时候，可以执行处理其他任务，从而避免线程阻塞。</li>
-<li>核心智能体组件： **AssistantAgent (助理智能体)：**解决任务的LLM。**UserProxyAgent (用户代理智能体)：**替用户管理智能体的智能体。</li>
+<li>核心智能体组件： <strong>AssistantAgent (助理智能体)：</strong>解决任务的LLM。<strong>UserProxyAgent (用户代理智能体)：</strong>替用户管理智能体的智能体。</li>
 <li><strong>轮询群聊 (RoundRobinGroupChat)：</strong> 即一种<strong>明确的、顺序化</strong>的对话协调机制。即工作流程是明确的，能够轻易确定下来的就使用这种方式。</li>
 </ul>
 <h5 id="优缺点-2">优缺点</h5>
 <ul>
-<li>将复杂的任务以不同的角色对话的方式<strong>来解耦变成简短的工作</strong>。**显著降低了为复杂任务建模的门槛。**开发者可以将更多精力聚焦于定义“谁（角色）”以及“做什么（职责）”，而非“如何做（流程控制）”。</li>
+<li>将复杂的任务以不同的角色对话的方式<strong>来解耦变成简短的工作</strong>。<strong>显著降低了为复杂任务建模的门槛。</strong>开发者可以将更多精力聚焦于定义“谁（角色）”以及“做什么（职责）”，而非“如何做（流程控制）”。</li>
 <li>一个精心设计的智能体可以在不同项目中被<strong>复用，易于维护和扩展。</strong></li>
-<li>调试起来会比较麻烦，会出现**“对话式调试”**的难题。</li>
+<li>调试起来会比较麻烦，会出现<strong>“对话式调试”</strong>的难题。</li>
 </ul>
 <hr>
 <h4 id="AgentScope">AgentScope</h4>
@@ -252,7 +252,7 @@
 </li>
 </ul>
 <h5 id="消息调用">消息调用</h5>
-<p>所用智能体的<strong>交互</strong>都能被抽象为**消息的发送和接受，**而不是函数调用。</p>
+<p>所用智能体的<strong>交互</strong>都能被抽象为<strong>消息的发送和接受，</strong>而不是函数调用。</p>
 <p><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> agentscope.message <span class="keyword">import</span> Msg</span><br><span class="line"></span><br><span class="line"><span class="comment"># 消息的标准结构</span></span><br><span class="line">message = Msg(</span><br><span class="line">    name=<span class="string">&quot;Alice&quot;</span>,           <span class="comment"># 发送者名称</span></span><br><span class="line">    content=<span class="string">&quot;Hello, Bob!&quot;</span>,  <span class="comment"># 消息内容</span></span><br><span class="line">    role=<span class="string">&quot;user&quot;</span>,           <span class="comment"># 角色类型</span></span><br><span class="line">    metadata=&#123;             <span class="comment"># 元数据信息</span></span><br><span class="line">        <span class="string">&quot;timestamp&quot;</span>: <span class="string">&quot;2024-01-15T10:30:00Z&quot;</span>,</span><br><span class="line">        <span class="string">&quot;message_type&quot;</span>: <span class="string">&quot;text&quot;</span>,</span><br><span class="line">        <span class="string">&quot;priority&quot;</span>: <span class="string">&quot;normal&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line">)</span><br><span class="line"></span><br></pre></td></tr></table></figure></p>
 <blockquote>
 <p>很像那个QT中的回调函数的调用，即某个窗口被点击之后，这个窗口会发送消息，槽函数接收到消息之后就会执行。</p>
@@ -277,7 +277,7 @@
 <h4 id="CAMEL">CAMEL</h4>
 <p>这个跟之前得框架都不一样，这是想在最少人类得干预得情况下，让<strong>两个LLM通过角色扮演自主协作解决复杂任务。</strong></p>
 <h5 id="角色扮演">角色扮演</h5>
-<p>一个任务通常有两个智能体协作完成。一个扮演**“AI 用户” (AI User)<strong>，负责提出需求、下达指令和构思任务步骤；另一个则扮演</strong>“AI 助理” (AI Assistant)**，负责根据指令执行具体操作和提供解决方案。</p>
+<p>一个任务通常有两个智能体协作完成。一个扮演<strong>“AI 用户” (AI User)</strong>，负责提出需求、下达指令和构思任务步骤；另一个则扮演<strong>“AI 助理” (AI Assistant)</strong>，负责根据指令执行具体操作和提供解决方案。</p>
 <h5 id="引导性提示">引导性提示</h5>
 <p>这是 CAMEL 最核心的技术，<strong>引导性提示</strong>发挥作用的地方。是为了让智能体在没有人类监督得情况下，始终待在自己的角色中。</p>
 <p>一般都是下面这样的结构：</p>
@@ -289,7 +289,7 @@
 </ul>
 <h5 id="优缺点-4">优缺点</h5>
 <ul>
-<li>CAMEL 最大的优势在于其**&quot;轻架构、重提示&quot;<strong>的设计哲学。CAMEL 通过精心设计的</strong>初始提示<strong>就能实现</strong>高质量的智能体协作**。</li>
+<li>CAMEL 最大的优势在于其<strong>&quot;轻架构、重提示&quot;</strong>的设计哲学。CAMEL 通过精心设计的<strong>初始提示</strong>就能实现<strong>高质量的智能体协作</strong>。</li>
 <li>但是太过依赖于提示词的质量了。</li>
 <li>调试太过复杂了。</li>
 <li>在大规模的智能体的实现上还是有问题的。</li>
@@ -297,7 +297,7 @@
 <hr>
 <h4 id="LangGraph">LangGraph</h4>
 <p>LangGraph 将智能体的执行流程建模为一种<strong>状态机（State Machine）</strong>，并将其表示为<strong>有向图（Directed Graph）</strong>。</p>
-<p>在这种范式中，图的**节点（Nodes）<strong>代表一个具体的计算步骤（如调用 LLM、执行工具），而</strong>边（Edges）**则定义了从一个节点到另一个节点的跳转逻辑。</p>
+<p>在这种范式中，图的<strong>节点（Nodes）</strong>代表一个具体的计算步骤（如调用 LLM、执行工具），而<strong>边（Edges）</strong>则定义了从一个节点到另一个节点的跳转逻辑。</p>
 <p>这个有三个<strong>基本构成要素</strong>：</p>
 <ul>
 <li>
@@ -346,17 +346,17 @@
 <p>它需要在大量记忆中快速找到与查询最相关的内容。它涉及<strong>语义理解、相关性计算和结果排序</strong>等多个环节。</p>
 <p>这个部分与RAG的文档查找系统是匹配的喔。主要就是来进行一个句子的匹配。</p>
 <h5 id="遗忘记忆">遗忘记忆</h5>
-<p>遗忘机制是最具认知科学色彩的功能**，它模拟人类大脑的选择性遗忘过程**，支持三种策略：<strong>基于重要性（删除不重要的记忆）、基于时间（删除过时的记忆）和基于容量（当存储接近上限时删除最不重要的记忆）。</strong></p>
+<p>遗忘机制是最具认知科学色彩的功能<strong>，它模拟人类大脑的选择性遗忘过程</strong>，支持三种策略：<strong>基于重要性（删除不重要的记忆）、基于时间（删除过时的记忆）和基于容量（当存储接近上限时删除最不重要的记忆）。</strong></p>
 <p>这个功能的添加，会不会是防止一些不重要的记忆来污染记忆库。只保留一些重要的东西。</p>
 <h5 id="固化记忆">固化记忆</h5>
-<p>consolidate操作借鉴了神经科学中的记忆固化概念，<strong>模拟人类大脑将短期记忆转化为长期记忆</strong>的过程。**默认设置是将重要性超过0.7的工作记忆转换为情景记忆，**这个阈值确保只有真正重要的信息才会被长期保存。</p>
+<p>consolidate操作借鉴了神经科学中的记忆固化概念，<strong>模拟人类大脑将短期记忆转化为长期记忆</strong>的过程。<strong>默认设置是将重要性超过0.7的工作记忆转换为情景记忆，</strong>这个阈值确保只有真正重要的信息才会被长期保存。</p>
 <blockquote>
 <p>重复出现的记忆能否从工作记忆变为情景记忆？ 这个记忆除了我们手动添加以外，agent能够自动识别然后添加吗？</p>
 </blockquote>
 <h4 id="四种记忆类型">四种记忆类型</h4>
 <h5 id="工作记忆">工作记忆</h5>
 <p>工作记忆的设计重点<strong>在于快速访问和自动清理</strong>，这种设计确保了系统的响应速度和资源效率。</p>
-<p>工作记忆采用了**纯内存存储方案，配合TTL（Time To Live）机制进行自动清理。**这种设计的优势在于访问速度极快，但也意味着工作记忆的内容在系统重启后会丢失。</p>
+<p>工作记忆采用了<strong>纯内存存储方案，配合TTL（Time To Live）机制进行自动清理。</strong>这种设计的优势在于访问速度极快，但也意味着工作记忆的内容在系统重启后会丢失。</p>
 <ol>
 <li>
 <p><strong><code>__init__</code></strong><br>
@@ -401,7 +401,7 @@
 <p>情景记忆负责存储<strong>具体的事件和经历</strong>，它的设计重点在于<strong>保持事件的完整性和时间序列关系。</strong></p>
 <p>情景记忆采用了SQLite+Qdrant的混合存储方案，<strong>SQLite负责结构化数据的存储和复杂查询，Qdrant负责高效的向量检索。</strong></p>
 <blockquote>
-<p>以事件（Episode）为单位**，将完整的情景上下文（时间、会话、属性）存入关系库**，<strong>同时将内容向量化存入向量库</strong>，检索时先用<strong>结构化条件缩小范围</strong>，再用<strong>向量相似度排序</strong>，最后用“语义+时间+重要性”加权打分。</p>
+<p>以事件（Episode）为单位<strong>，将完整的情景上下文（时间、会话、属性）存入关系库</strong>，<strong>同时将内容向量化存入向量库</strong>，检索时先用<strong>结构化条件缩小范围</strong>，再用<strong>向量相似度排序</strong>，最后用“语义+时间+重要性”加权打分。</p>
 </blockquote>
 <blockquote>
 <h4 id="init-config-MemoryConfig"><code>__init__(config: MemoryConfig)</code></h4>
@@ -432,7 +432,7 @@
 <li><strong>第一阶段：结构化预过滤</strong><br>
 调用 <code>_structured_filter(**kwargs)</code>，根据传入的过滤条件（如 <code>session_id</code>、时间范围、重要性阈值等）从 SQLite 中筛选出符合条件的候选 ID 集合 <code>candidate_ids</code>。</li>
 <li><strong>第二阶段：向量语义检索</strong><br>
-调用 <code>_vector_search(query, limit * 5, kwargs.get(&quot;user_id&quot;))</code>，将查询文本向量化，在 Qdrant 中执行 **ANN（近似最近邻）**搜索，返回 <code>limit * 5</code> 个最相似的命中结果（<code>hits</code>），<strong>每个 <code>hit</code> 包含向量相似度得分和元数据。</strong></li>
+调用 <code>_vector_search(query, limit * 5, kwargs.get(&quot;user_id&quot;))</code>，将查询文本向量化，在 Qdrant 中执行 <strong>ANN（近似最近邻）</strong>搜索，返回 <code>limit * 5</code> 个最相似的命中结果（<code>hits</code>），<strong>每个 <code>hit</code> 包含向量相似度得分和元数据。</strong></li>
 <li><strong>第三阶段：综合评分与排序</strong><br>
 遍历每个 <code>hit</code>：
 <ul>
@@ -460,19 +460,19 @@
 <p>SQLite  与  Qdrant  中的记忆都是按照ID进行对应的。会先通过结构查询在结构化数据库中查询，然后再返回的结果中，再向量数据库中计算相似度。返回前50个。</p>
 <hr>
 <h5 id="语义记忆">语义记忆</h5>
-<p>语义记忆是记忆系统中最复杂的部分，<strong>它负责存储抽象的概念、规则和知识。<strong>语义记忆的设计重点在于</strong>知识的结构化表示和智能推理能力。</strong></p>
+<p>语义记忆是记忆系统中最复杂的部分，<strong>它负责存储抽象的概念、规则和知识。</strong>语义记忆的设计重点在于<strong>知识的结构化表示和智能推理能力。</strong></p>
 <blockquote>
 <p><strong>语义记忆负责存储抽象的、去语境化的通用知识</strong>（例如“巴黎是法国首都”、“Python是一种编程语言”）</p>
 </blockquote>
 <p>语义记忆采用了Neo4j图数据库和Qdrant向量数据库的混合架构，这种设计让系统既能进行<strong>快速的语义检索</strong>，又能<strong>利用知识图谱进行复杂的关系推理。</strong></p>
 <ul>
-<li><strong>Qdrant（向量库）</strong>：负责**“模糊感知”**。<strong>将文本转化为向量</strong>，通过语义相似度找到“听起来像什么”的内容。</li>
-<li><strong>Neo4j（图库）</strong>：负责**“逻辑推理”<strong>。<strong>存储实体（节点）和关系（边）</strong>，支持</strong>多跳查询**（例如“A的朋友的同事是谁”）。</li>
+<li><strong>Qdrant（向量库）</strong>：负责<strong>“模糊感知”</strong>。<strong>将文本转化为向量</strong>，通过语义相似度找到“听起来像什么”的内容。</li>
+<li><strong>Neo4j（图库）</strong>：负责<strong>“逻辑推理”</strong>。<strong>存储实体（节点）和关系（边）</strong>，支持<strong>多跳查询</strong>（例如“A的朋友的同事是谁”）。</li>
 <li><strong>协同逻辑</strong>：向量库负责从海量数据中快速“捞”出候选集，图库负责在候选集上进行精确的关系匹配和推理。</li>
 </ul>
 <p><strong>添加流程</strong></p>
 <p>先将<strong>记忆内容转化成向量</strong>，存入Qdrant。在存入的时候，会使用NLP从记忆中提取<strong>实体以及关系</strong>。然后，使用Neo4J来存储实体以及关系。</p>
-<p>在存入 Qdrant 的时候，**每一个向量的元数据会包含这个向量中包含的 实体。**使得向量点对应了那些图节点。</p>
+<p>在存入 Qdrant 的时候，<strong>每一个向量的元数据会包含这个向量中包含的 实体。</strong>使得向量点对应了那些图节点。</p>
 <p><strong>检索流程</strong></p>
 <p>采用<strong>双路并行召回</strong>的方式</p>
 <ul>
@@ -484,7 +484,7 @@
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>最终得分</mtext><mo>=</mo><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mtext>向量得分</mtext><mo>×</mo><mn>0.7</mn><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mtext>图得分</mtext><mo>×</mo><mn>0.3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>×</mo><mo stretchy="false">(</mo><mn>0.8</mn><mo>+</mo><mtext>重要性</mtext><mo>×</mo><mn>0.4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord cjk_fallback">最终得分</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[(</span><span class="mord cjk_fallback">向量得分</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.7</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord cjk_fallback">图得分</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.3</span><span class="mclose">)]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord cjk_fallback">重要性</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.4</span><span class="mclose">)</span></span></span></span></span></p>
 <p>可以看到这个向量得分权重与图权重差比很大。</p>
-<p>语义记忆以<strong>语义理解为主</strong>。如果一条<strong>记忆与查询在字面/语义上高度匹配</strong>（向量分高），它就是<strong>首要结果。<strong>然后，图搜索的结果只是一个辅助，用来发现</strong>那些字面不匹配但是逻辑相关的隐藏知识。</strong></p>
+<p>语义记忆以<strong>语义理解为主</strong>。如果一条<strong>记忆与查询在字面/语义上高度匹配</strong>（向量分高），它就是<strong>首要结果。</strong>然后，图搜索的结果只是一个辅助，用来发现<strong>那些字面不匹配但是逻辑相关的隐藏知识。</strong></p>
 <blockquote>
 <p>这里的<strong>向量得分</strong>是通过<strong>计算语义相似度</strong>，然后<strong>图得分</strong>一般是通过 <strong>图拓扑距离</strong>以及<strong>Neo4J全文索引</strong>来计算相似度</p>
 </blockquote>
@@ -493,7 +493,7 @@
 <p>感知记忆支持<strong>文本、图像、音频</strong>等多种模态的数据存储和检索。<strong>它采用了模态分离的存储策略，为不同模态的数据创建独立的向量集合</strong></p>
 <p>即将不同的模态的数据存储起来，使得这个Agent具有了<strong>多模态的搜索能力。</strong></p>
 <p><strong>文本编码使用 embedding模型。 图像编码使用 clip模型。 视频编码使用的 clap模型。</strong></p>
-<p>并且**这三个模型的分数据库存储的。**因为，转换之后的向量维度会不一样。</p>
+<p>并且<strong>这三个模型的分数据库存储的。</strong>因为，转换之后的向量维度会不一样。</p>
 <p>并且这个感知记忆还有一个<strong>指数衰减模型（模拟人类遗忘曲线）</strong>。</p>
 <blockquote>
 <p><code>recency_score = exp(-0.1 * age_hours / 24)</code></p>
@@ -514,14 +514,14 @@
 <p><strong>重要性权重的“钳制”设计（0.8 ~ 1.2）</strong>：<br>
 代码没有将重要性直接乘进去（如 <code>importance * 2</code>），而是使用 <code>0.8 + (importance * 0.4)</code>。这使得重要性得分被<strong>钳制在 [0.8, 1.2]</strong> 的极小范围内。</p>
 <blockquote>
-<p><strong>为什么要钳制？<strong>防止“高重要性”的记忆因为权重过大，淹没掉真正的语义相关性。它保证了</strong>无论一条记忆多么重要，只要语义不相关，它绝不会排到语义强相关的前面去</strong>。这是一种稳健性设计，确保检索质量的首位永远是“相关性”，其次才是“重要性”。</p>
+<p><strong>为什么要钳制？</strong>防止“高重要性”的记忆因为权重过大，淹没掉真正的语义相关性。它保证了<strong>无论一条记忆多么重要，只要语义不相关，它绝不会排到语义强相关的前面去</strong>。这是一种稳健性设计，确保检索质量的首位永远是“相关性”，其次才是“重要性”。</p>
 </blockquote>
 <hr>
 <h3 id="上下文工程">上下文工程</h3>
 <blockquote>
 <p>技术发展的太快太快了。真的一切都有可能的。</p>
 </blockquote>
-<p>所谓“上下文”，是**指在对大语言模型（LLM）进行采样时所包含的那组 tokens。**手头的工程问题，是在 LLM 的固有约束之下，<strong>优化这些 tokens 的效用</strong>，以便稳定地得到预期结果。</p>
+<p>所谓“上下文”，是<strong>指在对大语言模型（LLM）进行采样时所包含的那组 tokens。</strong>手头的工程问题，是在 LLM 的固有约束之下，<strong>优化这些 tokens 的效用</strong>，以便稳定地得到预期结果。</p>
 <p><strong>上下文腐蚀（context rot）</strong>——随着上下文窗口中的 tokens 增加，<strong>模型从上下文中准确回忆信息的能力反而下降</strong>。</p>
 <p>这种稀缺并非偶然，而是源自 LLM 的架构约束。Transformer 让每个 token 能够与上下文中的<strong>所有</strong> token 建立关联，理论上形成 (n^2) 级别的两两注意力关系。随着上下文长度增长，模型对这些两两关系的建模能力会被“拉薄”，从而自然地产生“上下文规模”与“注意力集中度”的张力。</p>
 <blockquote>
@@ -531,7 +531,7 @@
 <p>在实践中，我们通常会把这些组件分为 <strong>系统提示词  工具   示例</strong>。</p>
 <hr>
 <h4 id="面向长时程的上下文工程">面向长时程的上下文工程</h4>
-<p>长时程任务要求智能体在超出上下文窗口的长序列行动中，仍能保持连贯性、上下文一致与目标导向。例如大型代码库迁移、跨数小时的系统性研究。指望无限增大上下文窗口并不能根治“上下文污染”与相关性退化的问题，因此需要直接面向这些约束的工程手段：<strong>压缩整合（Compaction）</strong>、<strong>结构化笔记（Structured note-taking）<strong>与</strong>子代理架构（Sub-agent architectures）</strong>。</p>
+<p>长时程任务要求智能体在超出上下文窗口的长序列行动中，仍能保持连贯性、上下文一致与目标导向。例如大型代码库迁移、跨数小时的系统性研究。指望无限增大上下文窗口并不能根治“上下文污染”与相关性退化的问题，因此需要直接面向这些约束的工程手段：<strong>压缩整合（Compaction）</strong>、<strong>结构化笔记（Structured note-taking）</strong>与<strong>子代理架构（Sub-agent architectures）</strong>。</p>
 <p><strong>压缩整合（Compaction）</strong></p>
 <ul>
 <li>定义：当对话接近上下文上限时，对其进行<strong>高保真总结，并用该摘要重启一个新的上下文窗口，以维持长程连贯性。</strong></li>
@@ -559,7 +559,7 @@
 </blockquote>
 <p>接下来介绍几个组件吧，主要是<strong>ContextBuilder （上下文管理系统）NoteTool （短程笔记）TerminalTool（即时终端文件探索）</strong></p>
 <h5 id="ContextBuilder">ContextBuilder</h5>
-<p>将**&quot;获取(Gather)- 选择(Select)- 结构化(Structure)- 压缩(Compress)&quot;抽象为可复用流水线，**减少在 Agent 实现中的重复模板代码。</p>
+<p>将<strong>&quot;获取(Gather)- 选择(Select)- 结构化(Structure)- 压缩(Compress)&quot;抽象为可复用流水线，</strong>减少在 Agent 实现中的重复模板代码。</p>
 <p>这种统一的接口设计让开发者无需在每个 Agent 中重复编写上下文管理逻辑。</p>
 <blockquote>
 <p>将记忆提取，组装，拼接压缩的一系列操作给放在一起，并黑盒化。对于agent来说就是一些接口。</p>
@@ -567,26 +567,26 @@
 <h5 id="NoteTool笔记">NoteTool笔记</h5>
 <p>这种是对于一些需要结构化追踪的记忆，比如在执行大型项目重构的过程中需要存储长时间的记忆。<strong>Agent会通过这个来记录结构化的笔记。</strong></p>
 <p>笔记使用md和yaml格式，适合使用git控制。</p>
-<p>**md文件是存储的记忆或者工作进度的详细内容，而yaml是存储的摘要。**在检索的适合可以只看yaml。</p>
+<p><strong>md文件是存储的记忆或者工作进度的详细内容，而yaml是存储的摘要。</strong>在检索的适合可以只看yaml。</p>
 <p>这个工具的话，拥有几个核心操作组成一个完整的生命周期。</p>
 <p><strong>创建笔记，读取笔记，更新笔记，搜索笔记，列出笔记，笔记摘要，删除笔记</strong>。</p>
 <h5 id="TerminalTool工具">TerminalTool工具</h5>
 <p>在许多实际场景中，智能体需要<strong>即时访问和探索文件系统</strong>——<strong>查看日志文件、分析代码库结构、检索配置文件等。</strong></p>
 <p>TerminalTool 为智能体提供了<strong>安全的命令行执行能力</strong>，支持常用的文件系统和文本处理命令，同时通过多层安全机制<strong>确保系统安全。</strong></p>
-<p>会先<strong>设定命令白名单。<strong>然后就是</strong>设定工作目录</strong>。<strong>设定时间限制</strong>，最后就是<strong>输出大小控制</strong>。来保证agent不会乱执行命令。</p>
+<p>会先<strong>设定命令白名单。</strong>然后就是<strong>设定工作目录</strong>。<strong>设定时间限制</strong>，最后就是<strong>输出大小控制</strong>。来保证agent不会乱执行命令。</p>
 <p>然后这个工具有两个核心的。<strong>命令执行。目录导航。</strong></p>
 <hr>
 <h3 id="通信协议">通信协议</h3>
-<p>**MCP（Model Context Protocol）**用于智能体与工具的标准化通信，**A2A（Agent-to-Agent Protocol）**用于智能体间的点对点协作，**ANP（Agent Network Protocol）**用于构建大规模智能体网络。</p>
+<p><strong>MCP（Model Context Protocol）</strong>用于智能体与工具的标准化通信，<strong>A2A（Agent-to-Agent Protocol）</strong>用于智能体间的点对点协作，<strong>ANP（Agent Network Protocol）</strong>用于构建大规模智能体网络。</p>
 <h4 id="MCP">MCP</h4>
 <blockquote>
 <p><a target="_blank" rel="noopener" href="https://blog.csdn.net/zgpeace/article/details/156002083">一文搞懂 MCP：从入门到实战（含本地项目 MCP Server 示例）-CSDN博客</a></p>
 </blockquote>
-<p><strong>MCP（Model Context Protocol）<strong>由 Anthropic 团队提出[1]，其核心设计理念是</strong>标准化智能体与外部工具/资源的通信方式</strong>。</p>
+<p><strong>MCP（Model Context Protocol）</strong>由 Anthropic 团队提出[1]，其核心设计理念是<strong>标准化智能体与外部工具/资源的通信方式</strong>。</p>
 <blockquote>
 <p>MCP 统一了智能体与外部工具的交互方式。</p>
 </blockquote>
-<p>MCP 的设计哲学是&quot;上下文共享&quot;。它不仅仅是一个 <strong>RPC（远程过程调用）<strong>协议，更重要的是</strong>它允许智能体和工具之间共享丰富的上下文信息。</strong></p>
+<p>MCP 的设计哲学是&quot;上下文共享&quot;。它不仅仅是一个 <strong>RPC（远程过程调用）</strong>协议，更重要的是<strong>它允许智能体和工具之间共享丰富的上下文信息。</strong></p>
 <h5 id="MCP架构">MCP架构</h5>
 <p><img src="/images/notes/hello-agents/7-a2a3e801363c.webp" alt="插图"></p>
 <p>MCP 协议采用 <strong>Host、Client、Servers 三层架构</strong>设计。</p>

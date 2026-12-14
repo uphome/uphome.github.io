@@ -64,7 +64,7 @@
 <p>这里是批量选择，批量并行计算的。</p>
 </blockquote>
 <p><strong>一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。</strong></p>
-<p>这也是为什么 MoE 需要专门设计 **Token Dispatch（分发）和 Combine（结果合并）**机制。</p>
+<p>这也是为什么 MoE 需要专门设计 <strong>Token Dispatch（分发）和 Combine（结果合并）</strong>机制。</p>
 <blockquote>
 <p>后续学习这个哈。</p>
 </blockquote>
@@ -162,17 +162,17 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <p>DeepSeekMoE是一种创新的专家混合模型，其目标是实现<strong>极致的专家专业化</strong>，以解决传统MoE模型中存在的<strong>知识混合</strong>和<strong>知识重复</strong>问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。</p>
 <ul>
 <li>
-<p><strong>知识混合</strong>：**分配给某个专家的token可能多样化即涵盖多种不同类型的知识。**就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。</p>
+<p><strong>知识混合</strong>：<strong>分配给某个专家的token可能多样化即涵盖多种不同类型的知识。</strong>就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。</p>
 </li>
 <li>
-<p><strong>知识重复</strong>：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。</p>
+<p><strong>知识重复</strong>：<strong>不同专家处理的token可能存在重叠的知识需求。</strong>结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。</p>
 </li>
 </ul>
 <p><img src="/images/notes/moe/4-0074870c8428.webp" alt="插图"></p>
 <ul>
 <li>
 <p><strong>细粒度专家分割</strong></p>
-<p>在保持总模型参数不变的情况下，**减少每个专家的参数，增加专家数量。**每个专家的分工会更加明细。</p>
+<p>在保持总模型参数不变的情况下，<strong>减少每个专家的参数，增加专家数量。</strong>每个专家的分工会更加明细。</p>
 </li>
 <li>
 <p><strong>保持计算成本恒定的激活策略</strong></p>

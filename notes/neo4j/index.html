@@ -42,10 +42,10 @@
 <p><strong>知识图谱（Knowledge Graph, KG）</strong> 源于自然语言理解，其目标是用<strong>一种结构化</strong>的方式，来描述<strong>现实世界中的实体及其相互关系</strong>。</p>
 <ul>
 <li>
-<p><strong>节点（Nodes）</strong>：代表现实世界中的**“实体”（Entities）**，例如一个人、一部电影、一家公司或一个具体概念。</p>
+<p><strong>节点（Nodes）</strong>：代表现实世界中的<strong>“实体”（Entities）</strong>，例如一个人、一部电影、一家公司或一个具体概念。</p>
 </li>
 <li>
-<p><strong>边（Edges）</strong>：代表实体与实体之间的**“关系”（Relations）**。</p>
+<p><strong>边（Edges）</strong>：代表实体与实体之间的<strong>“关系”（Relations）</strong>。</p>
 </li>
 </ul>
 <p>这些元素共同构成了一个庞大的语义网络，其基本结构可以表示为 <strong>（实体）- [关系] -&gt; （实体）</strong> 的三元组（Triples）。</p>
@@ -78,7 +78,7 @@
 <p>使用LLM进行提取的话，这两步极其耗费Token。</p>
 </blockquote>
 <hr>
-<p><strong>知识图谱需要专门的数据库进行存储和查询</strong>，这类数据库被称为 <strong>图数据库 (Graph Database)</strong>。其中，与传统的关系型数据库（如 MySQL）相比，图数据库的优势在于其对**“关系”的查询性能**。对于需要进行多层关系遍历的复杂查询（例如，查询“我朋友的朋友”），图数据库的效果远超关系型数据库。</p>
+<p><strong>知识图谱需要专门的数据库进行存储和查询</strong>，这类数据库被称为 <strong>图数据库 (Graph Database)</strong>。其中，与传统的关系型数据库（如 MySQL）相比，图数据库的优势在于其对<strong>“关系”的查询性能</strong>。对于需要进行多层关系遍历的复杂查询（例如，查询“我朋友的朋友”），图数据库的效果远超关系型数据库。</p>
 <p><strong>Neo4j</strong> 就是目前比较流行的一款开源图数据库。</p>
 <h3 id="核心概念">核心概念</h3>
 <ul>
@@ -120,7 +120,7 @@
 <p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CREATE (pork:Ingredient &#123;name:&#x27;猪肉&#x27;, category:&#x27;肉类&#x27;, origin:&#x27;杭州&#x27;&#125;);</span><br></pre></td></tr></table></figure></p>
 <p>创建一个变量名为 pork ，类别是Ingredient ，属性 name:‘猪肉’, category:‘肉类’, origin:‘杭州’ 的节点。</p>
 <p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CREATE (pork:Ingredient &#123;name:&#x27;土豆&#x27;, category:&#x27;蔬菜&#x27;, origin:&#x27;北京&#x27;&#125;) RETURN pork;</span><br></pre></td></tr></table></figure></p>
-<p>在创建节点后，使用 <code>RETURN</code> 子句立即<strong>将其返回。<strong>这对于</strong>调试或确认节点是否按预期创建非常有用。</strong></p>
+<p>在创建节点后，使用 <code>RETURN</code> 子句立即<strong>将其返回。</strong>这对于<strong>调试或确认节点是否按预期创建非常有用。</strong></p>
 <p><img src="/images/notes/neo4j/1-f680ac868cb1.webp" alt="插图"></p>
 <p>我们可以看见<strong>每个节点在Neo4J内部存储的结构以及信息。</strong></p>
 <ul>
@@ -172,7 +172,7 @@
 <p><code>collect()</code> 是一个聚合函数，可以将匹配到的多个同类结果（这里是食材名称 <code>i.name</code>）收集到一个列表中。</p>
 </blockquote>
 <h4 id="查询并创建">查询并创建</h4>
-<p>在实际应用中，<strong>一个常见的操作是先找到图中已经存在的节点，然后为它们添加新的关系。<strong>这可以通过组合</strong>使用 <code>MATCH</code> 和 <code>CREATE</code> 来实现。</strong></p>
+<p>在实际应用中，<strong>一个常见的操作是先找到图中已经存在的节点，然后为它们添加新的关系。</strong>这可以通过组合<strong>使用 <code>MATCH</code> 和 <code>CREATE</code> 来实现。</strong></p>
 <p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">MATCH</span><br><span class="line">    (d:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),</span><br><span class="line">    (i:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;)</span><br><span class="line">MERGE  //避免重复的关系</span><br><span class="line">    (d)-[r:主要食材]-&gt;(i)</span><br><span class="line">RETURN d, i, r;</span><br></pre></td></tr></table></figure></p>
 <blockquote>
 <p>上面的操作 我们可以注意到 起的变量名非常随意。</p>
@@ -180,14 +180,14 @@
 <p>只要在一个语句里前后一致即可，<strong>无需与数据库里的任何东西“对上”。</strong></p>
 </blockquote>
 <h4 id="排序">排序</h4>
-<p>可以使用 <code>ORDER BY</code> 子句对返回的结果进行排序**。默认是升序 (<code>ASC</code>)，也可以指定为降序 (<code>DESC</code>)。**</p>
+<p>可以使用 <code>ORDER BY</code> 子句对返回的结果进行排序<strong>。默认是升序 (<code>ASC</code>)，也可以指定为降序 (<code>DESC</code>)。</strong></p>
 <p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">// 查询所有食材，并按名称升序排序</span><br><span class="line">MATCH (i:Ingredient)</span><br><span class="line">RETURN i.name, i.category</span><br><span class="line">ORDER BY i.name ASC;</span><br></pre></td></tr></table></figure></p>
 <hr>
 <h4 id="更新">更新</h4>
 <p>cypher支持对于使用<code>set</code>来给<strong>已经找到的节点和关系修改属性</strong>。</p>
 <p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">MATCH (i:Ingredient &#123;name:&#x27;猪肉&#x27;&#125;)</span><br><span class="line">SET</span><br><span class="line">    i.is_frozen = true,</span><br><span class="line">    i.origin = &#x27;金华&#x27;</span><br><span class="line">RETURN i;</span><br></pre></td></tr></table></figure></p>
 <p>给匹配到的节点，<strong>更换其属性。</strong></p>
-<p>如果，查找的节点在MERGE中并没有的话，使用上面的语句可能会报错。因此我们可以使用 <code>MERGE</code>来专门解决**“有则更新，没有则创建“**的场景，来避免重复插入相同的节点或关系。</p>
+<p>如果，查找的节点在MERGE中并没有的话，使用上面的语句可能会报错。因此我们可以使用 <code>MERGE</code>来专门解决<strong>“有则更新，没有则创建“</strong>的场景，来避免重复插入相同的节点或关系。</p>
 <p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">MERGE (n:Ingredient &#123;name: &#x27;大蒜&#x27;&#125;)</span><br><span class="line">ON CREATE SET  //如果没有找到 则创建。</span><br><span class="line">    n.created = timestamp(),</span><br><span class="line">    n.stock = 100</span><br><span class="line">ON MATCH SET   //如果找到，则进行修改属性。</span><br><span class="line">    n.stock = coalesce(n.stock, 0) - 1,</span><br><span class="line">    n.counter = coalesce(n.counter, 0) + 1,</span><br><span class="line">    n.accessTime = timestamp()</span><br><span class="line">RETURN n;</span><br></pre></td></tr></table></figure></p>
 <p><code>coalesce(property, defaultValue)</code> 会先看属性 <code>property</code> 是否为 <code>null</code>：</p>
 <ul>
