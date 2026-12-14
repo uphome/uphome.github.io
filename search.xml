@@ -31,159 +31,6 @@ add_subdirectory(子目录的相对路径)
       </tags>
   </entry>
   <entry>
-    <title>DeepSeek Sparse Attention（DSA）</title>
-    <url>/notes/deepseek-sparse-attention/</url>
-    <content><![CDATA[稀疏注意力
-
-Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili
-[1904.10509] Generating Long Sequences with Sparse Transformers
-(10 封私信 / 48 条消息) deepseek技术解读(1)-彻底理解MLA（Multi-Head Latent Attention） - 知乎
-12-sparse-linear-attn.pdf
-
-self attention的时间复杂度在O(N2D)O(N^2D)O(N2D)，空间复杂度在 O(N2)O(N^2)O(N2)。 （NNN是序列长度，DDD是隐藏层维度）
-对于显存和算力的需求大，无法满足长序列。
-
-Generating Long Sequences with Sparse Transformers
-这是 openai在2019年提出的 组合窗口稀疏 以及 步幅注意力机制。
-
-
-
-a 是常规的transformer。 一个token做注意力的时候，看到包括自己以及过去全部所有的token。
-
-
-b 是跳跃的注意力。 一个 token 做注意力的时候，会看到自己的附近的几个token（窗口）以及 隔步跳跃的 token（跨步）。
-
-这个可以看看苏剑林的博客。
-
-
-
-c 是 固定的注意力机制。一个token做注意力的时候，是按照一块一块地看，同时，其认为所有块中最后一个token 是最重要的。后面的所有的token都会看。
-
-
-
-Deepseek Sparse Attention
-
-DSA 在注意力层中采用**两阶段“索引器+top−Ktop-Ktop−K”流水线，**以基于内容的动态top−Ktop-Ktop−K选择取代了暴力的O(L2)O(L^2)O(L2) 全对全交互。
-
-上面提到的稀疏注意力全部都是有规则性的，deepseek使用的是具有可学习性的稀疏注意力机制。
-即在进行注意力之前，先快速计算一个重要性，然后top-K，最后进行计算注意力。
-核心架构由Lightning Indexer与Top-k选择器双组件构成。
-
-
-这个图看起来比openai画的图清晰易懂啊。
-
-DSA通过先筛选后计算来优化这个场景，扫描历史token，计算重要性分数，只有足够高的得分才进入注意力机制中的计算。核心架构由Lightning Indexer与Top-k选择器双组件构成。
-
-
-Lightning Indexer
-为每个Query Token快速扫描历史Token，计算&quot;重要性代理分数&quot;，它是一个轻量级的网络，使用一个远少于主模型的注意力头，以FP8低精度运行，快速扫描所有历史token，计算得分。
-It,s=∑j=1HIwt,jReLU⁡(qt,j⋅ks)I_{t,s} = \sum_{j=1}^{H^I} w_{t,j} \operatorname{ReLU}\big(q_{t,j}\cdot k_s\big)
-It,s​=j=1∑HI​wt,j​ReLU(qt,j​⋅ks​)
-
-
-
-符号
-含义
-
-
-
-
-It,sI_{t,s}It,s​
-索引分数：Query 位置t，对 Key 位置s的粗筛相似度得分。分数越高，s越有可能被选进候选集合，后续做精细注意力计算。
-
-
-HIH^IHI
-索引头数量（Indexer heads），专门做粗筛的多头，不是主注意力头。
-
-
-jjj
-遍历每一个索引头，j=1…HI。
-
-
-wt,jw_{t,j}wt,j​
-可学习权重：位置t，第j个索引头的权重，学习每个索引头对最终得分的贡献。 由T个的token的 ht隐向量得到。
-
-
-qt,jq_{t,j}qt,j​
-在 token 位置t，第j个索引头的查询向量。不同头不同Q向量。
-
-
-ksk_sks​
-token 位置s的键向量。 由 第S个token的 ht 隐向量得到。
-
-
-qt,j⋅ksq_{t,j} \cdot k_sqt,j​⋅ks​
-向量点积，衡量两个向量相似度。
-
-
-ReLU(⋅)\text{ReLU}(\cdot)ReLU(⋅)
-把负的点积直接置 0。只有相似度 &gt; 0，才对总分数有贡献；负相似度直接抹掉。
-
-
-
-
-
-上面进行稀疏注意力的是多个头。多头可以并行吧。
-
-
-然后 可学习的权重 是根据 Query token的位置不一样 而不一样的。与 token的key值无关。
-
-不同的索引头在不同位置下的token的 可学习权重不一样。
-w只看「我是谁（当前 query 位置t）、用哪个索引头j」，跟要匹配的 key tokens无关。
-
-
-
-可学习的权重来自于  该token的隐状态向量通过一个固定线性层。
-
-
-这一步的计算使用的是FP8的精度，计算效率高。
-
-
-这一步其实就是很简单的，计算一个相似度。然后选择相似度比较高的进行注意力。这里有**多个索引头，不同的索引头从不同的特征子空间衡量当前 Token 与历史 Token 的相关性，让检索更加全面。**并且，不同的头还拥有不同的权重。
-Top-K
-ut=Attn(ht, {cs∣It,s∈Top-k(It,⋅)})u_t=\mathrm{Attn}\big(h_t,\,\{c_s \mid I_{t,s}\in \mathrm{Top\text{-}k}(I_{t,\cdot})\}\big)
-ut​=Attn(ht​,{cs​∣It,s​∈Top-k(It,⋅​)})
-选出Top-K个之后，将选出来的候选集token 进行标准的多头注意力机制。
-这里的CsC_sCs​是 历史位置s对应的完整 KV 缓存对（Key‑Value）。
-
-这里其实选取的 K对 token。
-
-将 计算复杂度 从  O(N2)O(N^2)O(N2)到了 O(N∗K)O(N*K)O(N∗K)​了。
-量化
-这个索引计算也是 计算的所有token之间的关系。
-这边是使用的量化加速。量化到FP8位。
-
-量化是会损失精度，从而损失性能的，好的损失应该是量化前和量化后的MAE（平均绝对误差）相差不大。
-
-
-上面的 direct-Q是直接进行量化的，rotated-R 则是将向量使用随机正交矩阵变换，rotated-H 则是使用哈达玛变换处理。
-
-做什么：把向量各个维度的能量打散、混合，把异常大的离群通道 (outlier) 分散到全部维度上。
-为什么必须做：FP8 (E4M3) 动态范围有限，如果少数通道数值特别大，量化会带来巨大误差；
-经过 Hadamard 变换之后，数值分布更均匀，FP8 量化误差大幅降低，Top‑k 排序更准。
-
-哈达玛变换也是一个矩阵，但是可以使用FWHT快速迭代使用加减法来逼近。
-W4=14[11111−11−111−1−11−1−11]W_4 = \frac{1}{\sqrt{4}}
-\begin{bmatrix}
-1 &amp; 1 &amp; 1 &amp; 1 \\
-1 &amp; -1 &amp; 1 &amp; -1 \\
-1 &amp; 1 &amp; -1 &amp; -1 \\
-1 &amp; -1 &amp; -1 &amp; 1
-\end{bmatrix}
-W4​=4​1​​1111​1−11−1​11−1−1​1−1−11​​
-
-位置编码
-使用与MLA同样的位置编码方式，索引 Q/K 做分段 RoPE，只旋转部分分量，用于算It,sI_{t,s}It,s​​打分筛选 token。
-
-上面的方法叫做 部分ROPE。
-
-
-]]></content>
-      <categories>
-        <category>模型架构</category>
-      </categories>
-  </entry>
-  <entry>
     <title>C++ ASIO 网络编程</title>
     <url>/notes/asio-network-programming/</url>
     <content><![CDATA[C++ asio 网络编程
@@ -569,6 +416,159 @@ asio只处理网络层面。
 ]]></content>
       <categories>
         <category>C++ 与网络编程</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>DeepSeek Sparse Attention（DSA）</title>
+    <url>/notes/deepseek-sparse-attention/</url>
+    <content><![CDATA[稀疏注意力
+
+Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili
+[1904.10509] Generating Long Sequences with Sparse Transformers
+(10 封私信 / 48 条消息) deepseek技术解读(1)-彻底理解MLA（Multi-Head Latent Attention） - 知乎
+12-sparse-linear-attn.pdf
+
+self attention的时间复杂度在O(N2D)O(N^2D)O(N2D)，空间复杂度在 O(N2)O(N^2)O(N2)。 （NNN是序列长度，DDD是隐藏层维度）
+对于显存和算力的需求大，无法满足长序列。
+
+Generating Long Sequences with Sparse Transformers
+这是 openai在2019年提出的 组合窗口稀疏 以及 步幅注意力机制。
+
+
+
+a 是常规的transformer。 一个token做注意力的时候，看到包括自己以及过去全部所有的token。
+
+
+b 是跳跃的注意力。 一个 token 做注意力的时候，会看到自己的附近的几个token（窗口）以及 隔步跳跃的 token（跨步）。
+
+这个可以看看苏剑林的博客。
+
+
+
+c 是 固定的注意力机制。一个token做注意力的时候，是按照一块一块地看，同时，其认为所有块中最后一个token 是最重要的。后面的所有的token都会看。
+
+
+
+Deepseek Sparse Attention
+
+DSA 在注意力层中采用**两阶段“索引器+top−Ktop-Ktop−K”流水线，**以基于内容的动态top−Ktop-Ktop−K选择取代了暴力的O(L2)O(L^2)O(L2) 全对全交互。
+
+上面提到的稀疏注意力全部都是有规则性的，deepseek使用的是具有可学习性的稀疏注意力机制。
+即在进行注意力之前，先快速计算一个重要性，然后top-K，最后进行计算注意力。
+核心架构由Lightning Indexer与Top-k选择器双组件构成。
+
+
+这个图看起来比openai画的图清晰易懂啊。
+
+DSA通过先筛选后计算来优化这个场景，扫描历史token，计算重要性分数，只有足够高的得分才进入注意力机制中的计算。核心架构由Lightning Indexer与Top-k选择器双组件构成。
+
+
+Lightning Indexer
+为每个Query Token快速扫描历史Token，计算&quot;重要性代理分数&quot;，它是一个轻量级的网络，使用一个远少于主模型的注意力头，以FP8低精度运行，快速扫描所有历史token，计算得分。
+It,s=∑j=1HIwt,jReLU⁡(qt,j⋅ks)I_{t,s} = \sum_{j=1}^{H^I} w_{t,j} \operatorname{ReLU}\big(q_{t,j}\cdot k_s\big)
+It,s​=j=1∑HI​wt,j​ReLU(qt,j​⋅ks​)
+
+
+
+符号
+含义
+
+
+
+
+It,sI_{t,s}It,s​
+索引分数：Query 位置t，对 Key 位置s的粗筛相似度得分。分数越高，s越有可能被选进候选集合，后续做精细注意力计算。
+
+
+HIH^IHI
+索引头数量（Indexer heads），专门做粗筛的多头，不是主注意力头。
+
+
+jjj
+遍历每一个索引头，j=1…HI。
+
+
+wt,jw_{t,j}wt,j​
+可学习权重：位置t，第j个索引头的权重，学习每个索引头对最终得分的贡献。 由T个的token的 ht隐向量得到。
+
+
+qt,jq_{t,j}qt,j​
+在 token 位置t，第j个索引头的查询向量。不同头不同Q向量。
+
+
+ksk_sks​
+token 位置s的键向量。 由 第S个token的 ht 隐向量得到。
+
+
+qt,j⋅ksq_{t,j} \cdot k_sqt,j​⋅ks​
+向量点积，衡量两个向量相似度。
+
+
+ReLU(⋅)\text{ReLU}(\cdot)ReLU(⋅)
+把负的点积直接置 0。只有相似度 &gt; 0，才对总分数有贡献；负相似度直接抹掉。
+
+
+
+
+
+上面进行稀疏注意力的是多个头。多头可以并行吧。
+
+
+然后 可学习的权重 是根据 Query token的位置不一样 而不一样的。与 token的key值无关。
+
+不同的索引头在不同位置下的token的 可学习权重不一样。
+w只看「我是谁（当前 query 位置t）、用哪个索引头j」，跟要匹配的 key tokens无关。
+
+
+
+可学习的权重来自于  该token的隐状态向量通过一个固定线性层。
+
+
+这一步的计算使用的是FP8的精度，计算效率高。
+
+
+这一步其实就是很简单的，计算一个相似度。然后选择相似度比较高的进行注意力。这里有**多个索引头，不同的索引头从不同的特征子空间衡量当前 Token 与历史 Token 的相关性，让检索更加全面。**并且，不同的头还拥有不同的权重。
+Top-K
+ut=Attn(ht, {cs∣It,s∈Top-k(It,⋅)})u_t=\mathrm{Attn}\big(h_t,\,\{c_s \mid I_{t,s}\in \mathrm{Top\text{-}k}(I_{t,\cdot})\}\big)
+ut​=Attn(ht​,{cs​∣It,s​∈Top-k(It,⋅​)})
+选出Top-K个之后，将选出来的候选集token 进行标准的多头注意力机制。
+这里的CsC_sCs​是 历史位置s对应的完整 KV 缓存对（Key‑Value）。
+
+这里其实选取的 K对 token。
+
+将 计算复杂度 从  O(N2)O(N^2)O(N2)到了 O(N∗K)O(N*K)O(N∗K)​了。
+量化
+这个索引计算也是 计算的所有token之间的关系。
+这边是使用的量化加速。量化到FP8位。
+
+量化是会损失精度，从而损失性能的，好的损失应该是量化前和量化后的MAE（平均绝对误差）相差不大。
+
+
+上面的 direct-Q是直接进行量化的，rotated-R 则是将向量使用随机正交矩阵变换，rotated-H 则是使用哈达玛变换处理。
+
+做什么：把向量各个维度的能量打散、混合，把异常大的离群通道 (outlier) 分散到全部维度上。
+为什么必须做：FP8 (E4M3) 动态范围有限，如果少数通道数值特别大，量化会带来巨大误差；
+经过 Hadamard 变换之后，数值分布更均匀，FP8 量化误差大幅降低，Top‑k 排序更准。
+
+哈达玛变换也是一个矩阵，但是可以使用FWHT快速迭代使用加减法来逼近。
+W4=14[11111−11−111−1−11−1−11]W_4 = \frac{1}{\sqrt{4}}
+\begin{bmatrix}
+1 &amp; 1 &amp; 1 &amp; 1 \\
+1 &amp; -1 &amp; 1 &amp; -1 \\
+1 &amp; 1 &amp; -1 &amp; -1 \\
+1 &amp; -1 &amp; -1 &amp; 1
+\end{bmatrix}
+W4​=4​1​​1111​1−11−1​11−1−1​1−1−11​​
+
+位置编码
+使用与MLA同样的位置编码方式，索引 Q/K 做分段 RoPE，只旋转部分分量，用于算It,sI_{t,s}It,s​​打分筛选 token。
+
+上面的方法叫做 部分ROPE。
+
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
       </categories>
   </entry>
   <entry>
@@ -1191,16 +1191,6 @@ from hello_agents.tools import MCPTool# 1. Memory Transport - 内存传输（用
 ]]></content>
       <categories>
         <category>Agent 与 RAG</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>LoRA</title>
-    <url>/notes/lora/</url>
-    <content><![CDATA[LoRa
-LoRA 无悔 - Thinking Machines Lab --- LoRA Without Regret - Thinking Machines Lab
-]]></content>
-      <categories>
-        <category>模型训练</category>
       </categories>
   </entry>
   <entry>
@@ -2904,6 +2894,16 @@ Phoenix
       </categories>
   </entry>
   <entry>
+    <title>LoRA</title>
+    <url>/notes/lora/</url>
+    <content><![CDATA[LoRa
+LoRA 无悔 - Thinking Machines Lab --- LoRA Without Regret - Thinking Machines Lab
+]]></content>
+      <categories>
+        <category>模型训练</category>
+      </categories>
+  </entry>
+  <entry>
     <title>mHC</title>
     <url>/notes/mhc/</url>
     <content><![CDATA[Manifold-Constrained Hyper-Connections（mHC）
@@ -3999,374 +3999,6 @@ Q的压缩向量不用缓存的。
       </categories>
   </entry>
   <entry>
-    <title>MoE（混合专家）</title>
-    <url>/notes/moe/</url>
-    <content><![CDATA[MoE 混合专家模型
-MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。
-在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。
-因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低的特点。
-y=∑i∈TGi(x)Ei(x)y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)
-y=i∈T∑​Gi​(x)Ei​(x)
-
-Gi(x)G_i(x)Gi​(x): 门控函数给第iii个专家分配的权重，一般都是被softmax的。
-Ei(x)E_i(x)Ei​(x): 第i i i个专家网络的输出。
-T\mathcal{T}T:这是被激活的专家集合。
-
-Tips：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC...）形式，而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择。
-
-Tips：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为一种由条件计算引入的优化不一致性问题。
-
-路由器
-这个就是一层线性层，输入是Token，输出就是每个专家的Logits。
-zt=Wrxt\boxed{z_t=W_rx_t}
-zt​=Wr​xt​​
-然后通过softmax转换概率，最后选取 Top-K 个的专家。
-
-如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。
-
-路由完成后，系统会把分配给同一个专家的 Token 聚集起来，批量送入对应 FFN。
-
-这里是批量选择，批量并行计算的。
-
-一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。
-这也是为什么 MoE 需要专门设计 **Token Dispatch（分发）和 Combine（结果合并）**机制。
-
-后续学习这个哈。
-
-TC EC
-这里还有一个知识点，路由层有两种方式。 分别是 TC（Token Choice）  和  EC（Expert Choice）。
-一个是从Token的视角来选 专家，一个是从专家的视角来选Token。
-TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。
-例如：
-S=[0.90.20.80.70.30.9]S= \begin{bmatrix} 0.9 &amp; 0.2\\ 0.8 &amp; 0.7\\ 0.3 &amp; 0.9 \end{bmatrix}
-S=​0.90.80.3​0.20.70.9​​
-
-列数是专家数，行数是Token数。这里有2个专家 3个token。
-
-TC：按行进行 Top-K:这里是对矩阵的每一行做 Top-K。
-EC：按列进行 Top-K：对矩阵的每一列做 Top-K。
-
-专家来选Token，因此EC方便控制每个专家使用多少Token。
-
-主流得Moe 都使用得 TC。
-为什么，不使用EC呢？因为EC确保了专家得负载均很，但是Token侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。
-
-
-Hash路由
-除了可学习的路由，还有这么一种方式，是通过的计算输入向量的Hash值来确认分配到某个专家的。
-
-语义相近的Token在空间中的分布是相近的。
-
-并且，天然具备较好的负载均衡和低开销实现。，但是在精细化分工和语义灵活性上不好。
-
-
-负载均衡
-Router 是通过训练学习出来的，它并不会天然保证每个专家收到相同数量的 Token。
-不均衡的分配会有下面的几个问题。
-
-
-专家计算负载不均衡
-
-
-GPU 资源利用率下降
-如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。
-
-
-Expert Capacity 溢出
-有些 MoE 会为每个专家设置最大 Token 容量。
-
-
-Auxiliary Load Balancing Loss
-Laux=αN∑i=1NfiPi
-
-
-
-
- \boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i } 
-Laux​=αNi=1∑N​fi​Pi​​
-
-
-fi=分配该专家的Token数/总Token数f_i = 分配该专家的Token数/总Token数fi​=分配该专家的Token数/总Token数 这是当前专家获得的Token在所有的Token的占比。
-
-
-Pi=1T∑t=1Tpt,i P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} Pi​=T1​∑t=1T​pt,i​
-这个是 专家i在整个batch中收到的平均路由概率。
-专家在每个Token的时候，都会有一个被选择的概率，这个就是将这些概率全部加起来然后取平均。
-
-
-这里第一个 fif_ifi​ 是没有梯度的，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。
-这个损失项是 主要惩罚的是这两个都变大的情况，此时专家负载会过度集中。
-训练时：
-Ltotal=LLM+Laux\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }
-Ltotal​=LLM​+Laux​​
-
-在deepseek中还有一个辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。
-这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。
-这个是利用一个可学习的专家级别的偏置项，用来调整路由分数的。
-st,i=ut,i+bis_{t,i}=u_{t,i}+b_i
-st,i​=ut,i​+bi​
-
-ut,iu_{t,i}ut,i​：原始路由分数。
-bib_ibi​：专家 iii​ 的动态偏置。
-
-如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置
-偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。
-
-Expert Capacity
-这个方式，是为每个专家在一个batch中固定上限的Token数目。
-比如在一个batch中，最多只能接受200个token，多出来的就需要处理。
-
-Dropping：丢弃超出容量的 Token，或者让它们走残差路径。
-Rerouting：尝试分配给其他专家。
-Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。
-
-
-DeepseekMoE（V3）
-DeepSeekMoE是一种创新的专家混合模型，其目标是实现极致的专家专业化，以解决传统MoE模型中存在的知识混合和知识重复问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。
-
-
-知识混合：**分配给某个专家的token可能多样化即涵盖多种不同类型的知识。**就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。
-
-
-知识重复：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。
-
-
-
-
-
-细粒度专家分割
-在保持总模型参数不变的情况下，**减少每个专家的参数，增加专家数量。**每个专家的分工会更加明细。
-
-
-保持计算成本恒定的激活策略
-同时，专家更小的话，激活的数量会增加。 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。
-同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。
-
-
-共享专家
-在细分的专家外，添加一些常存的共享专家。所有的Token都会经过。
-
-当共享专家和激活的领域化专家保持大约1:3的比例时，在基准任务上效果最好。
-
-
-
-并且， 在负载均衡方面还有一个Loss影响深刻。
-如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。
-在训练的时候，浅层的Moe会出现梯度突变，训练不是很稳定情况。
-所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。
-
-]]></content>
-      <categories>
-        <category>模型架构</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>Neo4j 简单应用</title>
-    <url>/notes/neo4j/</url>
-    <content><![CDATA[Neo4J
-
-这个主要是用于进行Graph RAG的构建，是将现实中的实体以及相互之间的实体进行可视化的重要工具。
-知识图谱的技术支持，图数据库。
-
-知识图谱（Knowledge Graph, KG） 源于自然语言理解，其目标是用一种结构化的方式，来描述现实世界中的实体及其相互关系。
-
-
-节点（Nodes）：代表现实世界中的**“实体”（Entities）**，例如一个人、一部电影、一家公司或一个具体概念。
-
-
-边（Edges）：代表实体与实体之间的**“关系”（Relations）**。
-
-
-这些元素共同构成了一个庞大的语义网络，其基本结构可以表示为 （实体）- [关系] -&gt; （实体） 的三元组（Triples）。
-
-知识图谱并非是一个孤立的学术概念。它在需要深度结合领域知识的场景中有广泛且深入的应用。
-
-
-智能诊断以及运维
-将设备的各种“故障现象”、“故障原因”、“解决方案”和“所需零件”构建成知识图谱。一个故障现象可以直接根据关系找到故障原因。
-
-
-医疗辅助诊断
-医疗领域知识繁杂，可以通过构建“病症”、“疾病”、“检查项目”、“治疗方案”、“药品”之间的关系图谱。
-
-
-
-这个在极其垂直领域内比传统RAG好用。比泛用的语言大模型好用。因为外加了一个知识库。
-
-
-传统的知识图谱构建过程主要依赖于两项关键的 NLP 技术：
-
-命名实体识别 (Named Entity Recognition, NER)：从文本中识别并抽取出特定类别的实体。这些被抽取的实体将成为知识图谱中的 节点。
-关系抽取 (Relation Extraction, RE)：在识别出实体的基础上，进一步判断实体与实体之间存在何种语义关系。这个关系将成为连接两个节点的 边。
-
-
-LLM是NLP的一个子集。
-NLP可解释，能针对特定的任务使用特定的算法。LLM属于通用模型，但是其知识是无法进行实时更新的。
-
-
-使用LLM进行提取的话，这两步极其耗费Token。
-
-
-知识图谱需要专门的数据库进行存储和查询，这类数据库被称为 图数据库 (Graph Database)。其中，与传统的关系型数据库（如 MySQL）相比，图数据库的优势在于其对**“关系”的查询性能**。对于需要进行多层关系遍历的复杂查询（例如，查询“我朋友的朋友”），图数据库的效果远超关系型数据库。
-Neo4j 就是目前比较流行的一款开源图数据库。
-核心概念
-
-
-节点 (Node)：节点是图中的基本数据单元，用于表示现实世界中的实体
-
-
-标签 (Label)：用于为节点分类或打上“类型”标记。一个节点可以拥有一个或多个标签。
-
-
-关系 (Relationship)：它以一种富有表现力的方式连接两个节点。
-关系还有三个属性。
-
-有方向：关系总是从一个“起始节点”指向一个“结束节点”。
-有类型：每个关系都是有类型的。是用来描述连接的性质的。
-有属性：这是指的是这个关系的相关信息。这个信息可以是这个关系的建立时间以及结束时间之类的。
-
-
-
-属性 (Property)：属性是以键值对（Key-Value）形式存储在节点和关系上的详细信息。
-
-
-graph LR    A[&quot;Alice:Person &#123;name: &#x27;Alice&#x27;&#125;&quot;]    B[&quot;Bob:Person &#123;name: &#x27;Bob&#x27;&#125;&quot;]    A -- &quot;KNOWS &#123;since: 2020&#125;&quot; --&gt; B
-
-在上图中，Alice 和 Bob 是 节点，:Person 是 标签，{name: 'Alice'} 是 属性，KNOWS 则是连接它们的 关系 类型，而 {since: 2020} 是这段关系上的 属性。
-
-增删改查
-数据库操作的核心无外乎增删查改（CRUD），这个数据库的操作语言是Cypher。
-
-Cypher 是 Neo4j 的声明式图形查询语言，它的语法灵感来源于 SQL，但针对图的特性进行了优化。
-
-创建节点
-创建节点的基本语法是 CREATE (变量:标签 {属性: 值})。
-
-变量 (Variable): 如 pork，是一个临时名称，用于在同一条语句中引用该节点。如果后续不需要引用，可以省略。
-标签 (Label): 如 Ingredient，用于对节点进行分类。
-属性 (Properties): 一个包含键值对的 map/字典，用于描述节点的具体信息。
-
-CREATE (pork:Ingredient &#123;name:&#x27;猪肉&#x27;, category:&#x27;肉类&#x27;, origin:&#x27;杭州&#x27;&#125;);
-创建一个变量名为 pork ，类别是Ingredient ，属性 name:‘猪肉’, category:‘肉类’, origin:‘杭州’ 的节点。
-CREATE (pork:Ingredient &#123;name:&#x27;土豆&#x27;, category:&#x27;蔬菜&#x27;, origin:&#x27;北京&#x27;&#125;) RETURN pork;
-在创建节点后，使用 RETURN 子句立即将其返回。这对于调试或确认节点是否按预期创建非常有用。
-
-我们可以看见每个节点在Neo4J内部存储的结构以及信息。
-
-&lt;id&gt;:在内部独一无二的标识符。
-Key-Value 结构：右侧的 “Key” 和 “Value” 两列展示了节点属性是以键值对的形式存储的。
-自定义属性：name、category、origin 三个字段的值与前面 CREATE 语句中设定的值完全一致。
-
-
-创建关系
-基本语法是： (节点A)-[关系变量:关系类型 {属性}]-&gt;(节点B)
-(d1)-[:包含 &#123;amount:&#x27;250g&#x27;&#125;]-&gt;(rousi)  //没有指定关系变量 其实应该指定的
-
-起点：d1 (鱼香肉丝)
-终点：rousi (猪里脊)
-关系类型：包含
-方向：从菜品指向食材
-属性：amount: '250g'，表示该菜品使用了 250 克该食材
-
-
-同时还能全部组合在一条语句中实现批量执行语句。
-CREATE  // 节点  (rousi:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;),  (d1:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),  // 关系  (d1)-[:包含]-&gt;(rousi),  (rousi)-[:被用于]-&gt;(d1)
-上面的还同时包含了正向与反向关系，同时，关系的变量名以及属性都可以不用写的。
-对于这种多批次执行所有操作在一个事务中完成，要么全部成功，要么全部失败，保证了数据一致性。
-
-节点查找
-查询任意节点
-MATCH (n)  //这里 n 代表着的是 所有节点 RETURN nLIMIT 25;
-之所以要加LIMIT 25 限制数据量是因为 Neo4j是生产环境中的数据库。可能有数万条或者几十万条数据。需要限制。
-// 匹配所有标签为 Ingredient，且名字为&#x27;猪里脊&#x27;的节点MATCH (n:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;) RETURN n;
-条件查询
-WHERE 子句对 MATCH 找到的节点/关系进一步过滤，支持比标签+属性简写更丰富的逻辑判断。
-MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]RETURN n;
-
-MATCH (n:Ingredient) 先找出所有标签为 Ingredient 的节点。
-WHERE n.name IN ['猪里脊','鸡蛋'] 进一步筛选，要求 n.name 属性的值必须在给定的列表中。
-
-还能通过逻辑符号（AND OR）实现符合条件查询。
-MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪肉&#x27;, &#x27;猪里脊&#x27;, &#x27;鸡蛋&#x27;] AND n.category = &#x27;肉类&#x27;RETURN n;
-
-AND 要求两个条件同时满足。OR只用满足一个。
-
-前面的 RETURN n；会返回整个节点对象，但是。平常使用并不需要这么多的信息。
-我们可以只返回节点的特定属性，并使用AS作为返回的列起别名。
-MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]RETURN n.name AS 食材名称, n.category AS 类别;
-关联查询
-图数据库最强大的地方是节点的关系的查询。
-MATCH (d:Dish)-[:包含]-&gt;(i:Ingredient)WHERE d.name IN [&#x27;鱼香肉丝&#x27;, &#x27;木须肉&#x27;]RETURN d.name AS 菜品, collect(i.name) AS 食材列表;
-
-collect() 是一个聚合函数，可以将匹配到的多个同类结果（这里是食材名称 i.name）收集到一个列表中。
-
-查询并创建
-在实际应用中，一个常见的操作是先找到图中已经存在的节点，然后为它们添加新的关系。这可以通过组合使用 MATCH 和 CREATE 来实现。
-MATCH    (d:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),    (i:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;)MERGE  //避免重复的关系    (d)-[r:主要食材]-&gt;(i)RETURN d, i, r;
-
-上面的操作 我们可以注意到 起的变量名非常随意。
-事实上这个 变量名是临时的、自定义的，只在当前查询中有效，作用是让你能引用匹配到的图元素进行后续操作（如创建关系、返回、过滤等）。
-只要在一个语句里前后一致即可，无需与数据库里的任何东西“对上”。
-
-排序
-可以使用 ORDER BY 子句对返回的结果进行排序**。默认是升序 (ASC)，也可以指定为降序 (DESC)。**
-// 查询所有食材，并按名称升序排序MATCH (i:Ingredient)RETURN i.name, i.categoryORDER BY i.name ASC;
-
-更新
-cypher支持对于使用set来给已经找到的节点和关系修改属性。
-MATCH (i:Ingredient &#123;name:&#x27;猪肉&#x27;&#125;)SET    i.is_frozen = true,    i.origin = &#x27;金华&#x27;RETURN i;
-给匹配到的节点，更换其属性。
-如果，查找的节点在MERGE中并没有的话，使用上面的语句可能会报错。因此我们可以使用 MERGE来专门解决**“有则更新，没有则创建“**的场景，来避免重复插入相同的节点或关系。
-MERGE (n:Ingredient &#123;name: &#x27;大蒜&#x27;&#125;)ON CREATE SET  //如果没有找到 则创建。    n.created = timestamp(),    n.stock = 100ON MATCH SET   //如果找到，则进行修改属性。    n.stock = coalesce(n.stock, 0) - 1,    n.counter = coalesce(n.counter, 0) + 1,    n.accessTime = timestamp()RETURN n;
-coalesce(property, defaultValue) 会先看属性 property 是否为 null：
-
-如果属性有值，直接返回那个值；
-如果属性不存在（即 null），就返回后面的默认值 defaultValue。
-
-
-删除
-对于数据库来说删除也是很重要的。
-REMOVE 用来把节点或关系上的某个属性彻底去掉，相当于 SET 的反向操作。它不能删除节点或关系本身，只能删属性。
-MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)REMOVE i.createdRETURN i;
-如果，需要删除某个节点和关系的话，需要使用DELETE。
-MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)-[r]-()DELETE r, i;
-
-(i)-[r]-() 匹配“大蒜”节点上任意方向的所有关系。
-DELETE r, i 一次性把匹配到的关系 r 和节点 i 都删掉。
-
-
-Neo4j 不允许删除一个还连着关系的节点。
-如果节点还有任何关系存在，直接 DELETE 该节点会报错。
-
-还能使用 DETACH DELETE ，它会自动先删除该节点上所有相连的关系，再删除节点本身。
-MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)DETACH DELETE i;
-
-上面的是标准做法。
-
-每个节点都有一个iD，我们能够获得节点的ID,并进行精确定位并删除某个节点。
-MATCH (i:Ingredient)WHERE id(i) = 5DETACH DELETE i;
-
-注意，这个ID在不同的时间节点可能会被重用。
-ID 本身确实是独一无二的，但这个“独一无二”只限于同一时间点。 当一个节点被物理删除后，它占用的内部 ID 就会被释放，未来新建节点时，这个 ID 可能会被再次分配出去。所以，它并不是“永久、全局、永不重复”的。
-
-然后就是删库跑路之类的了。
-MATCH (n)  		  //匹配所有的节点DETACH DELETE n;  //删除所有的节点
-但是，在真实的环境中，物理删除（硬删除）风险很高。所以真实的更常见的做法是软删除，不真正的移除数据，而是打一个”已删除“的标记。
-MATCH (i:Ingredient &#123;name:&#x27;木耳&#x27;&#125;)SET i.is_active = false;  //这个属性值就是被删除的标志
-
-这种并不是数据库自带的，而是每个节点自己带有一个属性。通过设定属性的值，来实现软删除。
-
-MATCH (i:Ingredient)WHERE i.is_active = true  //后续的业务必须加上这个RETURN i;
-这样，被软删除的节点就不会出现在正常业务结果中，但数据仍然保留在数据库里，随时可以恢复（只需将 is_active 改回 true）或用于审计。
-
-软删除是生产环境下的安全实践，它把“删除”从物理破坏降级为逻辑隐藏，极大地提高了容错性。
-
-]]></content>
-      <categories>
-        <category>Agent 与 RAG</category>
-      </categories>
-  </entry>
-  <entry>
     <title>现代 LLM 架构</title>
     <url>/notes/modern-llm-architecture/</url>
     <content><![CDATA[NanoGPT
@@ -5087,6 +4719,374 @@ LoRA消费级显卡都能实现。并且需要的数据集规模不需要多大�
 ]]></content>
       <categories>
         <category>模型架构</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>MoE（混合专家）</title>
+    <url>/notes/moe/</url>
+    <content><![CDATA[MoE 混合专家模型
+MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。
+在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。
+因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低的特点。
+y=∑i∈TGi(x)Ei(x)y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)
+y=i∈T∑​Gi​(x)Ei​(x)
+
+Gi(x)G_i(x)Gi​(x): 门控函数给第iii个专家分配的权重，一般都是被softmax的。
+Ei(x)E_i(x)Ei​(x): 第i i i个专家网络的输出。
+T\mathcal{T}T:这是被激活的专家集合。
+
+Tips：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC...）形式，而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择。
+
+Tips：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为一种由条件计算引入的优化不一致性问题。
+
+路由器
+这个就是一层线性层，输入是Token，输出就是每个专家的Logits。
+zt=Wrxt\boxed{z_t=W_rx_t}
+zt​=Wr​xt​​
+然后通过softmax转换概率，最后选取 Top-K 个的专家。
+
+如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。
+
+路由完成后，系统会把分配给同一个专家的 Token 聚集起来，批量送入对应 FFN。
+
+这里是批量选择，批量并行计算的。
+
+一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。
+这也是为什么 MoE 需要专门设计 **Token Dispatch（分发）和 Combine（结果合并）**机制。
+
+后续学习这个哈。
+
+TC EC
+这里还有一个知识点，路由层有两种方式。 分别是 TC（Token Choice）  和  EC（Expert Choice）。
+一个是从Token的视角来选 专家，一个是从专家的视角来选Token。
+TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。
+例如：
+S=[0.90.20.80.70.30.9]S= \begin{bmatrix} 0.9 &amp; 0.2\\ 0.8 &amp; 0.7\\ 0.3 &amp; 0.9 \end{bmatrix}
+S=​0.90.80.3​0.20.70.9​​
+
+列数是专家数，行数是Token数。这里有2个专家 3个token。
+
+TC：按行进行 Top-K:这里是对矩阵的每一行做 Top-K。
+EC：按列进行 Top-K：对矩阵的每一列做 Top-K。
+
+专家来选Token，因此EC方便控制每个专家使用多少Token。
+
+主流得Moe 都使用得 TC。
+为什么，不使用EC呢？因为EC确保了专家得负载均很，但是Token侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。
+
+
+Hash路由
+除了可学习的路由，还有这么一种方式，是通过的计算输入向量的Hash值来确认分配到某个专家的。
+
+语义相近的Token在空间中的分布是相近的。
+
+并且，天然具备较好的负载均衡和低开销实现。，但是在精细化分工和语义灵活性上不好。
+
+
+负载均衡
+Router 是通过训练学习出来的，它并不会天然保证每个专家收到相同数量的 Token。
+不均衡的分配会有下面的几个问题。
+
+
+专家计算负载不均衡
+
+
+GPU 资源利用率下降
+如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。
+
+
+Expert Capacity 溢出
+有些 MoE 会为每个专家设置最大 Token 容量。
+
+
+Auxiliary Load Balancing Loss
+Laux=αN∑i=1NfiPi
+
+
+
+
+ \boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i } 
+Laux​=αNi=1∑N​fi​Pi​​
+
+
+fi=分配该专家的Token数/总Token数f_i = 分配该专家的Token数/总Token数fi​=分配该专家的Token数/总Token数 这是当前专家获得的Token在所有的Token的占比。
+
+
+Pi=1T∑t=1Tpt,i P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} Pi​=T1​∑t=1T​pt,i​
+这个是 专家i在整个batch中收到的平均路由概率。
+专家在每个Token的时候，都会有一个被选择的概率，这个就是将这些概率全部加起来然后取平均。
+
+
+这里第一个 fif_ifi​ 是没有梯度的，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。
+这个损失项是 主要惩罚的是这两个都变大的情况，此时专家负载会过度集中。
+训练时：
+Ltotal=LLM+Laux\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }
+Ltotal​=LLM​+Laux​​
+
+在deepseek中还有一个辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。
+这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。
+这个是利用一个可学习的专家级别的偏置项，用来调整路由分数的。
+st,i=ut,i+bis_{t,i}=u_{t,i}+b_i
+st,i​=ut,i​+bi​
+
+ut,iu_{t,i}ut,i​：原始路由分数。
+bib_ibi​：专家 iii​ 的动态偏置。
+
+如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置
+偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。
+
+Expert Capacity
+这个方式，是为每个专家在一个batch中固定上限的Token数目。
+比如在一个batch中，最多只能接受200个token，多出来的就需要处理。
+
+Dropping：丢弃超出容量的 Token，或者让它们走残差路径。
+Rerouting：尝试分配给其他专家。
+Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。
+
+
+DeepseekMoE（V3）
+DeepSeekMoE是一种创新的专家混合模型，其目标是实现极致的专家专业化，以解决传统MoE模型中存在的知识混合和知识重复问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。
+
+
+知识混合：**分配给某个专家的token可能多样化即涵盖多种不同类型的知识。**就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。
+
+
+知识重复：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。
+
+
+
+
+
+细粒度专家分割
+在保持总模型参数不变的情况下，**减少每个专家的参数，增加专家数量。**每个专家的分工会更加明细。
+
+
+保持计算成本恒定的激活策略
+同时，专家更小的话，激活的数量会增加。 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。
+同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。
+
+
+共享专家
+在细分的专家外，添加一些常存的共享专家。所有的Token都会经过。
+
+当共享专家和激活的领域化专家保持大约1:3的比例时，在基准任务上效果最好。
+
+
+
+并且， 在负载均衡方面还有一个Loss影响深刻。
+如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。
+在训练的时候，浅层的Moe会出现梯度突变，训练不是很稳定情况。
+所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>Neo4j 简单应用</title>
+    <url>/notes/neo4j/</url>
+    <content><![CDATA[Neo4J
+
+这个主要是用于进行Graph RAG的构建，是将现实中的实体以及相互之间的实体进行可视化的重要工具。
+知识图谱的技术支持，图数据库。
+
+知识图谱（Knowledge Graph, KG） 源于自然语言理解，其目标是用一种结构化的方式，来描述现实世界中的实体及其相互关系。
+
+
+节点（Nodes）：代表现实世界中的**“实体”（Entities）**，例如一个人、一部电影、一家公司或一个具体概念。
+
+
+边（Edges）：代表实体与实体之间的**“关系”（Relations）**。
+
+
+这些元素共同构成了一个庞大的语义网络，其基本结构可以表示为 （实体）- [关系] -&gt; （实体） 的三元组（Triples）。
+
+知识图谱并非是一个孤立的学术概念。它在需要深度结合领域知识的场景中有广泛且深入的应用。
+
+
+智能诊断以及运维
+将设备的各种“故障现象”、“故障原因”、“解决方案”和“所需零件”构建成知识图谱。一个故障现象可以直接根据关系找到故障原因。
+
+
+医疗辅助诊断
+医疗领域知识繁杂，可以通过构建“病症”、“疾病”、“检查项目”、“治疗方案”、“药品”之间的关系图谱。
+
+
+
+这个在极其垂直领域内比传统RAG好用。比泛用的语言大模型好用。因为外加了一个知识库。
+
+
+传统的知识图谱构建过程主要依赖于两项关键的 NLP 技术：
+
+命名实体识别 (Named Entity Recognition, NER)：从文本中识别并抽取出特定类别的实体。这些被抽取的实体将成为知识图谱中的 节点。
+关系抽取 (Relation Extraction, RE)：在识别出实体的基础上，进一步判断实体与实体之间存在何种语义关系。这个关系将成为连接两个节点的 边。
+
+
+LLM是NLP的一个子集。
+NLP可解释，能针对特定的任务使用特定的算法。LLM属于通用模型，但是其知识是无法进行实时更新的。
+
+
+使用LLM进行提取的话，这两步极其耗费Token。
+
+
+知识图谱需要专门的数据库进行存储和查询，这类数据库被称为 图数据库 (Graph Database)。其中，与传统的关系型数据库（如 MySQL）相比，图数据库的优势在于其对**“关系”的查询性能**。对于需要进行多层关系遍历的复杂查询（例如，查询“我朋友的朋友”），图数据库的效果远超关系型数据库。
+Neo4j 就是目前比较流行的一款开源图数据库。
+核心概念
+
+
+节点 (Node)：节点是图中的基本数据单元，用于表示现实世界中的实体
+
+
+标签 (Label)：用于为节点分类或打上“类型”标记。一个节点可以拥有一个或多个标签。
+
+
+关系 (Relationship)：它以一种富有表现力的方式连接两个节点。
+关系还有三个属性。
+
+有方向：关系总是从一个“起始节点”指向一个“结束节点”。
+有类型：每个关系都是有类型的。是用来描述连接的性质的。
+有属性：这是指的是这个关系的相关信息。这个信息可以是这个关系的建立时间以及结束时间之类的。
+
+
+
+属性 (Property)：属性是以键值对（Key-Value）形式存储在节点和关系上的详细信息。
+
+
+graph LR    A[&quot;Alice:Person &#123;name: &#x27;Alice&#x27;&#125;&quot;]    B[&quot;Bob:Person &#123;name: &#x27;Bob&#x27;&#125;&quot;]    A -- &quot;KNOWS &#123;since: 2020&#125;&quot; --&gt; B
+
+在上图中，Alice 和 Bob 是 节点，:Person 是 标签，{name: 'Alice'} 是 属性，KNOWS 则是连接它们的 关系 类型，而 {since: 2020} 是这段关系上的 属性。
+
+增删改查
+数据库操作的核心无外乎增删查改（CRUD），这个数据库的操作语言是Cypher。
+
+Cypher 是 Neo4j 的声明式图形查询语言，它的语法灵感来源于 SQL，但针对图的特性进行了优化。
+
+创建节点
+创建节点的基本语法是 CREATE (变量:标签 {属性: 值})。
+
+变量 (Variable): 如 pork，是一个临时名称，用于在同一条语句中引用该节点。如果后续不需要引用，可以省略。
+标签 (Label): 如 Ingredient，用于对节点进行分类。
+属性 (Properties): 一个包含键值对的 map/字典，用于描述节点的具体信息。
+
+CREATE (pork:Ingredient &#123;name:&#x27;猪肉&#x27;, category:&#x27;肉类&#x27;, origin:&#x27;杭州&#x27;&#125;);
+创建一个变量名为 pork ，类别是Ingredient ，属性 name:‘猪肉’, category:‘肉类’, origin:‘杭州’ 的节点。
+CREATE (pork:Ingredient &#123;name:&#x27;土豆&#x27;, category:&#x27;蔬菜&#x27;, origin:&#x27;北京&#x27;&#125;) RETURN pork;
+在创建节点后，使用 RETURN 子句立即将其返回。这对于调试或确认节点是否按预期创建非常有用。
+
+我们可以看见每个节点在Neo4J内部存储的结构以及信息。
+
+&lt;id&gt;:在内部独一无二的标识符。
+Key-Value 结构：右侧的 “Key” 和 “Value” 两列展示了节点属性是以键值对的形式存储的。
+自定义属性：name、category、origin 三个字段的值与前面 CREATE 语句中设定的值完全一致。
+
+
+创建关系
+基本语法是： (节点A)-[关系变量:关系类型 {属性}]-&gt;(节点B)
+(d1)-[:包含 &#123;amount:&#x27;250g&#x27;&#125;]-&gt;(rousi)  //没有指定关系变量 其实应该指定的
+
+起点：d1 (鱼香肉丝)
+终点：rousi (猪里脊)
+关系类型：包含
+方向：从菜品指向食材
+属性：amount: '250g'，表示该菜品使用了 250 克该食材
+
+
+同时还能全部组合在一条语句中实现批量执行语句。
+CREATE  // 节点  (rousi:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;),  (d1:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),  // 关系  (d1)-[:包含]-&gt;(rousi),  (rousi)-[:被用于]-&gt;(d1)
+上面的还同时包含了正向与反向关系，同时，关系的变量名以及属性都可以不用写的。
+对于这种多批次执行所有操作在一个事务中完成，要么全部成功，要么全部失败，保证了数据一致性。
+
+节点查找
+查询任意节点
+MATCH (n)  //这里 n 代表着的是 所有节点 RETURN nLIMIT 25;
+之所以要加LIMIT 25 限制数据量是因为 Neo4j是生产环境中的数据库。可能有数万条或者几十万条数据。需要限制。
+// 匹配所有标签为 Ingredient，且名字为&#x27;猪里脊&#x27;的节点MATCH (n:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;) RETURN n;
+条件查询
+WHERE 子句对 MATCH 找到的节点/关系进一步过滤，支持比标签+属性简写更丰富的逻辑判断。
+MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]RETURN n;
+
+MATCH (n:Ingredient) 先找出所有标签为 Ingredient 的节点。
+WHERE n.name IN ['猪里脊','鸡蛋'] 进一步筛选，要求 n.name 属性的值必须在给定的列表中。
+
+还能通过逻辑符号（AND OR）实现符合条件查询。
+MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪肉&#x27;, &#x27;猪里脊&#x27;, &#x27;鸡蛋&#x27;] AND n.category = &#x27;肉类&#x27;RETURN n;
+
+AND 要求两个条件同时满足。OR只用满足一个。
+
+前面的 RETURN n；会返回整个节点对象，但是。平常使用并不需要这么多的信息。
+我们可以只返回节点的特定属性，并使用AS作为返回的列起别名。
+MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]RETURN n.name AS 食材名称, n.category AS 类别;
+关联查询
+图数据库最强大的地方是节点的关系的查询。
+MATCH (d:Dish)-[:包含]-&gt;(i:Ingredient)WHERE d.name IN [&#x27;鱼香肉丝&#x27;, &#x27;木须肉&#x27;]RETURN d.name AS 菜品, collect(i.name) AS 食材列表;
+
+collect() 是一个聚合函数，可以将匹配到的多个同类结果（这里是食材名称 i.name）收集到一个列表中。
+
+查询并创建
+在实际应用中，一个常见的操作是先找到图中已经存在的节点，然后为它们添加新的关系。这可以通过组合使用 MATCH 和 CREATE 来实现。
+MATCH    (d:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),    (i:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;)MERGE  //避免重复的关系    (d)-[r:主要食材]-&gt;(i)RETURN d, i, r;
+
+上面的操作 我们可以注意到 起的变量名非常随意。
+事实上这个 变量名是临时的、自定义的，只在当前查询中有效，作用是让你能引用匹配到的图元素进行后续操作（如创建关系、返回、过滤等）。
+只要在一个语句里前后一致即可，无需与数据库里的任何东西“对上”。
+
+排序
+可以使用 ORDER BY 子句对返回的结果进行排序**。默认是升序 (ASC)，也可以指定为降序 (DESC)。**
+// 查询所有食材，并按名称升序排序MATCH (i:Ingredient)RETURN i.name, i.categoryORDER BY i.name ASC;
+
+更新
+cypher支持对于使用set来给已经找到的节点和关系修改属性。
+MATCH (i:Ingredient &#123;name:&#x27;猪肉&#x27;&#125;)SET    i.is_frozen = true,    i.origin = &#x27;金华&#x27;RETURN i;
+给匹配到的节点，更换其属性。
+如果，查找的节点在MERGE中并没有的话，使用上面的语句可能会报错。因此我们可以使用 MERGE来专门解决**“有则更新，没有则创建“**的场景，来避免重复插入相同的节点或关系。
+MERGE (n:Ingredient &#123;name: &#x27;大蒜&#x27;&#125;)ON CREATE SET  //如果没有找到 则创建。    n.created = timestamp(),    n.stock = 100ON MATCH SET   //如果找到，则进行修改属性。    n.stock = coalesce(n.stock, 0) - 1,    n.counter = coalesce(n.counter, 0) + 1,    n.accessTime = timestamp()RETURN n;
+coalesce(property, defaultValue) 会先看属性 property 是否为 null：
+
+如果属性有值，直接返回那个值；
+如果属性不存在（即 null），就返回后面的默认值 defaultValue。
+
+
+删除
+对于数据库来说删除也是很重要的。
+REMOVE 用来把节点或关系上的某个属性彻底去掉，相当于 SET 的反向操作。它不能删除节点或关系本身，只能删属性。
+MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)REMOVE i.createdRETURN i;
+如果，需要删除某个节点和关系的话，需要使用DELETE。
+MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)-[r]-()DELETE r, i;
+
+(i)-[r]-() 匹配“大蒜”节点上任意方向的所有关系。
+DELETE r, i 一次性把匹配到的关系 r 和节点 i 都删掉。
+
+
+Neo4j 不允许删除一个还连着关系的节点。
+如果节点还有任何关系存在，直接 DELETE 该节点会报错。
+
+还能使用 DETACH DELETE ，它会自动先删除该节点上所有相连的关系，再删除节点本身。
+MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)DETACH DELETE i;
+
+上面的是标准做法。
+
+每个节点都有一个iD，我们能够获得节点的ID,并进行精确定位并删除某个节点。
+MATCH (i:Ingredient)WHERE id(i) = 5DETACH DELETE i;
+
+注意，这个ID在不同的时间节点可能会被重用。
+ID 本身确实是独一无二的，但这个“独一无二”只限于同一时间点。 当一个节点被物理删除后，它占用的内部 ID 就会被释放，未来新建节点时，这个 ID 可能会被再次分配出去。所以，它并不是“永久、全局、永不重复”的。
+
+然后就是删库跑路之类的了。
+MATCH (n)  		  //匹配所有的节点DETACH DELETE n;  //删除所有的节点
+但是，在真实的环境中，物理删除（硬删除）风险很高。所以真实的更常见的做法是软删除，不真正的移除数据，而是打一个”已删除“的标记。
+MATCH (i:Ingredient &#123;name:&#x27;木耳&#x27;&#125;)SET i.is_active = false;  //这个属性值就是被删除的标志
+
+这种并不是数据库自带的，而是每个节点自己带有一个属性。通过设定属性的值，来实现软删除。
+
+MATCH (i:Ingredient)WHERE i.is_active = true  //后续的业务必须加上这个RETURN i;
+这样，被软删除的节点就不会出现在正常业务结果中，但数据仍然保留在数据库里，随时可以恢复（只需将 is_active 改回 true）或用于审计。
+
+软删除是生产环境下的安全实践，它把“删除”从物理破坏降级为逻辑隐藏，极大地提高了容错性。
+
+]]></content>
+      <categories>
+        <category>Agent 与 RAG</category>
       </categories>
   </entry>
 </search>
