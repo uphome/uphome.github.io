@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>CMake学习笔记</title>
+    <url>/notes/cmake/</url>
+    <content><![CDATA[CMake概述
+使用g++进行编译时，需要逐条语句进行编译，当项目文件变得庞大时，编译过程会变得非常不方便。因此，需要使用makefile构建系统来辅助编译。然而，不同系统上的make存在差异，因此出现了跨平台的CMake，相较于make更为高级。
+静态与动态库
+
+静态库：在编译时会直接作为可执行文件的一部分，添加静态库会导致程序体积增大。
+动态库：在使用时，可执行文件会生成插桩函数，当可执行文件被加载时，会读取指定目录下的.dll文件，加载到内存空闲的位置中，并替换掉相应的插桩函数的地址。函数被调用执行时，会跳转到相应的dll文件地址执行。
+
+C++需要声明
+C++是一种强烈依赖上下文信息的编程语言。
+头文件的&lt;&gt;与&quot;&quot;的区别
+
+&lt;&gt;会告诉编译器不要在当前目录下搜索该头文件，直接到系统目录下面找。
+&quot;&quot;会让编译器优先在当前目录下找，找不到才去系统目录中找。
+
+因此，&lt;&gt;能用&quot;&quot;代替，但反之不可以。
+子模块
+复杂的工程会包含多个目录，每个目录下可能有需要编译的文件，每个包含需要编译的目录下都会有一个CMakeLists.txt文件。
+对于根目录来说，这些目录是子模块。如果要在根目录中使用这些子目录，可以使用：
+&lt;!–code￼0–&gt;
+]]></content>
+      <categories>
+        <category>构建工具</category>
+      </categories>
+      <tags>
+        <tag>编程</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>C++ ASIO 网络编程</title>
     <url>/notes/asio-network-programming/</url>
     <content><![CDATA[C++ asio 网络编程
@@ -389,34 +419,14 @@ asio只处理网络层面。
       </categories>
   </entry>
   <entry>
-    <title>CMake学习笔记</title>
-    <url>/notes/cmake/</url>
-    <content><![CDATA[CMake概述
-使用g++进行编译时，需要逐条语句进行编译，当项目文件变得庞大时，编译过程会变得非常不方便。因此，需要使用makefile构建系统来辅助编译。然而，不同系统上的make存在差异，因此出现了跨平台的CMake，相较于make更为高级。
-静态与动态库
-
-静态库：在编译时会直接作为可执行文件的一部分，添加静态库会导致程序体积增大。
-动态库：在使用时，可执行文件会生成插桩函数，当可执行文件被加载时，会读取指定目录下的.dll文件，加载到内存空闲的位置中，并替换掉相应的插桩函数的地址。函数被调用执行时，会跳转到相应的dll文件地址执行。
-
-C++需要声明
-C++是一种强烈依赖上下文信息的编程语言。
-头文件的&lt;&gt;与&quot;&quot;的区别
-
-&lt;&gt;会告诉编译器不要在当前目录下搜索该头文件，直接到系统目录下面找。
-&quot;&quot;会让编译器优先在当前目录下找，找不到才去系统目录中找。
-
-因此，&lt;&gt;能用&quot;&quot;代替，但反之不可以。
-子模块
-复杂的工程会包含多个目录，每个目录下可能有需要编译的文件，每个包含需要编译的目录下都会有一个CMakeLists.txt文件。
-对于根目录来说，这些目录是子模块。如果要在根目录中使用这些子目录，可以使用：
-&lt;!–code￼0–&gt;
+    <title>LoRA</title>
+    <url>/notes/lora/</url>
+    <content><![CDATA[LoRa
+LoRA 无悔 - Thinking Machines Lab — LoRA Without Regret - Thinking Machines Lab
 ]]></content>
       <categories>
-        <category>构建工具</category>
+        <category>模型训练</category>
       </categories>
-      <tags>
-        <tag>编程</tag>
-      </tags>
   </entry>
   <entry>
     <title>DeepSeek Sparse Attention（DSA）</title>
@@ -1191,234 +1201,6 @@ MCP 协议的一个重要特性是传输层无关性（Transport Agnostic）。�
 ]]></content>
       <categories>
         <category>Agent 与 RAG</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>LoRA</title>
-    <url>/notes/lora/</url>
-    <content><![CDATA[LoRa
-LoRA 无悔 - Thinking Machines Lab — LoRA Without Regret - Thinking Machines Lab
-]]></content>
-      <categories>
-        <category>模型训练</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>mHC</title>
-    <url>/notes/mhc/</url>
-    <content><![CDATA[Manifold-Constrained Hyper-Connections（mHC）
-
-DeepSeek最新论文，Manifold-Constrained Hyper-Connections（mHC）核心思想解读 - 知乎
-学习DSA  CSA  HCA 的时候看到的一个眼熟的技术。专门学习了解一下。
-
-［原图未公开］
-左边的是 **传统的残差网络。**核心公式是：
-xl+1=xl+f(xl,wl)x_{l+1} = x_{l}+f(x_l,w_l)
-xl+1​=xl​+f(xl​,wl​)
-该设计的革命性在于**恒等映射（identity mapping）** 特性——浅层特征可无修改地直接传递至深层。
-直接解决了深层网络会出现梯度消失和爆炸的问题。
-
-Hyper-Connections（HC）
-传统的残差连接都是只有一条路径，路径十分单一。学习空间也比较有限。因此，在残差路径中将残差流进行了拓宽。原本只有一个D维的，现在拓宽成了多个的残差流。公式如下：
-xl+1=Hlresxl+Hlpost⊤F(Hlprexl,Wl)x_{l+1} = \mathcal{H}_l^{\mathrm{res}} x_l + \mathcal{H}_l^{\mathrm{post}\top} \mathcal{F}\big(\mathcal{H}_l^{\mathrm{pre}} x_l, \mathcal{W}_l\big)
-xl+1​=Hlres​xl​+Hlpost⊤​F(Hlpre​xl​,Wl​)
-
-HresH_{res}Hres​​实现了多流残差内部的特征混合，增强路径多样性；
-HpreH_{pre}Hpre​ 将n个残差流的特征聚合为单层 Transformer的输入维度CCC。
-HpostH_{post}Hpost​ 将单层输出映射回n个残差流，维持多流结构。
-
-HC 不需要增加 Attention 和 FFN 等主要计算单元的计算规模，就能通过扩展残差流数量、增加流间连接和信息交互方式，提高 Transformer 的信息传递拓扑复杂度，从而探索多流残差结构带来的性能收益。
-但是缺点也很明显。
-
-
-恒等性被无约束矩阵给破坏了，导致学习不在稳定了。
-
-deepSeek 在 mHC 论文中指出，HC 的残差映射缺少约束，多个映射矩阵连续相乘时，可能导致信号放大或衰减，限制其在大规模模型中的扩展。
-
-
-
-多流特征的矩阵增加了大量的内存I/O开销，降低了效率。
-HC的总I/O成本为(8n+2)C+2n2+4n(8n+2)C+2n^2+4n(8n+2)C+2n2+4n，而标准残差连接仅为3C3C3C。
-
-在现代GPU中，内存带宽是主要瓶颈（&quot;内存墙&quot;问题），过高的I/O成本会显著降低训练吞吐量
-
-
-
-
-mHC
-HC破坏了这个恒等性，mHC通过给矩阵添加数学约束：让特征混合矩阵Hlres\mathcal{H}_l^{\mathrm{res}}Hlres​成为一个双随机矩阵。
-解决恒等映射
-［原图未公开］
-解决系统级开销
-［原图未公开］
-
-感觉这些是关于Infra的一些东西啊，还是比较难得哈。
-
-]]></content>
-      <categories>
-        <category>模型架构</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>MoE（混合专家）</title>
-    <url>/notes/moe/</url>
-    <content><![CDATA[MoE 混合专家模型
-MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。
-在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。
-因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低的特点。
-y=∑i∈TGi(x)Ei(x)y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)
-y=i∈T∑​Gi​(x)Ei​(x)
-
-Gi(x)G_i(x)Gi​(x): 门控函数给第iii个专家分配的权重，一般都是被softmax的。
-Ei(x)E_i(x)Ei​(x): 第i i i个专家网络的输出。
-T\mathcal{T}T:这是被激活的专家集合。
-
-Tips：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC…）形式，而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择。
-［原图未公开］
-Tips：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为一种由条件计算引入的优化不一致性问题。
-
-路由器
-这个就是一层线性层，输入是Token，输出就是每个专家的Logits。
-zt=Wrxt\boxed{z_t=W_rx_t}
-zt​=Wr​xt​​
-然后通过softmax转换概率，最后选取 Top-K 个的专家。
-
-如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。
-
-路由完成后，系统会把分配给同一个专家的 Token 聚集起来，批量送入对应 FFN。
-
-这里是批量选择，批量并行计算的。
-
-一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。
-这也是为什么 MoE 需要专门设计 **Token Dispatch（分发）和 Combine（结果合并）**机制。
-
-后续学习这个哈。
-
-TC EC
-这里还有一个知识点，路由层有两种方式。 分别是 TC（Token Choice）  和  EC（Expert Choice）。
-一个是从Token的视角来选 专家，一个是从专家的视角来选Token。
-TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。
-例如：
-S=[0.90.20.80.70.30.9]S= \begin{bmatrix} 0.9 &amp; 0.2\\ 0.8 &amp; 0.7\\ 0.3 &amp; 0.9 \end{bmatrix}
-S=​0.90.80.3​0.20.70.9​​
-
-列数是专家数，行数是Token数。这里有2个专家 3个token。
-
-TC：按行进行 Top-K:这里是对矩阵的每一行做 Top-K。
-EC：按列进行 Top-K：对矩阵的每一列做 Top-K。
-
-专家来选Token，因此EC方便控制每个专家使用多少Token。
-
-主流得Moe 都使用得 TC。
-为什么，不使用EC呢？因为EC确保了专家得负载均很，但是Token侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。
-［原图未公开］
-
-Hash路由
-除了可学习的路由，还有这么一种方式，是通过的计算输入向量的Hash值来确认分配到某个专家的。
-
-语义相近的Token在空间中的分布是相近的。
-
-并且，天然具备较好的负载均衡和低开销实现。，但是在精细化分工和语义灵活性上不好。
-［原图未公开］
-
-负载均衡
-Router 是通过训练学习出来的，它并不会天然保证每个专家收到相同数量的 Token。
-不均衡的分配会有下面的几个问题。
-
-
-专家计算负载不均衡
-
-
-GPU 资源利用率下降
-如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。
-
-
-Expert Capacity 溢出
-有些 MoE 会为每个专家设置最大 Token 容量。
-
-
-Auxiliary Load Balancing Loss
-Laux=αN∑i=1NfiPi
-
-
-
-
- \boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i } 
-Laux​=αNi=1∑N​fi​Pi​​
-
-
-fi=分配该专家的Token数/总Token数f_i = 分配该专家的Token数/总Token数fi​=分配该专家的Token数/总Token数 这是当前专家获得的Token在所有的Token的占比。
-
-
-Pi=1T∑t=1Tpt,i P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} Pi​=T1​∑t=1T​pt,i​
-这个是 专家i在整个batch中收到的平均路由概率。
-专家在每个Token的时候，都会有一个被选择的概率，这个就是将这些概率全部加起来然后取平均。
-
-
-这里第一个 fif_ifi​ 是没有梯度的，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。
-这个损失项是 主要惩罚的是这两个都变大的情况，此时专家负载会过度集中。
-训练时：
-Ltotal=LLM+Laux\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }
-Ltotal​=LLM​+Laux​​
-
-在deepseek中还有一个辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。
-这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。
-这个是利用一个可学习的专家级别的偏置项，用来调整路由分数的。
-st,i=ut,i+bis_{t,i}=u_{t,i}+b_i
-st,i​=ut,i​+bi​
-
-ut,iu_{t,i}ut,i​：原始路由分数。
-bib_ibi​：专家 iii​ 的动态偏置。
-
-如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置
-偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。
-
-Expert Capacity
-这个方式，是为每个专家在一个batch中固定上限的Token数目。
-比如在一个batch中，最多只能接受200个token，多出来的就需要处理。
-
-Dropping：丢弃超出容量的 Token，或者让它们走残差路径。
-Rerouting：尝试分配给其他专家。
-Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。
-
-
-DeepseekMoE（V3）
-DeepSeekMoE是一种创新的专家混合模型，其目标是实现极致的专家专业化，以解决传统MoE模型中存在的知识混合和知识重复问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。
-
-
-知识混合：**分配给某个专家的token可能多样化即涵盖多种不同类型的知识。**就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。
-
-
-知识重复：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。
-
-
-［原图未公开］
-
-
-细粒度专家分割
-在保持总模型参数不变的情况下，**减少每个专家的参数，增加专家数量。**每个专家的分工会更加明细。
-
-
-保持计算成本恒定的激活策略
-同时，专家更小的话，激活的数量会增加。 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。
-同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。
-
-
-共享专家
-在细分的专家外，添加一些常存的共享专家。所有的Token都会经过。
-
-当共享专家和激活的领域化专家保持大约1:3的比例时，在基准任务上效果最好。
-
-
-
-并且， 在负载均衡方面还有一个Loss影响深刻。
-如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。
-在训练的时候，浅层的Moe会出现梯度突变，训练不是很稳定情况。
-所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。
-
-]]></content>
-      <categories>
-        <category>模型架构</category>
       </categories>
   </entry>
   <entry>
@@ -3292,6 +3074,62 @@ Q的压缩向量不用缓存的。
       </categories>
   </entry>
   <entry>
+    <title>mHC</title>
+    <url>/notes/mhc/</url>
+    <content><![CDATA[Manifold-Constrained Hyper-Connections（mHC）
+
+DeepSeek最新论文，Manifold-Constrained Hyper-Connections（mHC）核心思想解读 - 知乎
+学习DSA  CSA  HCA 的时候看到的一个眼熟的技术。专门学习了解一下。
+
+［原图未公开］
+左边的是 **传统的残差网络。**核心公式是：
+xl+1=xl+f(xl,wl)x_{l+1} = x_{l}+f(x_l,w_l)
+xl+1​=xl​+f(xl​,wl​)
+该设计的革命性在于**恒等映射（identity mapping）** 特性——浅层特征可无修改地直接传递至深层。
+直接解决了深层网络会出现梯度消失和爆炸的问题。
+
+Hyper-Connections（HC）
+传统的残差连接都是只有一条路径，路径十分单一。学习空间也比较有限。因此，在残差路径中将残差流进行了拓宽。原本只有一个D维的，现在拓宽成了多个的残差流。公式如下：
+xl+1=Hlresxl+Hlpost⊤F(Hlprexl,Wl)x_{l+1} = \mathcal{H}_l^{\mathrm{res}} x_l + \mathcal{H}_l^{\mathrm{post}\top} \mathcal{F}\big(\mathcal{H}_l^{\mathrm{pre}} x_l, \mathcal{W}_l\big)
+xl+1​=Hlres​xl​+Hlpost⊤​F(Hlpre​xl​,Wl​)
+
+HresH_{res}Hres​​实现了多流残差内部的特征混合，增强路径多样性；
+HpreH_{pre}Hpre​ 将n个残差流的特征聚合为单层 Transformer的输入维度CCC。
+HpostH_{post}Hpost​ 将单层输出映射回n个残差流，维持多流结构。
+
+HC 不需要增加 Attention 和 FFN 等主要计算单元的计算规模，就能通过扩展残差流数量、增加流间连接和信息交互方式，提高 Transformer 的信息传递拓扑复杂度，从而探索多流残差结构带来的性能收益。
+但是缺点也很明显。
+
+
+恒等性被无约束矩阵给破坏了，导致学习不在稳定了。
+
+deepSeek 在 mHC 论文中指出，HC 的残差映射缺少约束，多个映射矩阵连续相乘时，可能导致信号放大或衰减，限制其在大规模模型中的扩展。
+
+
+
+多流特征的矩阵增加了大量的内存I/O开销，降低了效率。
+HC的总I/O成本为(8n+2)C+2n2+4n(8n+2)C+2n^2+4n(8n+2)C+2n2+4n，而标准残差连接仅为3C3C3C。
+
+在现代GPU中，内存带宽是主要瓶颈（&quot;内存墙&quot;问题），过高的I/O成本会显著降低训练吞吐量
+
+
+
+
+mHC
+HC破坏了这个恒等性，mHC通过给矩阵添加数学约束：让特征混合矩阵Hlres\mathcal{H}_l^{\mathrm{res}}Hlres​成为一个双随机矩阵。
+解决恒等映射
+［原图未公开］
+解决系统级开销
+［原图未公开］
+
+感觉这些是关于Infra的一些东西啊，还是比较难得哈。
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
+      </categories>
+  </entry>
+  <entry>
     <title>MiniMind 学习记录</title>
     <url>/notes/minimind/</url>
     <content><![CDATA[minimind学习记录
@@ -4161,6 +3999,168 @@ J(θ)=Eτ∼πθ​​[R(τ)]
       </categories>
   </entry>
   <entry>
+    <title>MoE（混合专家）</title>
+    <url>/notes/moe/</url>
+    <content><![CDATA[MoE 混合专家模型
+MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。
+在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。
+因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低的特点。
+y=∑i∈TGi(x)Ei(x)y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)
+y=i∈T∑​Gi​(x)Ei​(x)
+
+Gi(x)G_i(x)Gi​(x): 门控函数给第iii个专家分配的权重，一般都是被softmax的。
+Ei(x)E_i(x)Ei​(x): 第i i i个专家网络的输出。
+T\mathcal{T}T:这是被激活的专家集合。
+
+Tips：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC…）形式，而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择。
+［原图未公开］
+Tips：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为一种由条件计算引入的优化不一致性问题。
+
+路由器
+这个就是一层线性层，输入是Token，输出就是每个专家的Logits。
+zt=Wrxt\boxed{z_t=W_rx_t}
+zt​=Wr​xt​​
+然后通过softmax转换概率，最后选取 Top-K 个的专家。
+
+如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。
+
+路由完成后，系统会把分配给同一个专家的 Token 聚集起来，批量送入对应 FFN。
+
+这里是批量选择，批量并行计算的。
+
+一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。
+这也是为什么 MoE 需要专门设计 **Token Dispatch（分发）和 Combine（结果合并）**机制。
+
+后续学习这个哈。
+
+TC EC
+这里还有一个知识点，路由层有两种方式。 分别是 TC（Token Choice）  和  EC（Expert Choice）。
+一个是从Token的视角来选 专家，一个是从专家的视角来选Token。
+TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。
+例如：
+S=[0.90.20.80.70.30.9]S= \begin{bmatrix} 0.9 &amp; 0.2\\ 0.8 &amp; 0.7\\ 0.3 &amp; 0.9 \end{bmatrix}
+S=​0.90.80.3​0.20.70.9​​
+
+列数是专家数，行数是Token数。这里有2个专家 3个token。
+
+TC：按行进行 Top-K:这里是对矩阵的每一行做 Top-K。
+EC：按列进行 Top-K：对矩阵的每一列做 Top-K。
+
+专家来选Token，因此EC方便控制每个专家使用多少Token。
+
+主流得Moe 都使用得 TC。
+为什么，不使用EC呢？因为EC确保了专家得负载均很，但是Token侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。
+［原图未公开］
+
+Hash路由
+除了可学习的路由，还有这么一种方式，是通过的计算输入向量的Hash值来确认分配到某个专家的。
+
+语义相近的Token在空间中的分布是相近的。
+
+并且，天然具备较好的负载均衡和低开销实现。，但是在精细化分工和语义灵活性上不好。
+［原图未公开］
+
+负载均衡
+Router 是通过训练学习出来的，它并不会天然保证每个专家收到相同数量的 Token。
+不均衡的分配会有下面的几个问题。
+
+
+专家计算负载不均衡
+
+
+GPU 资源利用率下降
+如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。
+
+
+Expert Capacity 溢出
+有些 MoE 会为每个专家设置最大 Token 容量。
+
+
+Auxiliary Load Balancing Loss
+Laux=αN∑i=1NfiPi
+
+
+
+
+ \boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i } 
+Laux​=αNi=1∑N​fi​Pi​​
+
+
+fi=分配该专家的Token数/总Token数f_i = 分配该专家的Token数/总Token数fi​=分配该专家的Token数/总Token数 这是当前专家获得的Token在所有的Token的占比。
+
+
+Pi=1T∑t=1Tpt,i P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} Pi​=T1​∑t=1T​pt,i​
+这个是 专家i在整个batch中收到的平均路由概率。
+专家在每个Token的时候，都会有一个被选择的概率，这个就是将这些概率全部加起来然后取平均。
+
+
+这里第一个 fif_ifi​ 是没有梯度的，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。
+这个损失项是 主要惩罚的是这两个都变大的情况，此时专家负载会过度集中。
+训练时：
+Ltotal=LLM+Laux\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }
+Ltotal​=LLM​+Laux​​
+
+在deepseek中还有一个辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。
+这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。
+这个是利用一个可学习的专家级别的偏置项，用来调整路由分数的。
+st,i=ut,i+bis_{t,i}=u_{t,i}+b_i
+st,i​=ut,i​+bi​
+
+ut,iu_{t,i}ut,i​：原始路由分数。
+bib_ibi​：专家 iii​ 的动态偏置。
+
+如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置
+偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。
+
+Expert Capacity
+这个方式，是为每个专家在一个batch中固定上限的Token数目。
+比如在一个batch中，最多只能接受200个token，多出来的就需要处理。
+
+Dropping：丢弃超出容量的 Token，或者让它们走残差路径。
+Rerouting：尝试分配给其他专家。
+Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。
+
+
+DeepseekMoE（V3）
+DeepSeekMoE是一种创新的专家混合模型，其目标是实现极致的专家专业化，以解决传统MoE模型中存在的知识混合和知识重复问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。
+
+
+知识混合：**分配给某个专家的token可能多样化即涵盖多种不同类型的知识。**就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。
+
+
+知识重复：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。
+
+
+［原图未公开］
+
+
+细粒度专家分割
+在保持总模型参数不变的情况下，**减少每个专家的参数，增加专家数量。**每个专家的分工会更加明细。
+
+
+保持计算成本恒定的激活策略
+同时，专家更小的话，激活的数量会增加。 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。
+同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。
+
+
+共享专家
+在细分的专家外，添加一些常存的共享专家。所有的Token都会经过。
+
+当共享专家和激活的领域化专家保持大约1:3的比例时，在基准任务上效果最好。
+
+
+
+并且， 在负载均衡方面还有一个Loss影响深刻。
+如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。
+在训练的时候，浅层的Moe会出现梯度突变，训练不是很稳定情况。
+所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
+      </categories>
+  </entry>
+  <entry>
     <title>Neo4j 简单应用</title>
     <url>/notes/neo4j/</url>
     <content><![CDATA[Neo4J
@@ -4900,8 +4900,12 @@ GLU（Gated Linear Unit，门控线性单元）
 现代LLM使用带有门控机制的激活函数。
 之前的激活函数就只有一条路可走。正数保留，负数直接舍去。舍弃了很多信息。因此，现在提出的激活函数走了两条路线。
 一条原样，表达当前token的信息。一条输出范围为(-0.28, ∞)，表示这个信息是否重要，是否需要削弱和加强。
-ParseError: KaTeX parse error: Expected &#039;EOF&#039;, got &#039;&amp;&#039; at position 3: a &amp;̲= xW + b \\
-g &amp;…
+a=xW+bg=xV+cGLU(x)=a⊙σ(g)\begin{aligned}
+a &amp;= xW + b \\
+g &amp;= xV + c \\
+\mathrm{GLU}(x) &amp;= a \odot \sigma(g)
+\end{aligned}
+agGLU(x)​=xW+b=xV+c=a⊙σ(g)​
 ［原图未公开］
 SwiGLU的公式就为这样的:
 SwiGLU(x)=SiLU(xW)⊙(xV)\mathrm{SwiGLU}(x) = \mathrm{SiLU}(xW) \odot (xV)
