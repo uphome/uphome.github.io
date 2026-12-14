@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"uphome.github.io","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":2,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="minimind学习记录  jingyaogong&#x2F;minimind: 🧠 Train a 64M-parameter LLM from scratch in just 2h! 主要记录一下在学校这个开源项目过程中的一些知识点以及一些项目结果。  网络架构 ［原图未公开］ MoE在架构上与dense 的区别在于FFN这里被替换成了**多个专家模型。**在训练的时候，会通过路由器随机激活一个专家模">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MiniMind 学习记录">
+<meta property="og:url" content="https://uphome.github.io/notes/minimind/index.html">
+<meta property="og:site_name" content="学习笔记">
+<meta property="og:description" content="minimind学习记录  jingyaogong&#x2F;minimind: 🧠 Train a 64M-parameter LLM from scratch in just 2h! 主要记录一下在学校这个开源项目过程中的一些知识点以及一些项目结果。  网络架构 ［原图未公开］ MoE在架构上与dense 的区别在于FFN这里被替换成了**多个专家模型。**在训练的时候，会通过路由器随机激活一个专家模">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-09-15T12:52:00.000Z">
+<meta property="article:modified_time" content="2026-12-14T07:57:38.719Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://uphome.github.io/notes/minimind/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://uphome.github.io/notes/minimind/","path":"notes/minimind/","title":"MiniMind 学习记录"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>MiniMind 学习记录 | 学习笔记</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">学习笔记</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">minimind学习记录</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BD%91%E7%BB%9C%E6%9E%B6%E6%9E%84"><span class="nav-text">网络架构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Moe"><span class="nav-text">Moe</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%A2%84%E8%AE%AD%E7%BB%83"><span class="nav-text">预训练</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Moe%E8%AE%AD%E7%BB%83%E7%BB%93%E6%9E%9C"><span class="nav-text">Moe训练结果</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BF%AE%E5%A4%8D%E6%96%B9%E5%BC%8F"><span class="nav-text">修复方式</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#SFT%EF%BC%88%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%EF%BC%89"><span class="nav-text">SFT（监督微调）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE"><span class="nav-text">数据</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Loss%E4%BB%A3%E7%A0%81"><span class="nav-text">Loss代码</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E5%A2%9E%E5%BC%BA"><span class="nav-text">数据增强</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#SFT%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="nav-text">SFT实验结果</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9F%A5%E8%AF%86%E8%92%B8%E9%A6%8F-LORA"><span class="nav-text">知识蒸馏&#x2F;LORA</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9F%A5%E8%AF%86%E8%92%B8%E9%A6%8F"><span class="nav-text">知识蒸馏</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E7%99%BD%E7%9B%92%E8%92%B8%E9%A6%8F"><span class="nav-text">白盒蒸馏</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%B8%A9%E5%BA%A6T%EF%BC%9A%E6%94%BE%E5%A4%A7%E6%9A%97%E7%9F%A5%E8%AF%86"><span class="nav-text">温度T：放大暗知识</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E9%BB%91%E7%9B%92%E8%92%B8%E9%A6%8F"><span class="nav-text">黑盒蒸馏</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%89%8D%E5%90%91KL%E4%B8%8E%E5%90%8E%E5%90%91K%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="nav-text">前向KL与后向K的区别</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="nav-text">实现代码</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E8%AE%AD%E7%BB%83%E5%AE%9E%E7%8E%B0"><span class="nav-text">训练实现</span></a></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#LoRA"><span class="nav-text">LoRA</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#RLHF"><span class="nav-text">RLHF</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E9%98%B6%E6%AE%B5"><span class="nav-text">三阶段</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#SFT"><span class="nav-text">SFT</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%AE%AD%E7%BB%83%E5%A5%96%E5%8A%B1%E6%A8%A1%E5%9E%8B"><span class="nav-text">训练奖励模型</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#RL%E8%AE%AD%E7%BB%83LLM%E6%A8%A1%E5%9E%8B"><span class="nav-text">RL训练LLM模型</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#PPO%E7%AE%97%E6%B3%95"><span class="nav-text">PPO算法</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0"><span class="nav-text">代码实现</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#GAE%EF%BC%9A%E5%B9%BF%E4%B9%89%E4%BC%98%E5%8A%BF%E4%BC%B0%E8%AE%A1"><span class="nav-text">GAE：广义优势估计</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#TD%E8%AF%AF%E5%B7%AE"><span class="nav-text">TD误差</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E4%BC%98%E5%8A%BF%E7%99%BD%E5%8C%96"><span class="nav-text">优势白化</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#PPO-Loss"><span class="nav-text">PPO Loss</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#DPO%E7%AE%97%E6%B3%95"><span class="nav-text">DPO算法</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%9B%B8%E5%85%B3%E6%95%B0%E6%8D%AE"><span class="nav-text">相关数据</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0-2"><span class="nav-text">代码实现</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#GRPO%E7%AE%97%E6%B3%95"><span class="nav-text">GRPO算法</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0-3"><span class="nav-text">代码实现</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#K3%E4%BC%B0%E8%AE%A1%E9%87%8F"><span class="nav-text">K3估计量</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#CISPO"><span class="nav-text">CISPO</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%AE%9E%E9%99%85%E8%AE%AD%E7%BB%83"><span class="nav-text">实际训练</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#CSIPO%E4%B8%8EGRPO-%E7%9A%84Loss%E6%9C%AC%E8%B4%A8%E5%8C%BA%E5%88%AB"><span class="nav-text">CSIPO与GRPO 的Loss本质区别</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9C%A8%E7%BA%BF%E7%AD%96%E7%95%A5%E4%B8%8E%E7%A6%BB%E7%BA%BF%E7%AD%96%E7%95%A5"><span class="nav-text">在线策略与离线策略</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Agentic-RL%EF%BC%88%E6%99%BA%E8%83%BD%E4%BD%93%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0%EF%BC%89"><span class="nav-text">Agentic RL（智能体强化学习）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AC%E5%BC%8F%E5%AE%9A%E4%B9%89"><span class="nav-text">公式定义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86"><span class="nav-text">数据处理</span></a></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description">编程、算法与机器学习的公开笔记</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">13</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/minimind/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="MiniMind 学习记录 | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          MiniMind 学习记录
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-09-15 20:52:00" itemprop="dateCreated datePublished" datetime="2026-09-15T20:52:00+08:00">2026-09-15</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83/" itemprop="url" rel="index"><span itemprop="name">模型训练</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1>minimind学习记录</h1>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/jingyaogong/minimind">jingyaogong/minimind: 🧠 Train a 64M-parameter LLM from scratch in just 2h!</a></p>
+<p>主要记录一下在学校这个开源项目过程中的一些知识点以及一些项目结果。</p>
+</blockquote>
+<h2 id="网络架构">网络架构</h2>
+<p>［原图未公开］</p>
+<p>MoE在架构上与dense 的区别在于FFN这里被替换成了**多个专家模型。**在训练的时候，会通过路由器随机激活一个专家模型，然后来训练。</p>
+<p>这样的话，会出现<strong>总的参数很多，但是 在运行的时候，激活参数与稠密模型一样。</strong></p>
+<h3 id="Moe">Moe</h3>
+<p>&lt;!–code￼0–&gt;</p>
+<p>这个Moe是一个token 会经过多个专家模型。然后多个专家模型的输出按照权重累加起来，最后输出。</p>
+<hr>
+<h2 id="预训练">预训练</h2>
+<p>预训练的训练代码和Loss比较简单。<strong>困难的是训练数据的准备和清洗以及配比。</strong></p>
+<p>但是训练数据，这个开源项目已经帮我们准备好了。</p>
+<p>训练文本是使用的**切块。**一个文档按照最大的 max_length进行切块，不足长度的进行padding。然后进行组batch。</p>
+<p>文档切块之后，需要<strong>在文块的首尾加上特殊token</strong>，用来向LLM说明文档开始和结束。</p>
+<p>另外，训练使用的监督是自监督。<strong>使用前N个token，来预测第N+1个token</strong>。</p>
+<p>&lt;!–code￼1–&gt;</p>
+<blockquote>
+<p>这里还能观察到 <strong>错位相配</strong>的token监督学习。</p>
+</blockquote>
+<p>同时，还有MOE的损失 <code>aux_loss</code>。 <strong>如果少了这个损失项的话，MoE就不会均衡路由了。</strong></p>
+<blockquote>
+<p><code>aux_loss</code> 不在 <code>loss</code> 里（<code>:253</code> 单独返回），训练脚本必须自己加： <code>loss = res.loss + res.aux_loss</code>（<code>train_pretrain.py:37</code>）。</p>
+</blockquote>
+<hr>
+<h3 id="Moe训练结果">Moe训练结果</h3>
+<p>［原图未公开］</p>
+<p>从曲线上来说是没有问题的。<strong>训练趋势还是收敛的。</strong></p>
+<p>但是有一个<strong>很严重的问题</strong>：这个训练出来的Moe的专家<strong>并不分化</strong>，即<strong>4个专家在每个token被选用的概率是一样的。</strong></p>
+<blockquote>
+<p>MoE 的核心就是**不同专家负责的特长不一样。**所有专家都学成一个样了，肯定不行啊。</p>
+</blockquote>
+<p>我们可以看到那个<code>aux_loss</code>从训练开始之后，非常低，直接贴近了理想值。<strong>说明专家分布很均匀。</strong></p>
+<p>但是这个**是错的。**具体原因见这个。</p>
+<blockquote>
+<p>[<a target="_blank" rel="noopener" href="https://github.com/jingyaogong/minimind/issues/858">Bug] num_experts_per_tok=1 时 MoE 路由器收不到梯度（topk 权重归一化后退化为常数） · Issue #858 · jingyaogong/minimind</a></p>
+</blockquote>
+<p>简单地说一下原因：</p>
+<p><code>model/model_minimind.py:160-161</code>：</p>
+<p>&lt;!–code￼2–&gt;</p>
+<p>路由器影响输出的路径只有两条：</p>
+<ol>
+<li><strong>选哪个专家</strong> —— 由 <code>topk_idx</code> 决定，是 <code>torch.topk</code> 的离散索引，<strong>不可导</strong>；</li>
+<li><strong>选中后的权重</strong> —— 由 <code>topk_weight</code> 决定，这是<strong>唯一的可导通路</strong>。</li>
+</ol>
+<p>而 <code>num_experts_per_tok=1</code> 时 <code>topk_weight</code> 形状为 <code>[T, 1]</code>， <code>topk_weight / topk_weight.sum(-1, keepdim=True)</code> <strong>恒等于 1.0</strong> —— <strong>与 gate 无关的常数。</strong></p>
+<p>⇒ 两条路都断，<strong>LM loss 对路由器的梯度恒为 0</strong>，路由器只能被 <code>aux_loss</code> 训练， 而 <code>aux_loss</code> 的目标是&quot;均匀&quot;，于是<strong>路由被锁死在均匀分布上。</strong></p>
+<p><strong>解决办法也写了，见上面的issue。</strong></p>
+<hr>
+<h3 id="修复方式">修复方式</h3>
+<p>我们<strong>取消了归一化</strong>，但是K依旧=1。</p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>aux_loss  : 防坍缩的安全带（它的读数&quot;完美&quot;完全可能是故障的伪装）<br>
+gate 熵   : 路由器有没有在做判断   ← 修 bug 后首先看这个<br>
+逐层分布   : 判断是否合理（有分工、不极端、各层不同）← 健康度看这个</p>
+</blockquote>
+<p>所以这个 aux_loss只能反应有没有将所有的token给到一个专家上面去。但是 ，<strong>无法反应这个专家之间是否有没有分化。</strong></p>
+<p>但是我们可以通过 看 <strong>逐层分布</strong>来看每层是否专家有特化。</p>
+<blockquote>
+<p>在每层中，这些专家被分到的token的数目的占比。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>epoch1 均值</th>
+<th>epoch2 均值</th>
+<th><strong>最终 logits_loss</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dense (63.9M)</td>
+<td>2.4968</td>
+<td>1.9387</td>
+<td>1.6442</td>
+</tr>
+<tr>
+<td>MoE 修复前 (198M)</td>
+<td>2.6123</td>
+<td>1.9937</td>
+<td>1.7053</td>
+</tr>
+<tr>
+<td><strong>MoE 修复后 (198M)</strong></td>
+<td><strong>2.4387</strong></td>
+<td><strong>1.8577</strong></td>
+<td><strong>1.5656</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>参数量</th>
+<th><strong>ppl</strong></th>
+<th>逐层最大份额</th>
+<th>逐层偏离</th>
+<th>top-1 概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dense（我们的）</td>
+<td>63.9M</td>
+<td>6.69</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MoE 修复前（我们的）</td>
+<td>198.4M</td>
+<td><strong>7.05</strong></td>
+<td>0.255~0.262</td>
+<td>0.028</td>
+<td>0.316</td>
+</tr>
+<tr>
+<td><strong>MoE 修复后（我们的）</strong></td>
+<td>198.4M</td>
+<td><strong>5.95</strong></td>
+<td>0.285~0.517</td>
+<td>0.353</td>
+<td>0.597</td>
+</tr>
+<tr>
+<td>dense（官方）</td>
+<td>63.9M</td>
+<td>6.54</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MoE（官方）</td>
+<td>198.4M</td>
+<td>6.17</td>
+<td>0.318~0.453</td>
+<td>0.395</td>
+<td>0.752</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>PPL = 每一步&quot;等效候选数&quot;的几何平均</strong></p>
+<p>某个位置模型给正确词的概率是 p → <strong>1/p</strong> 就是它&quot;等效地在几个候选之间犹豫&quot; PPL 则是所有位置 1/p 的<strong>几何平均</strong></p>
+<p><strong>PPL 是&quot;在某个分布上的预测能力&quot;，不是&quot;模型好不好&quot;。</strong> 它适合做<strong>控制变量的消融对照</strong>，不适合回答&quot;这个模型更强吗&quot;——后者需要评测集。 而且我们的 5.95 是<strong>训练集上的</strong>数字，严格说是&quot;拟合程度&quot;。相同的数据集，PPL越低训练地越好。</p>
+<p>［原图未公开］</p>
+</blockquote>
+<p><strong>在相同训练预算下，MoE 的容量优势需要&quot;路由器能工作&quot;才能兑现。</strong> 修复前：198M 参数 ≈ 4 份欠训练的小模型 → 拟合 7.05（输给 dense） 修复后：198M 参数真正分工 → 拟合 5.95（<strong>赢 dense 11%</strong>）</p>
+<hr>
+<h2 id="SFT（监督微调）">SFT（监督微调）</h2>
+<p>预训练给模型&quot;语言能力 + 世界知识&quot;，但产出的 base model 只会<strong>续写</strong>——<strong>它学的是&quot;给定前文预测下一个 token&quot;，从没人告诉它&quot;轮到你说话了&quot;。</strong></p>
+<p><strong>预训练是向模型注入了大量的知识的过程</strong>，后续的微调只是改变其说话方式和语气。</p>
+<p>SFT 做<strong>两件事</strong>：</p>
+<ul>
+<li>
+<p><strong>协议对齐</strong>：教会 <code>&lt;|im_start|&gt;user … &lt;|im_end|&gt;</code> / <code>&lt;|im_start|&gt;assistant … &lt;|im_end|&gt;</code> 这套模板，<strong>让模型知道&quot;看到 user 段之后该我说话、说完要打结束符&quot;。</strong></p>
+<blockquote>
+<p>使其认识这些特殊标识符。并了解这个特殊标识符的含义。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>行为对齐</strong>：学会**“回答问题”**这个模式，而不是&quot;接着话往下写&quot;。</p>
+</li>
+</ul>
+<p><strong>而这一切的实现，只靠一个东西：loss mask。</strong> 只对 assistant 段算 loss，其余位置全部 <code>-100</code>。</p>
+<blockquote>
+<p>只监督 **思考链 和 LLM自己的回答。**其他的都不监督。</p>
+</blockquote>
+<hr>
+<h3 id="数据">数据</h3>
+<p>&lt;!–code￼3–&gt;</p>
+<p>上面还有<strong>CoT</strong>的训练数据。</p>
+<p>除了训练生成 CoT之外，还能使其<strong>学会调用工具</strong>。</p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>上面有 <code>&quot;tool_calls&quot;</code>字段。</p>
+<hr>
+<h3 id="Loss代码">Loss代码</h3>
+<p>这个Loss是监督 <strong>模型学会怎么回答的。</strong> 因此，整个数据段只有 <code>&quot;&lt;|im_start|&gt;assistant\n&quot;</code>后面的才进行学习。<strong>Loss也只计算这一部分的。</strong></p>
+<p><strong>这个函数创建的是 <code>labels</code>（监督标签），不是模型的 <code>inputs</code>。</strong><br>
+它标记出“哪些 token 是助手应该生成的内容”，让训练时<strong>只对这些位置计算损失。</strong></p>
+<p>&lt;!–code￼5–&gt;</p>
+<ul>
+<li><code>min(..., self.max_length)</code> 是防止<strong>超出最大长度，保证索引安全。</strong></li>
+<li>同时，<strong>EOS也要学进去</strong>，因为需要让模型知道何时停止输出。</li>
+</ul>
+<blockquote>
+<p>它扫描 <code>input_ids</code>，找到每个 <code>&lt;|im_start|&gt;assistant\n</code> 开始的位置，然后一直标记到 <code>&lt;|im_end|&gt;\n</code> 结束。<br>
+被标记的部分包括：</p>
+<ul>
+<li>思考链（如果被 chat template 渲染成 <code>&lt;think&gt;…&lt;/think&gt;</code>）</li>
+<li>最终回答</li>
+<li>结束标记 <code>&lt;|im_end|&gt;</code></li>
+</ul>
+<p>这些位置在 <code>labels</code> 里被设为对应的 <code>input_ids[j]</code>，其余位置保持 <code>-100</code>。</p>
+</blockquote>
+<p>因为 <code>labels</code> 中只有 assistant 部分不是 <code>-100</code>，所以：模型不会去学习“预测 system 消息”或“预测 user 消息”，<strong>只会学习“在给定前文后，如何生成 assistant 的思考链、回答和结束标记”</strong>。</p>
+<hr>
+<h3 id="数据增强">数据增强</h3>
+<p>数据增强的目标是<strong>提升模型的鲁棒性</strong>，避免模型<strong>对某些固定模式过拟合。</strong></p>
+<blockquote>
+<p>例如，如果system 一直是同一句的话，使用的时候换一句system就不管用了。</p>
+</blockquote>
+<p>&lt;!–code￼6–&gt;</p>
+<p><strong>只对普通用户对话进行增强。</strong></p>
+<p>工具调用对 system prompt 和格式非常敏感，随便改可能破坏工具定义和调用逻辑，所以<strong>原样返回，不做增强</strong>。</p>
+<p>这是一种“<strong>数据保护</strong>”策略：增强只针对普通对话。</p>
+<h3 id="SFT实验结果">SFT实验结果</h3>
+<p>［原图未公开］</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>logits_loss</th>
+<th>ppl</th>
+<th>相对同架构 dense</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未 SFT dense</td>
+<td>2.5505</td>
+<td>12.813</td>
+<td>—</td>
+</tr>
+<tr>
+<td>未 SFT MoE</td>
+<td>2.4409</td>
+<td>11.483</td>
+<td>MoE 好 <strong>10.4%</strong></td>
+</tr>
+<tr>
+<td><strong>SFT dense（我们）</strong></td>
+<td>1.5024</td>
+<td>4.4923</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>SFT MoE（我们）</strong></td>
+<td><strong>1.4258</strong></td>
+<td><strong>4.1610</strong></td>
+<td>MoE 好 <strong>7.4%</strong></td>
+</tr>
+<tr>
+<td>SFT dense（官方）</td>
+<td>1.3036</td>
+<td>3.6824</td>
+<td>外部参考，<strong>不可比</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="知识蒸馏-LORA">知识蒸馏/LORA</h2>
+<p>知识蒸馏和LoRA都是在已经训好的模型基础上<strong>再新增新知识的</strong>。</p>
+<blockquote>
+<p>这里着重介绍一下知识蒸馏，LoRA之前实验过的，在nanoGPT项目中试验过的。（其实并没有。）</p>
+</blockquote>
+<h3 id="知识蒸馏">知识蒸馏</h3>
+<p>拥有一个SOAT模型，然后使用我们的小模型来训练SOAT的输出。</p>
+<p>这个分为 <strong>黑盒蒸馏</strong> 和 <strong>白盒蒸馏。</strong>   这两者虽然名字差不多，但是**其本质是不一样的。**这两者的优化目标不一样的。</p>
+<blockquote>
+<p>白盒蒸馏 是用来拟合 SOAT模型输出的logits的。</p>
+<p>黑盒蒸馏 是用来拟合SOAT模型在相同的提示词下的输出TOKEN的。</p>
+</blockquote>
+<h5 id="白盒蒸馏">白盒蒸馏</h5>
+<p><strong>白盒蒸馏</strong>的时候，是拥有用SOAT模型的全部权重的（开源模型），能够进行前向，得知<strong>每次输出的Logits分布。</strong></p>
+<blockquote>
+<p>这里不仅仅是学习哪个Token最好，还在学习Token之间的Logits输出分布。这个是 <strong>Dark Knowledge（暗知识）</strong></p>
+</blockquote>
+<p>怎么衡量概率分布的差距呢？就是使用的<strong>KL散度。</strong></p>
+<blockquote>
+<p>下面会讲的。</p>
+</blockquote>
+<p>前向KL，就是 **教师模型认为该要生成的token，学生模型一定要生成。**采样是在 教师的Logits上。</p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>前向 KL 倾向于让学生覆盖老师分布中的各种可能性，通常称为 <strong>mode-covering（模式覆盖）。</strong></p>
+</blockquote>
+<p>后向KL。就是 <strong>学生生成的东西，必须被教师给认同的。</strong></p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>后向 KL 在某些多峰分布的优化场景中，<strong>倾向于集中在部分高概率模式</strong>，称为 mode-seeking（模式寻求）。</p>
+</blockquote>
+<h5 id="温度T：放大暗知识">温度T：放大暗知识</h5>
+<p>当LLM输出Logits的时候，<strong>温度会越高，候选token之间的差距会越大</strong>，这样能够更好的把<strong>低概率长尾之间的差异拉开。</strong></p>
+<blockquote>
+<p>温度越高使得更好的学习 <strong>暗知识</strong>。</p>
+</blockquote>
+<p>温度越低，输出越稳定。输出越高，输出越有差异化。</p>
+<p>但是，这个与之而来的还有一个问题。</p>
+<blockquote>
+<p>平常LLM直接输出除于一个T没有什么问题。但是，<strong>在蒸馏中，直接除于一个T，会导致整体的梯度变小$T^2$</strong>。</p>
+</blockquote>
+<p>所以，我们需要将Loss* $T^2$来归一化这个变小的梯度，从而保证更换T的时候，梯度变化稳定。</p>
+<p><strong>规则：做 logit 蒸馏，<code>softmax(logits/T)</code> + loss ($\times T^2$​) 必须成对出现。</strong></p>
+<hr>
+<h5 id="黑盒蒸馏">黑盒蒸馏</h5>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1ASx96fEaT/?-Arouter=story&amp;buvid=XYCB82FC6756CF39EB6170C51BE8BD54AC978&amp;is_story_h5=false&amp;mid=GkODyRiQOfe1MKYAhWmFFQ%3D%3D&amp;plat_id=163&amp;spmid=main.ugc-video-detail-vertical.0.0&amp;timestamp=1794374452&amp;unique_k=1jKwFxl&amp;up_id=2071007724">288. 为什么拿不到logits也可以叫蒸馏？从数学期望角度理解【每天一个宝藏问题】_哔哩哔哩_bilibili</a></p>
+</blockquote>
+<p>黑盒蒸馏就是通过的多次 <strong>调用API，不用模型的Logits输出。</strong></p>
+<p>一般都是相同的提示词，多次调用API，然后<strong>计算教师和学生的交叉熵。</strong></p>
+<p>这种大部分都是SFT,<strong>通过交叉熵进行训练的。</strong></p>
+<p>调用API进行多次采样，然后使用这些答案进行SFT。这种方式等价于优化白盒蒸馏中的KL散度。</p>
+<blockquote>
+<p>但是DPO还是需要Logits的。</p>
+</blockquote>
+<blockquote>
+<p>注意：<strong>黑盒、白盒描述的是信息访问权限，而 Forward KL、Reverse KL 描述的是优化时分布之间的差异。</strong></p>
+<p>这两组概念并不是同一维度。</p>
+</blockquote>
+<hr>
+<h5 id="前向KL与后向K的区别">前向KL与后向K的区别</h5>
+<p>［原图未公开］</p>
+<p>可以通过下面的例子解释：<br>
+［原图未公开］</p>
+<p>［原图未公开］</p>
+<hr>
+<h5 id="实现代码">实现代码</h5>
+<p>&lt;!–code￼7–&gt;</p>
+<p>&lt;!–code￼8–&gt;</p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>为什么蒸馏不用后向KL？</p>
+<p>如果用后向 KL ，学生模型会变得“寻峰”：**它会去抓教师模型最自信的那几个模式，而忽略教师模型的其他知识。**这会导致学生模型“偏科”，<strong>丢失教师模型的多样性。</strong></p>
+<p>蒸馏的目的是“全盘继承”，所以必须用前向 KL。</p>
+</blockquote>
+<h5 id="训练实现">训练实现</h5>
+<p>但是在实际训练的过程中，不只是是有KD的，还有CE。意思是，<strong>除了教师模型的输出，还有真实标签。<strong>真实标签用来计算CE损失。<br>
+$$<br>
+L = \alpha L_{CE} + (1-\alpha)T^2 \mathrm{KL}(p_t^T | p_s^T)<br>
+$$<br>
+KD 是</strong>额外的监督信号</strong>，不是替代任务损失。</p>
+<p>可能有<strong>三种训练方式</strong>：</p>
+<ul>
+<li>
+<p><strong>白盒蒸馏 + 独立参考答案</strong></p>
+<p>数据集里有<strong>参考答案 y，教师提供 logits</strong>。此时：<br>
+CE  = 对数据集答案 y 的监督<br>
+KD  = 对教师分布的监督<br>
+<strong>CE 的标签和教师是独立的。</strong></p>
+<blockquote>
+<p>这个就有SFT和教师分配匹配。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>黑盒蒸馏：教师生成的文本当作标签</strong></p>
+<p>拿不到教师分布的Logits的话，就只有输出的文本，<br>
+这种就只有<strong>CE损失了。</strong></p>
+<blockquote>
+<p>这种本质上就是针对  <strong>教师结果输出的监督微调</strong> 了。</p>
+<p>这种方式使用的是SFT。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>纯 KD：只有 soft label</strong></p>
+<p>这种只能**信任教师。**但是教师可能会出错，并且这样学的话，学生的上限不会超过教师模型的。</p>
+</li>
+</ul>
+<p>［原图未公开］</p>
+<hr>
+<h3 id="LoRA">LoRA</h3>
+<blockquote>
+<p>具体细节看论文，笔记中有的。</p>
+</blockquote>
+<p>就是大模型的微调，如果使用全量微调的话，每次都需要调整整个大模型参数量大小的参数量，**但是微调更新的信息都是低秩的。**所以我们可以使用两个小得多的矩阵来进行相乘来替代全量更新。</p>
+<p>&lt;!–code￼9–&gt;</p>
+<p>这两个小矩阵的大小都很小，并且都是满秩矩阵喔。<strong>r一般都是秩的大小。</strong></p>
+<p>初始化都是 <strong>B全零，A 是高斯函数随机初始化</strong>，这样 是为了训练的初始起点与原模型一样。 但是不能两个都是0，如果两个都是0的话，梯度就都是0了，无法开始训练了。<strong>两个反过来也可以。</strong></p>
+<p>然后这个还需要**归一化的。**不然，<strong>不同的rank会导致实际学习率不一样。</strong></p>
+<blockquote>
+<p>这个原仓库就没有做，我提了PR。</p>
+</blockquote>
+<hr>
+<h2 id="RLHF">RLHF</h2>
+<blockquote>
+<p>先讲一下这个RLHF，虽然这次训练没有使用到这个，但是RLHF的变种被 用到。这里结束也只是为了学习而已。</p>
+<p>这个RLHF其实包括了SFT的。</p>
+</blockquote>
+<p><strong>预训练模型会续写，但不会听话。</strong></p>
+<p>SFT 模型会听话，但只会模仿人类示范，**不会区分“哪个回答更好”。**人类真正想要的是：同一个问题，<strong>模型应该更倾向于生成人类更喜欢的回答。</strong></p>
+<p>RLHF的做法是，<strong>人工标注那些回答更好的数据，然后通过这些标注数据，再来训练一个奖励模型，然后奖励模型当裁判，通过强化学习调语言模型。</strong></p>
+<h3 id="三阶段">三阶段</h3>
+<h4 id="SFT">SFT</h4>
+<p>使用<strong>人类写好的高质量回答</strong>，对预训练模型进行<strong>监督微调</strong>。得到的模型是<br>
+$$<br>
+\pi_\mathrm{ref}<br>
+$$</p>
+<ul>
+<li>
+<p>提供基本指令遵循能力；</p>
+<blockquote>
+<p>预训练模型从只会续写，到 能够回答问题。</p>
+</blockquote>
+</li>
+<li>
+<p>作为 <strong>KL 约束</strong>的目标（<strong>参考目标</strong>），防止 RL 阶段跑偏。</p>
+<blockquote>
+<p>防止 为了模型为了讨好奖励模型生成一下些胡说八道的话获得高分。</p>
+</blockquote>
+<blockquote>
+<p>KL是散度。用于<strong>来衡量两个概率分布差的有多远。</strong></p>
+<p>离散情况下：<br>
+$$<br>
+\mathrm{KL}(P|Q) = \sum_{x} P(x)\log\frac{P(x)}{Q(x)}<br>
+$$<br>
+更直观的期望写法：<br>
+$$<br>
+\mathrm{KL}(P|Q) = \mathbb{E}_{x\sim P}\big[\log P(x)-\log Q(x)\big]<br>
+$$<br>
+<strong>从 $P$ 里采样，看 $P$和 $Q$​对这些样本的对数概率差多少，然后求平均。</strong></p>
+<p>同时<strong>这个KL并不对称，这不是距离。</strong><br>
+$$<br>
+\mathrm{KL}(P|Q) \neq \mathrm{KL}(Q|P)<br>
+$$</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h4 id="训练奖励模型">训练奖励模型</h4>
+<p>使用相同的提示词，使用LLM生成多种回答，<strong>人工标注哪些更好。</strong></p>
+<p>得到<strong>偏好对</strong>$$ (x, y_w, y_l) $$​。</p>
+<p><strong>X是提示词，$y_w$ 是人类更喜欢。 $y_l$是人类不喜欢。</strong></p>
+<blockquote>
+<p>奖励模型一般都是SFT模型的输出头换成了一个<strong>标量输出头</strong>，输入 提示词和回答，输出一个标量分数。<br>
+$$<br>
+r_\phi(x,y) \in \mathbb{R}<br>
+$$</p>
+</blockquote>
+<p><strong>损失函数</strong></p>
+<p>Bradley-Terry 概率公式：<br>
+$$<br>
+P(y_w \succ y_l \mid x) = \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)<br>
+$$</p>
+<blockquote>
+<p>排序损失。</p>
+</blockquote>
+<p><strong>最小化</strong>奖励模型<strong>损失函数</strong>：<br>
+$$<br>
+\mathcal{L}<em>\mathrm{RM} = -\mathbb{E}</em>{(x,y_w,y_l)}\Big[\log \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)\Big]<br>
+$$<br>
+<strong>让 chosen 的分数比 rejected 高</strong>。差得越大，<strong>sigmoid 越接近 1，损失越小。</strong></p>
+<hr>
+<h4 id="RL训练LLM模型">RL训练LLM模型</h4>
+<p>有了奖励模型， 将这个奖励模型 <strong>当成环境给语言模型打分。</strong></p>
+<p><strong>目标函数（Max）</strong><br>
+$$<br>
+J(\theta) = \mathbb{E}<em>{x\sim D,,y\sim\pi</em>\theta}\left[ r(x,y) - \beta \log \frac{\pi_\theta(y|x)}{\pi_\mathrm{ref}(y|x)} \right]<br>
+$$<br>
+这里有两项，第一个是 奖励函数打的分，第二个是KL散度惩罚项，惩罚LLM为了高分偏离参考模型太远。</p>
+<blockquote>
+<p>X是数据集中的提示词，Y是LLM的输出。r是奖励函数的分数。</p>
+<p><strong>KL散度惩罚项</strong>可以写成如下：<br>
+$$<br>
+\mathrm{KL}(\pi_\theta | \pi_\mathrm{ref}) = \mathbb{E}<em>{y\sim\pi</em>\theta}\left[ \log \frac{\pi_\theta(y|x)}{\pi_\mathrm{ref}(y|x)} \right]<br>
+$$</p>
+<p>这里的$E_t$不是期望值，而是 <strong>经验平均。</strong></p>
+<p>［原图未公开］</p>
+</blockquote>
+<hr>
+<p>［原图未公开］</p>
+<h3 id="PPO算法">PPO算法</h3>
+<p>PPO 全称：<strong>Proximal Policy Optimization，近端策略优化。</strong></p>
+<p>它需要四个模型：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actor / 策略模型 $\pi_\theta$</td>
+<td>正在训练的语言模型</td>
+</tr>
+<tr>
+<td>Critic / 价值模型 $V_\psi$</td>
+<td>估计状态价值，<strong>算优势</strong></td>
+</tr>
+<tr>
+<td>Reward / 奖励模型 $r_\phi$  <strong>冻结</strong></td>
+<td>给完整回答打分</td>
+</tr>
+<tr>
+<td>Reference / 参考模型 $\pi_\mathrm{ref}$  <strong>冻结</strong></td>
+<td>冻结的 SFT 模型，算 KL</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这个Reward  和 Reference 模型都是冻结的。</p>
+<p><strong>参考模型的作用是为了不让Actor模型偏的太远了</strong>，防止每回的梯度变化的太快了。</p>
+</blockquote>
+<ul>
+<li>
+<p><strong>在线生成。</strong></p>
+<p>使用当前的<strong>策略模型</strong>根据提示词来生成回答token。</p>
+</li>
+<li>
+<p><strong>奖励模型打分</strong>。</p>
+<p>奖励模型对这个回答进行打分。</p>
+</li>
+<li>
+<p><strong>KL惩罚</strong></p>
+<p>计算 <strong>参考模型 和 策略模型的生成概率差距。</strong></p>
+<blockquote>
+<p>不让策略模型跑偏。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>优势估计</strong></p>
+<p>用<strong>价值模型</strong>和<strong>GAE</strong>来估计<strong>每个token的优势</strong>。</p>
+<blockquote>
+<p>PPO 用了一个叫 <strong>GAE（Generalized Advantage Estimation，广义优势估计）</strong> 的方法来计算这个 $A_t$</p>
+</blockquote>
+<p><strong>GAE 的核心</strong>是：<br>
+$$<br>
+\delta_t = R_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)<br>
+$$<br>
+［原图未公开］<br>
+$$<br>
+A_t = \delta_t + \gamma\lambda A_{t+1}<br>
+$$</p>
+</li>
+</ul>
+<p>［原图未公开］</p>
+<p>它利用价值模型 $V_\psi$ 的预测和实际的奖励，通过 GAE 公式 ($\delta_t$ 和 $A_t$​) <strong>平滑地估计出每个 token 对最终结果的贡献</strong>，从而指导 PPO <strong>更新语言模型。</strong></p>
+<ul>
+<li><strong>总损失函数</strong><br>
+$$<br>
+\mathcal{L} = -L^{\text{CLIP}} + c_1 \mathcal{L}^{\text{VF}} - c_2 \mathcal{H}<br>
+$$<br>
+［原图未公开］</li>
+</ul>
+<p><strong>价值模型也会在强化学习的时候进行更新。</strong></p>
+<hr>
+<h4 id="代码实现">代码实现</h4>
+<p>这个定义了一个<strong>Criticl模型</strong>。</p>
+<p>&lt;!–code￼10–&gt;</p>
+<p>**Criticl模型是一个与需要训练的Actor模型一模一样的架构。**天然具备人类语言的能力。Critic 的 backbone 用 <strong>SFT 权重初始化；</strong></p>
+<blockquote>
+<p>如果是一个非常大的模型进行PPO的话，这个Criticl模型可不可以小一点呢？还是必须跟Actor一样？</p>
+</blockquote>
+<p>普通的自回归LLM的输出头 是一个 <strong>输出维度为 词表大小的层</strong>，用来预测下一个词是词表里哪个词的概率。Criticl的话，就将这层更换了，<strong>输出维度是1</strong>，用于打分。</p>
+<blockquote>
+<p>这样比较方便，但是，会有很大的显存压力。</p>
+</blockquote>
+<p>所以，这个Criticl模型，也是需要被训练的，再训练初期的话，这个评分是不准的。<strong>这也是PPO Reawrd涨的慢的原因。</strong></p>
+<h4 id="GAE：广义优势估计">GAE：广义优势估计</h4>
+<p>&lt;!–code￼11–&gt;</p>
+<p>在计算当前步的优势的时候，还需要<strong>知道未来步的奖励</strong>是多少。</p>
+<blockquote>
+<p>让当前步优势最高，和让未来步优势最高都不好，必须比较好同时满足这两者。</p>
+</blockquote>
+<p>至于为什么要从未来计算回来，是因为如果沿着时间顺序计算的话，计算当前步的奖励，还需要未来$T+1$的奖励，然后，计算$T+1$的奖励还需要$T+2$的奖励。</p>
+<p>所以，需要**从末尾开始计算。**因为，最后一步的下一步奖励是=0。</p>
+<h5 id="TD误差">TD误差</h5>
+<p>&lt;!–code￼12–&gt;</p>
+<p>$$<br>
+\delta_t = r_t - V_t + \gamma V_{t+1}<br>
+$$</p>
+<p>这是 实际得到奖励-原本的预期 算的是**相对奖励。**<strong>是当前这一步的奖励</strong>，如果只看这个Loss的话，模型会短视，所以还需要加上未来的奖励。<br>
+$$<br>
+\hat{A}<em>t = \delta_t + \gamma \lambda \hat{A}</em>{t+1}<br>
+$$<br>
+这就是不只是看了我们这一步的优势，还看了下一步的优势，并将后者打折之后加在我们身上。</p>
+<h5 id="优势白化">优势白化</h5>
+<p>&lt;!–code￼13–&gt;</p>
+<p>［原图未公开］</p>
+<h4 id="PPO-Loss">PPO Loss</h4>
+<p>这个PPO与GRPO除了 <strong>策略损失 + KL散度损失</strong>，还有<strong>一个价值模型Loss</strong>，这个模型也是跟着Actor模型同步训练的，因为价值模型的输出需要尽可能接近Actor的真实水平。</p>
+<p>&lt;!–code￼14–&gt;</p>
+<p>我们可以看到，这里<strong>对Actor 和 价值模型的Loss的梯度更新都做了限制的，防止更新过猛，破坏实验。</strong></p>
+<blockquote>
+<p>这里还有一个点，即是一个在真实的训练环境中，<strong>正在采样生成的模型，与训练的模型直接差了好几次更新。</strong></p>
+<p>因为，大模型的权重太大了的话，在推理端和训练端进行数据传输的话，耗费的时间太多了，会严重拖慢训练速度。所以 一般都是训练端更新10次之后，才会更新一次推理端的模型权重。</p>
+</blockquote>
+<hr>
+<h3 id="DPO算法">DPO算法</h3>
+<p><strong>跳过了奖励模型，直接将偏好数据训练进了训练模型中。</strong></p>
+<blockquote>
+<p>因为，没有奖励模型，就是没有在线生成的这么一个过程，就不存在奖励延迟的过程。</p>
+</blockquote>
+<p>具体的公式不太懂。意思就是RLHF的目标函数中，能将最优策略直接使用<strong>闭式最优解</strong>写出来。<br>
+$$<br>
+\pi^*(y|x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y|x) \exp\left( \frac{r(x,y)}{\beta} \right)<br>
+$$</p>
+<blockquote>
+<p>本质是 把式子凑成一个KL散度+一个常数的配置。最后根据KL的性质，求出最优策略的解。</p>
+</blockquote>
+<p>然后将<strong>隐式奖励</strong>从上面的式子提出来：<br>
+$$<br>
+r(x,y) = \beta \log \frac{\pi^*(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)<br>
+$$<br>
+人类选 $y_w$而不选$y_l$的概率，取决于它们<strong>奖励的差值</strong>:<br>
+$$<br>
+P(y_w \succ y_l \mid x) = \sigma\big(r(x,y_w) - r(x,y_l)\big)<br>
+$$</p>
+<blockquote>
+<p>其中，$\sigma$是非线性激活函数。<br>
+$$<br>
+z = r(x, y_w) - r(x, y_l)<br>
+$$<br>
+$z$：好回答与坏回答的奖励差值</p>
+<p><strong>如果好回答奖励 &gt; 坏回答奖励，$z &gt; 0,\ \sigma(z) &gt; 0.5$，模型预测“$y_w$更好”的概率大于 50%；</strong></p>
+<p>差值越大，输出概率越接近 1；差值越小，概率趋近 0.5。</p>
+</blockquote>
+<p>分别算出<strong>好的选择和坏的选择的概率</strong>：</p>
+<p>［原图未公开］</p>
+<h4 id="相关数据">相关数据</h4>
+<p>&lt;!–code￼15–&gt;</p>
+<p><strong>实测关键性质</strong>：抽样 86 条，<code>chosen[:-1] == rejected[:-1]</code>（<strong>前缀完全相同</strong>）的比例是 <strong>86/86</strong>。</p>
+<p>这条性质<strong>极其重要</strong>：<strong>DPO 的推导依赖&quot;两个回答共享同一个 prompt $x$&quot;（否则 $Z(x)$​抵消不掉）</strong>。</p>
+<p>如果数据里 chosen/rejected 的<strong>问题都不一样</strong>，DPO 就退化成&quot;学两个不同问题的回答&quot;，是错的。这样就无法绕过奖励模型了。</p>
+<h4 id="代码实现-2">代码实现</h4>
+<p>这个很重要的，也很简单的。</p>
+<p>这有个核心的概念：<strong>打分模式</strong>。</p>
+<p>之前的LLM我印象中都是自回归生成的，但是在DPO中不是这样的。</p>
+<p>在DPO中，你输入一整段的偏好文本进去，模型经过一次前向，会生成文本所有位置的token的概率分布图。</p>
+<p>然后在概率分布图中，按照这个位置的真实文本找到这个文本的概率。这就是打分。后续的DPO的概率就是这么来的。</p>
+<p>［原图未公开］</p>
+<hr>
+<p><strong>核心公式：</strong><br>
+$$<br>
+\mathcal{L}<em>{\text{DPO}} = -\mathbb{E}</em>{(x,y_w,y_l)}\left[\log\sigma\left(\beta \log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]<br>
+$$<br>
+这里的概率并不是softmax出来的概率，而是<strong>需要Log之后的概率</strong>。</p>
+<p>&lt;!–code￼16–&gt;</p>
+<blockquote>
+<p>模型输出的是 <code>logits</code>（原始得分），形状 <code>[B, S, V]</code>。我们需要把它变成<strong>模型生成实际标签（labels）的对数概率</strong>。</p>
+</blockquote>
+<p>然后，就是直接来实现<strong>DPO Loss</strong>了。</p>
+<p>&lt;!–code￼17–&gt;</p>
+<ul>
+<li>
+<p>序列级的概率，就是**组成序列的token的概率依次相乘。**但是这里，为了防止数值下溢，换到了对数空间进行，变成了相加。</p>
+<blockquote>
+<p>这里ABC 的概率 和 CBA 的概率不一样。因为这是 自回归生成的概率。前面token的顺序不同，每个token的条件概率都不一样的。</p>
+</blockquote>
+</li>
+<li>
+<p>在读取数据的时候，这个**前半部分都是 好的回答，后半部分都是 坏的回答。**这个划分必须注意。</p>
+</li>
+</ul>
+<p>&lt;!–code￼18–&gt;</p>
+<p><strong>再实例化一份相同的 SFT 权重并冻结</strong>。每步要跑两次前向（<strong>ref 在 <code>torch.no_grad()</code> 里</strong>）。</p>
+<blockquote>
+<p>整个模型只有两次前向 ，一次是 策略模型 一次是 参考模型。 然后就是还有一次反向。用于更新模型权重。</p>
+</blockquote>
+<p>DPO 的<strong>Loss 与序列长度呈线性相关</strong>（前面是.sum）,然后这个长度越长Loss越大，会造成梯度爆炸。</p>
+<p>然后，长回答的Loss会越大，等于是<strong>隐式偏好短回答</strong>。生产实现里常见做法是<strong>除以长度</strong>（归一化）。</p>
+<p>&lt;!–code￼19–&gt;</p>
+<p><strong>mask 的作用</strong> <code>(log_probs * mask).sum(dim=1)</code> 里的 mask 来自 <code>generate_loss_mask</code>， <strong>只保留 assistant 段</strong>（和 SFT 一样）。也就是说 DPO 只比较&quot;回答部分&quot;的似然比，不比较问题。</p>
+<hr>
+<h3 id="GRPO算法">GRPO算法</h3>
+<blockquote>
+<p>去除了PPO中的价值模型，只用自身的多次采样得来的均值来当作基线，数次采样的值与基线做差当作优势项或者劣势项。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<blockquote>
+<p>by deepseek。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p>［原图未公开］</p>
+<p>几个特点：不需要在显存中存储多个模型，但是通过多次采样的方法，会有<strong>更多的推理开销。</strong></p>
+<p>另外，会出现退化的情况，这个退化的情况就是 <strong>问题太简单或者太难，需要有的对有的错才会有梯度传播。</strong></p>
+<p>并且还有一个比较大的问题是，梯度截断。GRPO会限制每次更新的梯度大小，如果太大，<strong>会将这个幅度$r_t$截断为 常数，梯度为0。这个token就不能继续更新了。</strong></p>
+<blockquote>
+<p>为什么梯度变为0。梯度断裂。</p>
+<p>［原图未公开］</p>
+<p>为了应对这个问题，提出了GISOP算法。</p>
+</blockquote>
+<hr>
+<h4 id="代码实现-3">代码实现</h4>
+<blockquote>
+<p>具体看仓库代码吧，我在上面加了一些注释。</p>
+</blockquote>
+<p>在计算奖励的时候，不仅仅有模型奖励（<strong>Reward Model</strong>），还需要有规则启发式奖励（<strong>Heuristic Reward</strong>）。</p>
+<blockquote>
+<p>规则启发式奖励是为了**使模型的回答更加符合语法规则。**以及弥补一些reward model的知识盲区。</p>
+<p>［原图未公开］</p>
+</blockquote>
+<p>&lt;!–code￼20–&gt;</p>
+<p>训练函数的话，见训练脚本吧。</p>
+<h4 id="K3估计量">K3估计量</h4>
+<blockquote>
+<p>我们可以看到上的KL散度并不是传统意义上的形式。</p>
+</blockquote>
+<p>令：<br>
+$$<br>
+d = \log \pi_{ref} - \log \pi_\theta<br>
+$$</p>
+<blockquote>
+<p>这个就是传统意义上的<strong>KL散度</strong>。 可能会<strong>出现负数的。</strong></p>
+</blockquote>
+<p>那么：<br>
+$$<br>
+\exp(d) - d - 1 = \frac{\pi_{ref}}{\pi_\theta} - \log\frac{\pi_{ref}}{\pi_\theta} - 1<br>
+$$</p>
+<blockquote>
+<p>K3估计量有两大优势，通过对上面的进行求导，K3的值域一直大于0。<strong>任意一个样本，$x-log_x-1$永远大于等于0的。</strong></p>
+<ul>
+<li><strong>逐样本非负（Non-negative）</strong>：不会出现负的情况，使得模型反向跑偏。</li>
+<li><strong>方差更低（Lower Variance）</strong>：K3 估计量用$exp(d)$把极端大或者极端小的概率比给平滑了，使得单步梯度的更新非常平稳。</li>
+</ul>
+</blockquote>
+<p>在 $\pi_\theta$​ 下<strong>取期望</strong>：<br>
+$$<br>
+\mathbb{E}<em>{\pi</em>\theta}\left[ \frac{\pi_{ref}}{\pi_\theta} - \log\frac{\pi_{ref}}{\pi_\theta} - 1 \right] = \text{KL}(\pi_\theta \Vert \pi_{ref})<br>
+$$</p>
+<h4 id="CISPO">CISPO</h4>
+<p>［原图未公开］</p>
+<p>&lt;!–code￼21–&gt;</p>
+<p>我们可以看到<strong>GRPO会将小于阈值的梯度直接截断</strong>，这样会导致梯度死区，并且过于浪费（针对梯度而言。）</p>
+<p>截断之后的项是个常数，会导致梯度是零。</p>
+<p>但是，<strong>在复杂推理任务中，这个区别影响巨大。那些触发深度思考的关键token（如“However”、“Wait”、“Aha”）在旧策略下的初始概率很低。当新策略试图提升它们的概率时，<code>ratio</code> 会变得很大，从而触发GRPO的裁剪机制，导致这些关键token的梯度被完全丢弃，模型也因此难以学会这些重要的推理模式。</strong></p>
+<blockquote>
+<p>类似于顿悟时刻，突然出现一个能够得到很高分数但是出现概率很小的Token。</p>
+</blockquote>
+<p>所以GISPO就避免了这个问题，通过<strong>保留梯度软权重</strong>来确保了无论比率有多大，每个token都能为策略更新贡献力量。</p>
+<p>&lt;!–code￼22–&gt;</p>
+<p>［原图未公开］</p>
+<h4 id="实际训练">实际训练</h4>
+<p>［原图未公开］</p>
+<blockquote>
+<p>每个 step 从<strong>训练集（rlaif_mini_2000.jsonl）里随机抽 2 条 prompt</strong>（每 epoch 用 torch.randperm 打乱，每个 prompt 只出现一次）；<br>
+<strong>每条 prompt 生成 6 条回答 → 该 step 的 Reward = 这 12 条回答的总奖励均值；</strong><br>
+所以每一步的 prompt 都不同，曲线里同时混入**了&quot;策略变好&quot;和&quot;这批 prompt 本身难不难&quot;**两个因素——这就是它抖动很大的原因；</p>
+</blockquote>
+<p>我们可以看到随着训练的进展 Reawrd在上升，这是对的，同时KL在下降， 这也是正常的。</p>
+<p>同时，我们可以看到回答平均长度，这个长度意味着，回答没有过长，没有出现<strong>长度hacking</strong>。</p>
+<p>Actor Loss 只代表了学习方向，数值代表不了什么。</p>
+<blockquote>
+<p>主指标是 Reward + 固定验证集的 RM + KL/长度。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<blockquote>
+<p>在相同的验证集下，测试在强化学习前后 Reward model对于 模型的评分。可以看得出来强化学习是有用的。</p>
+</blockquote>
+<h4 id="CSIPO与GRPO-的Loss本质区别">CSIPO与GRPO 的Loss本质区别</h4>
+<p>［原图未公开］</p>
+<p>［原图未公开］</p>
+<hr>
+<h3 id="在线策略与离线策略">在线策略与离线策略</h3>
+<blockquote>
+<p>这两个词的核心区别在于：<strong>训练当前模型时，使用的数据是谁生成的？</strong></p>
+</blockquote>
+<p><strong>在线策略(On-policy)<strong>是指在训练的时候，<strong>数据是新产生的</strong>。这里典型就是</strong>PPO</strong>。</p>
+<ul>
+<li>PPO 必须进行 <strong>Rollout（采样）</strong>。</li>
+<li>每一次梯度更新前，都要用<strong>当前正在训练的模型</strong>去生成一批全新的回答。</li>
+<li>生成完之后，奖励模型给这批回答打分，算优势，然后更新模型参数。</li>
+</ul>
+<p>［原图未公开］</p>
+<p><strong>离线策略（off-policy）<strong>是指在训练的时候，使用的是</strong>预先收集好的静态偏好数据集</strong>，比如提前准备的<strong>人类偏好对</strong>。</p>
+<p><strong>典型的就是DPO</strong></p>
+<p>［原图未公开］</p>
+<p><strong>两者最本质的能力差异</strong>：</p>
+<ul>
+<li>
+<p><strong>PPO（在线策略）拥有探索能力</strong>：<br>
+因为它是闭卷考，<strong>模型会尝试生成新的、以前没见过的高分回答。<strong>如果模型在探索中偶然发现了一个</strong>比人类标注数据更好的解法</strong>，奖励模型会给它高分，PPO 就会把这个新解法学进去。</p>
+<p>能学习新的解法。</p>
+<blockquote>
+<p>这就是为什么 PPO 能提升推理能力、解决复杂数学题的原因。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>DPO（离线策略）没有探索能力</strong>：<br>
+DPO 是开卷看过去的真题。它只能**从已有数据中学习“什么是好的，什么是坏的”。**如果题库里没有某种新的解题思路，DPO 永远也学不会。</p>
+<p>只能模仿。</p>
+<blockquote>
+<p>所以 DPO 只在“价值观、安全性、风格、格式”这类不需要探索新知识，只需要调整偏好的任务上表现极好。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h2 id="Agentic-RL（智能体强化学习）">Agentic RL（智能体强化学习）</h2>
+<p>这个与传统的RLHF最大的区别在于**环境（environment）**的不同。传统的RLHF的环境是死的，是单步的，环境不能对LLM的输出做出回应。但是，在Agentic RL中，这个环境被LLM调用工具给改变，<strong>LLM能够在这个环境中不断试错，学会如何使用工具和规划未来。</strong></p>
+<p>同时，<strong>环境的可变化</strong>给训练带来了很大的问题。</p>
+<ul>
+<li>
+<p><strong>状态空间无限膨胀（Context 爆炸）</strong>：不同的调用都会返回不同的输入，这样会有极长的历史记忆。</p>
+</li>
+<li>
+<p><strong>信用分配（Credit Assignment）</strong>：<strong>奖励是延迟的</strong>，所以无法确定在途中那个动作正确带来了高奖励。</p>
+<blockquote>
+<p>这个奖励是延迟是指的是 例如，在GRPO中，必须所有的token都输出了，价值模型才能给这条回答进行评分。</p>
+<p>然后序列中的每个token才能根据概率分布*优势来进行更新。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>环境不稳定（Stochasticity）</strong>：外部环境的不稳定可能会导致模型的梯度震荡。</p>
+</li>
+</ul>
+<hr>
+<h3 id="公式定义">公式定义</h3>
+<p><strong>一条用于训练的样本</strong>可以被记作：<br>
+$$<br>
+(x, \mathcal{T}, gt)<br>
+$$</p>
+<ul>
+<li>
+<p>$x$：用户任务 / 初始对话。</p>
+<blockquote>
+<p>这是<strong>最开始的时候的提示词</strong>。比如帮我计算什么。</p>
+</blockquote>
+</li>
+<li>
+<p>$\mathcal{T}$：可用工具集合</p>
+</li>
+<li>
+<p>gt：最终校验目标（ground truth）</p>
+<blockquote>
+<p>一般都是用<strong>代码进行规则判断</strong>的。</p>
+</blockquote>
+</li>
+</ul>
+<p><strong>每个动作</strong>$a_t$进行采样的时候：<br>
+$$<br>
+a_t \sim \pi_\theta(\cdot \mid s_t, \mathcal{T})<br>
+$$</p>
+<ul>
+<li>
+<p>$\sim$ 的意思是 动作采样于/服从分布 策略 $\pi_\theta$。</p>
+</li>
+<li>
+<p>$s_t$：当前上下文（历史对话 + 工具返回结果）</p>
+</li>
+<li>
+<p>若 $a_t$ 包含工具调用，执行工具，得到观测 $o_t$；<strong>将 $o_t$ 拼入上下文，进入下一轮</strong>.</p>
+<blockquote>
+<p>这个将工具的输出拼入上下文就相当于 <strong>环境的反馈</strong>。</p>
+</blockquote>
+</li>
+</ul>
+<p>然后，<strong>每个任务的轨迹</strong>定义于：<br>
+$$<br>
+% 轨迹<br>
+\tau = (a_1,o_1,a_2,o_2,\dots,a_T)<br>
+$$</p>
+<blockquote>
+<p>可以看到一个动作都有一个输出，进入轨迹。</p>
+</blockquote>
+<p>整个任务的目标在于优化下面的目标：<br>
+$$<br>
+% 优化目标<br>
+J(\theta) = \mathbb{E}<em>{\tau \sim \pi</em>\theta}\big[R(\tau)\big]<br>
+$$<br>
+但实际训练不是直接最大化 R<em>R</em>，而是：</p>
+<ol>
+<li>同一道题<strong>采样多条轨迹；</strong></li>
+<li>组内标准化得到 <strong>advantage；</strong></li>
+<li>用 <strong>GRPO/CISPO</strong> 的 clip 目标更新；</li>
+<li>加 <strong>KL 约束</strong>，别偏离 reference 太远。</li>
+</ol>
+<p>所以它仍然是 policy optimization，只是：</p>
+<blockquote>
+<p><strong>一条轨迹只有最后一个标量奖励，但这条轨迹里每个模型 token 都会参与 loss。</strong></p>
+</blockquote>
+<hr>
+<h3 id="数据处理">数据处理</h3>
+<p>这个数据整理的话，就是需要将环境整理出来，在强化学习中，**提示词其实就是环境的一部分的。**让模型知道有哪些工具。</p>
+<blockquote>
+<p>那么说在Agentic RL的时候，基础设施很重要，沙箱之类的，能够让AI能够在这种封闭环境中肆无忌惮的试错。</p>
+</blockquote>
+<p>&lt;!–code￼23–&gt;</p>
+<ul>
+<li>
+<p>提取的工具集 并非是给LLM用的，LLM已经在提示词中看到了。<strong>这个是为了给 奖励函数判断调用是否正确以及 系统/执行器来使用的。</strong></p>
+</li>
+<li>
+<p>去掉了最后的助手输出，训练就是为在当前的上下文环境下，<strong>看看LLM会调用什么工具。</strong></p>
+<p>模型看到的是：</p>
+<p>&lt;!–code￼24–&gt;</p>
+<p>然后<strong>自己生成 assistant 动作。</strong></p>
+</li>
+</ul>
+<hr>
+<hr>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/notes/deepseek-sparse-attention/" rel="prev" title="DeepSeek Sparse Attention（DSA）">
+                  <i class="fa fa-angle-left"></i> DeepSeek Sparse Attention（DSA）
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/notes/mhc/" rel="next" title="mHC">
+                  mHC <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">John Doe</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

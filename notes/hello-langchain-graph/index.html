@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"uphome.github.io","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":2,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="LangChain和LangGraph框架  前言 | Easy-langent 配享太庙  &lt;!–code￼0–&gt; 框架认知 传统开发模式的三个核心痛点：重复造轮子（每次开发都要重写模型调用、对话管理这些通用代码）、流程管控复杂（多步骤任务容易出错）、状态维护困难（中间数据不好保存和传递）。 LangChain和LangGraph，就是为了解决这些麻烦而生的工具。 你可以把它们理解成">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hello LangChain &#x2F; LangGraph">
+<meta property="og:url" content="https://uphome.github.io/notes/hello-langchain-graph/index.html">
+<meta property="og:site_name" content="学习笔记">
+<meta property="og:description" content="LangChain和LangGraph框架  前言 | Easy-langent 配享太庙  &lt;!–code￼0–&gt; 框架认知 传统开发模式的三个核心痛点：重复造轮子（每次开发都要重写模型调用、对话管理这些通用代码）、流程管控复杂（多步骤任务容易出错）、状态维护困难（中间数据不好保存和传递）。 LangChain和LangGraph，就是为了解决这些麻烦而生的工具。 你可以把它们理解成">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-07-07T11:52:50.000Z">
+<meta property="article:modified_time" content="2026-12-14T07:57:38.720Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://uphome.github.io/notes/hello-langchain-graph/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://uphome.github.io/notes/hello-langchain-graph/","path":"notes/hello-langchain-graph/","title":"Hello LangChain / LangGraph"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Hello LangChain / LangGraph | 学习笔记</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">学习笔记</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">LangChain和LangGraph框架</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A1%86%E6%9E%B6%E8%AE%A4%E7%9F%A5"><span class="nav-text">框架认知</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#LangChain%EF%BC%9A%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E7%9A%84%E2%80%9C%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD%E5%B7%A5%E5%85%B7%E7%AE%B1%E2%80%9D"><span class="nav-text">LangChain：大模型应用的“基础设施工具箱”</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#LangGraph%EF%BC%9A%E5%A4%8D%E6%9D%82%E5%BA%94%E7%94%A8%E7%9A%84%E2%80%9C%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%A1%86%E6%9E%B6%E2%80%9D"><span class="nav-text">LangGraph：复杂应用的“架构设计框架”</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Langchain"><span class="nav-text">Langchain</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E7%BB%84%E4%BB%B6"><span class="nav-text">核心组件</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%BB%9F%E4%B8%80%E6%8E%A5%E5%8F%A3%E9%80%82%E9%85%8D%E4%B8%8D%E5%90%8C%E5%A4%A7%E6%A8%A1%E5%9E%8B"><span class="nav-text">统一接口适配不同大模型</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E8%B0%83%E7%94%A8%E6%9C%AC%E5%9C%B0%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="nav-text">调用本地服务器</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%A8%A1%E6%9D%BF"><span class="nav-text">提示词模板</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%B0%91%E6%A0%B7%E6%9C%AC%E6%8F%90%E7%A4%BA%E6%A8%A1%E6%9D%BF"><span class="nav-text">少样本提示模板</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%B0%91%E6%A0%B7%E6%9C%AC%E6%8F%90%E7%A4%BA%E8%AF%8D%E9%AB%98%E6%95%88%E7%AE%A1%E7%90%86"><span class="nav-text">少样本提示词高效管理</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%BE%93%E5%87%BA%E8%A7%A3%E6%9E%90"><span class="nav-text">输出解析</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#StrOutputParser"><span class="nav-text">StrOutputParser</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#JsonOutputParser"><span class="nav-text">JsonOutputParser</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#PydanticOutputParser"><span class="nav-text">PydanticOutputParser</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#BaseOutputParser-%E6%A0%B8%E5%BF%83%E6%8A%BD%E8%B1%A1%E6%8E%A5%E5%8F%A3"><span class="nav-text">BaseOutputParser 核心抽象接口</span></a></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BF%9B%E9%98%B6%E7%BB%84%E4%BB%B6"><span class="nav-text">进阶组件</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#Memory"><span class="nav-text">Memory</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%85%A8%E9%87%8F%E8%AE%B0%E5%BF%86"><span class="nav-text">全量记忆</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E7%AA%97%E5%8F%A3%E8%AE%B0%E5%BF%86"><span class="nav-text">窗口记忆</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%91%98%E8%A6%81%E8%AE%B0%E5%BF%86"><span class="nav-text">摘要记忆</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Tool"><span class="nav-text">Tool</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E4%B8%89%E4%B8%AA%E5%85%B3%E9%94%AE%E7%BB%84%E4%BB%B6"><span class="nav-text">三个关键组件</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E8%87%AA%E5%AE%9A%E4%B9%89%E5%B7%A5%E5%85%B7"><span class="nav-text">自定义工具</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%86%85%E7%BD%AE%E5%B7%A5%E5%85%B7"><span class="nav-text">内置工具</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E9%93%BE%E5%BC%8F%E5%B7%A5%E4%BD%9C%E6%B5%81"><span class="nav-text">链式工作流</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#RunnableSequence"><span class="nav-text">RunnableSequence</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%A4%9A%E5%88%86%E6%94%AF%E5%B9%B6%E8%A1%8C"><span class="nav-text">多分支并行</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E8%B7%AF%E7%94%B1%E9%93%BE%E8%AE%BE%E8%AE%A1"><span class="nav-text">路由链设计</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86"><span class="nav-text">异常处理</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#RAG"><span class="nav-text">RAG</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%96%87%E6%A1%A3%E5%8A%A0%E8%BD%BD"><span class="nav-text">文档加载</span></a></li></ol></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#LangGraph"><span class="nav-text">LangGraph</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="nav-text">核心概念</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%8A%B6%E6%80%81"><span class="nav-text">状态</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%8A%82%E7%82%B9"><span class="nav-text">节点</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%BE%B9"><span class="nav-text">边</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6"><span class="nav-text">运行机制</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%B6%85%E6%AD%A5%E9%AA%A4"><span class="nav-text">超步骤</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%B2%E8%A1%8C%E5%92%8C%E5%B9%B6%E8%A1%8C"><span class="nav-text">串行和并行</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%9A%E6%99%BA%E8%83%BD%E4%BD%93%E7%B3%BB%E7%BB%9F%EF%BC%88Multi-Agent-Systems%EF%BC%89%E6%A0%B8%E5%BF%83%E8%AE%BE%E8%AE%A1"><span class="nav-text">多智能体系统（Multi-Agent Systems）核心设计</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%A4%9A%E6%99%BA%E8%83%BD%E4%BD%93%E5%B8%B8%E8%A7%81%E6%9E%B6%E6%9E%84%E6%A8%A1%E5%BC%8F"><span class="nav-text">多智能体常见架构模式</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E4%B8%AD%E5%BF%83%E5%8C%96"><span class="nav-text">中心化</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#%E6%9D%A1%E4%BB%B6%E9%80%89%E6%8B%A9%E8%BE%B9"><span class="nav-text">条件选择边</span></a></li></ol></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E9%93%BE%E5%BC%8F%E5%8D%8F%E4%BD%9C"><span class="nav-text">链式协作</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%8E%BB%E4%B8%AD%E5%BF%83%E5%8C%96"><span class="nav-text">去中心化</span></a></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%8D%E6%9D%82%E7%BB%93%E6%9E%84"><span class="nav-text">复杂结构</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%AD%90%E5%9B%BE"><span class="nav-text">子图</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%B9%B6%E8%A1%8C%E6%9E%B6%E6%9E%84"><span class="nav-text">并行架构</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%A4%84%E7%90%86%E5%B9%B6%E8%A1%8C%E5%86%B2%E7%AA%81"><span class="nav-text">处理并行冲突</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%BE%AA%E7%8E%AF%E9%80%BB%E8%BE%91%E4%BB%A5%E5%8F%8A%E6%9C%80%E5%A4%A7%E8%BF%AD%E4%BB%A3%E6%AC%A1%E6%95%B0"><span class="nav-text">循环逻辑以及最大迭代次数</span></a></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%BA%E6%9C%BA%E5%8D%8F%E4%BD%9C%EF%BC%88Human-in-the-loop%EF%BC%89"><span class="nav-text">人机协作（Human-in-the-loop）</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%A3%80%E6%9F%A5%E7%82%B9%E4%B8%8E%E7%8A%B6%E6%80%81%E6%8C%81%E4%B9%85%E5%8C%96%EF%BC%9A"><span class="nav-text">检查点与状态持久化：</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%AD%E6%96%AD%E6%9C%BA%E5%88%B6%EF%BC%88Interrupts%EF%BC%89"><span class="nav-text">中断机制（Interrupts）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%8A%A8%E6%80%81%E7%8A%B6%E6%80%81%E7%BC%96%E8%BE%91"><span class="nav-text">动态状态编辑</span></a></li></ol></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description">编程、算法与机器学习的公开笔记</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">13</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/hello-langchain-graph/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Hello LangChain &#x2F; LangGraph | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Hello LangChain / LangGraph
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-07-07 19:52:50" itemprop="dateCreated datePublished" datetime="2026-07-07T19:52:50+08:00">2026-07-07</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Agent-%E4%B8%8E-RAG/" itemprop="url" rel="index"><span itemprop="name">Agent 与 RAG</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1>LangChain和LangGraph框架</h1>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://datawhalechina.github.io/easy-langent/guide/%E5%89%8D%E8%A8%80.html">前言 | Easy-langent</a></p>
+<p>配享太庙</p>
+</blockquote>
+<p>&lt;!–code￼0–&gt;</p>
+<h2 id="框架认知">框架认知</h2>
+<p>传统开发模式的<strong>三个核心痛点</strong>：<strong>重复造轮子</strong>（每次开发都要重写模型调用、对话管理这些通用代码）、<strong>流程管控复杂</strong>（多步骤任务容易出错）、<strong>状态维护困难</strong>（中间数据不好保存和传递）。</p>
+<p>LangChain和LangGraph，就是为了解决这些麻烦而生的工具。</p>
+<p>你可以把它们理解成**“开发大模型应用的工具箱”<strong>和</strong>“复杂应用的设计图”**——它们把那些通用的、繁琐的功能都封装好了，你不用再纠结底层实现，只要专注于自己的业务场景（比如“论文助手”的核心逻辑）就行。</p>
+<hr>
+<h3 id="LangChain：大模型应用的“基础设施工具箱”">LangChain：大模型应用的“基础设施工具箱”</h3>
+<p>LangChain的定位很明确：<strong>帮你快速搭建简单到中等复杂度的大模型应用。<strong>我更愿意把它比作</strong>“乐高积木”</strong>——里面有各种各样现成的“积木块”，比如调用大模型的组件、管理对话历史的组件、连接工具的组件等等。</p>
+<blockquote>
+<p>就是帮我们提前写好了很多的小组件，也就是积木。我们可以通过组装来搭建小agent。</p>
+</blockquote>
+<p>LangChain 从 1.0 之后被拆成了<strong>三层</strong>：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">模块</th>
+<th style="text-align:left">职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>langchain_core</code></td>
+<td style="text-align:left"><strong>核心抽象</strong>（Runnable、BaseParser 等）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>langchain</code></td>
+<td style="text-align:left">高级工程组件（Chains / Parsers / Memory）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>langchain_openai</code></td>
+<td style="text-align:left">第三方模型适配</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="LangGraph：复杂应用的“架构设计框架”">LangGraph：复杂应用的“架构设计框架”</h3>
+<p>LangGraph就是基于LangChain的这个“设计图”，专门处理<strong>那些多步骤、需要协作的复杂任务。</strong></p>
+<p>它的核心价值是<strong>支持状态管理、复杂流程管控和多智能体协作</strong>，正好弥补了LangChain处理复杂任务的短板。</p>
+<hr>
+<p>首先是<strong>从属关系</strong>，<strong>LangGraph不是独立于LangChain的，它是LangChain生态的进阶扩展，依赖LangChain的核心组件（比如模型调用、工具这些“积木”）</strong>，只是在流程管控、状态管理上做了增强；</p>
+<p>其次是<strong>互补关系</strong>，<strong>简单的任务用LangChain（快、简单），复杂的任务用LangGraph（稳、可控）</strong>，实际开发中我们经常会把它们融合起来用——用LangChain搭好基础组件，再用LangGraph设计复杂的流程。</p>
+<hr>
+<h2 id="Langchain">Langchain</h2>
+<h3 id="核心组件">核心组件</h3>
+<h4 id="统一接口适配不同大模型">统一接口适配不同大模型</h4>
+<p>不同厂商的大模型（比如OpenAI、Hugging Face），<strong>调用接口都不一样</strong>。</p>
+<p>LangChain的“模型抽象”组件就是为了解决这个问题——<strong>它给不同厂商的模型封装了统一的调用接口。</strong></p>
+<p>&lt;!–code￼1–&gt;</p>
+<p>上面我们可以看到<strong>LLM每次调用都有清晰的标识。</strong></p>
+<p><code>system</code> 负责<strong>约束整体行为</strong>，<code>user</code> 负责<strong>提出当前任务</strong>，而 <code>assistant</code> 则负责<strong>承接和延续已经生成的内容</strong>。</p>
+<blockquote>
+<p>LLM是无记忆的，所以这个system 提示词每次对话都会送入进去。<strong>即每轮对话LLM都看到了这个system。</strong></p>
+</blockquote>
+<h5 id="调用本地服务器">调用本地服务器</h5>
+<p>这个原理就是<strong>更换那个url</strong>，欺骗组件在访问openai。</p>
+<p>&lt;!–code￼2–&gt;</p>
+<hr>
+<h4 id="提示词模板">提示词模板</h4>
+<p>PromptTemplate就是帮我们<strong>把“固定的提示文本”和“动态的参数”分离开，让提示词更规范、可复用。</strong></p>
+<p>&lt;!–code￼3–&gt;</p>
+<p>这里最主要的就是<strong>两个字符串模板</strong>。先是设定了<strong>动态参数列表</strong>，这里指定了后续更换的动态参数。然后就是<strong>格式化模板</strong>，根据给定的参数来代替那些具体参数。</p>
+<hr>
+<h4 id="少样本提示模板">少样本提示模板</h4>
+<p>少样本提示”：**给模型看几个示例，让它照着示例的格式生成内容。**LangChain的FewShotPromptTemplate就是专门做这个的。</p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>这个过程很像将提示模板进行格式化之后，再拼到提示词上去，再对提示词进行格式化。</p>
+<p>记住这个核心逻辑：<strong>给模型看示例，它就会照着做。</strong></p>
+<hr>
+<h4 id="少样本提示词高效管理">少样本提示词高效管理</h4>
+<p>工程化中，这些示例会有很多的。如果像我们上面那种进行管理的话，<strong>会很复杂且杂乱的。</strong></p>
+<p>我们使用 使用<strong>ExampleSelector</strong>动态筛选相关示例，并且将 示例存储在 <strong>json文件</strong>中。</p>
+<p>&lt;!–code￼5–&gt;</p>
+<p>&lt;!–code￼6–&gt;</p>
+<p>工程化<strong>最佳实践报告</strong>：</p>
+<ul>
+<li>示例存储：<strong>优先使用JSON/CSV文件或数据库管理示例</strong>，避免代码冗余</li>
+<li>动态筛选：必用<strong>ExampleSelector</strong>组件，按<strong>输入特征（长度、难度、类型）匹配示例</strong></li>
+<li>性能优化：控制示例总长度，结合模型token限制设计max_length参数</li>
+<li>版本控制：对示例文件进行版本管理，便于<strong>回溯与迭代</strong>。</li>
+</ul>
+<hr>
+<h4 id="输出解析">输出解析</h4>
+<p>输出解析（Output Parsing / Output Control）要解决的是：<strong>将大模型返回的非结构化自然语言，转化为程序可直接处理的结构化数据</strong>。</p>
+<p>在工程实践中，大模型天然倾向于输出<strong>自由文本</strong>，而业务系统需要的是<strong>结构化数据</strong>（列表、字典、对象）。 输出解析层，正是连接这两者的关键桥梁。</p>
+<blockquote>
+<p>这个问题很重要，在tekina的开发过程中确实会遇到这种问题。<strong>目前tekina使用的是 tool calling方式。</strong></p>
+</blockquote>
+<h5 id="StrOutputParser">StrOutputParser</h5>
+<p>仅需要<strong>纯文本输出</strong>，不要求结构化数据，但希望将大模型输出<strong>统一为标准字符串类型（str）</strong>，以便在 LangChain / LangGraph 中作为稳定的数据节点继续流转。</p>
+<blockquote>
+<p>这个将LLM的输出，全部转为 字符串。后续再进行其他操作。</p>
+<p><strong>将 LLM 返回的 <code>AIMessage</code> 对象，统一转换为纯字符串（str）</strong></p>
+</blockquote>
+<p>&lt;!–code￼7–&gt;</p>
+<blockquote>
+<p>llm | parser 是 LangChain 1.0 + 的<strong>链式调用语法</strong>，等价于 “先调用 llm 生成结果，再将结果传入 parser 解析”</p>
+</blockquote>
+<hr>
+<h5 id="JsonOutputParser">JsonOutputParser</h5>
+<p>快速搭建 Demo，需要简单的键值对结构（无需复杂类型校验），配置简单，无需定义数据模型。</p>
+<p><strong>核心是自动引导模型输出 JSON 格式，并转化为 Python 字典。</strong></p>
+<p>&lt;!–code￼8–&gt;</p>
+<p>这个问题就是，也只是<strong>语言引导</strong>，还是会出现那种LLM胡乱输出格式的问题。</p>
+<p>输出之后，会交由 <strong>JsonOutputParser</strong>来进行解析。最后输出的是字典。</p>
+<hr>
+<h5 id="PydanticOutputParser">PydanticOutputParser</h5>
+<p>工程化系统、教学场景，需要<strong>强类型校验</strong>、清晰的字段描述（便于团队协作和维护）。</p>
+<p>这是 LangChain工程的<strong>默认主线方案</strong>。</p>
+<p><strong>核心是通过 Pydantic 定义数据模型，解析器自动校验输出格式，不符合模型的输出会直接报错，提前规避风险。</strong></p>
+<p>&lt;!–code￼9–&gt;</p>
+<hr>
+<h5 id="BaseOutputParser-核心抽象接口">BaseOutputParser 核心抽象接口</h5>
+<p>上面介绍的所有类别都是<strong>这个抽象类的子类。</strong></p>
+<p>因此，<strong>假如我们要自己实现一个自己的LLM回答解析器，需要继承这个类。</strong></p>
+<hr>
+<p>但是，说到底了。前面这些都是**通过提示词来引导LLM进行格式化输出。**不同的就是后面回复的解析方式了。<strong>后面解析方式的鲁棒性决定了整个系统的稳定性。</strong></p>
+<hr>
+<h3 id="进阶组件">进阶组件</h3>
+<p>这个主要设计到的是LangChain生态中的核心进阶组件，从<strong>状态管理、外部行动</strong>两个核心维度拆解组件原理。</p>
+<h4 id="Memory">Memory</h4>
+<blockquote>
+<p><strong>大语言模型（LLM）的原生调用是无状态的</strong>，即每次对话都是独立的请求，无法主动记住上下文信息。</p>
+</blockquote>
+<p>从技术实现上，<strong>Memory组件通过两个核心动作</strong>完成工作：</p>
+<ul>
+<li><strong>存储（Save）</strong>：将每一轮的<strong>用户输入</strong>（HumanMessage）和<strong>AI输出</strong>（AIMessage）保存到<strong>指定存储介质</strong>（内存、数据库等）；</li>
+<li><strong>提取（Load）</strong>：新一轮对话时，从存储介质中提取历史对话，<strong>注入到Prompt中</strong>供LLM参考。</li>
+</ul>
+<p>LangChain提供了<strong>全量记忆、窗口记忆、摘要记忆</strong>。</p>
+<ul>
+<li><strong>全量记忆</strong>：<strong>完整保存</strong>所有对话历史，适用于短对话场景</li>
+<li><strong>窗口记忆</strong>：仅保留<strong>最近N轮对话</strong>，控制Token消耗</li>
+<li><strong>摘要记忆</strong>：通过<strong>LLM生成对话摘要替代完整历史</strong>，平衡上下文连贯性与效率</li>
+</ul>
+<blockquote>
+<p>LCEL（LangChain Expression Language）是 LangChain 的核心表达式语言，用管道符 <code>|</code> 把组件串成流水线，前一个组件的输出自动作为后一个的输入，就像工厂的生产线。</p>
+</blockquote>
+<hr>
+<h5 id="全量记忆">全量记忆</h5>
+<p>使用<code>InMemoryChatMessageHistory</code> 存储完整对话历史，每次调用时自动注入所有历史消息到提示词中，适用于对话轮数少、<strong>需要完整上下文的场景。</strong></p>
+<blockquote>
+<p>这个当对话轮数上去之后，就<strong>必须进行对话压缩。</strong></p>
+</blockquote>
+<p>&lt;!–code￼10–&gt;</p>
+<p><strong>ChatPromptTemplate.from_messages</strong> 创建了一个对话提示模板，它就像是给AI设定了一个“剧本”，规定了对话的结构和角色。</p>
+<p><strong>MessagesPlaceholder(variable_name=“chat_history”)</strong> 这是一个历史消息占位符。这是实现对话记忆（记忆功能）的关键。它不在模板中写死任何内容，而是在程序运行时，动态地将之前的对话记录（比如用户之前问了什么，AI回答了什么）插入到这个位置。这样，AI在回答新问题时就能参考上下文，实现连贯的多轮对话。</p>
+<p><strong>base_chain = full_memory_prompt | llm</strong> 这行代码使用管道操作符 <code>|</code>将两个组件连接起来，形成了一个简单的处理链，其含义是<strong>将前一个组件的输出，作为后一个组件的输入</strong>。</p>
+<p>&lt;!–code￼11–&gt;</p>
+<p>在Lanchain中，通过**对话 session_id 来区分对话。**实现不同对话的分开存储。</p>
+<hr>
+<h5 id="窗口记忆">窗口记忆</h5>
+<p>窗口记忆”——<strong>它只保留最近的N轮对话（N用k参数控制）</strong>，早期的对话会<strong>自动丢弃</strong>。这样能有效控制文字量，适合客服、长期陪伴等长对话场景。</p>
+<blockquote>
+<p>早期的对话进行自动丢弃，这种也是信息损失。</p>
+</blockquote>
+<p>&lt;!–code￼12–&gt;</p>
+<p>上面这个截断注意是**依靠函数来实现的欸。**那么这个函数不也是得我们自己来实现吗？为什么都封装到这一步了，不能再封装一层呢。</p>
+<blockquote>
+<p>防止对话次数过多，导致LLM的上下文窗口不够。并且当上下文窗口变多了，<strong>LLM对于每个token的注意力会变低。</strong></p>
+</blockquote>
+<hr>
+<h5 id="摘要记忆">摘要记忆</h5>
+<p>摘要记忆”——它不保存对话原文，而是用LLM把历史对话总结成一段简洁的摘要。<strong>既能保留核心信息，又能最大程度节省文字量</strong>，缺点是可能会丢失一些细节（比如具体的数字、名字）。</p>
+<blockquote>
+<p>确实，在tekina也会出现 摘要之后丢失细节的问题。我的想法是在提示词中加上让LLM不要丢失掉具体的细节。比如名字，日期之类的。</p>
+</blockquote>
+<p>&lt;!–code￼13–&gt;</p>
+<p>ChatMessageHistory：相当于“记忆笔记本”，负责具体的存和取操作；</p>
+<p>RunnableWithMessageHistory：相当于“记忆调度员”，负责协调整个流程——在调用LLM前自动取历史，调用后自动存新对话。</p>
+<hr>
+<p>**这些记忆太简单了。**在记忆条数很多的时候，必须加入检索，<strong>使得agent具有联想的能力。<strong>这些就可以去</strong>看看RAG是怎么进行联想的。</strong></p>
+<p>如果tekina用这些记忆的话，会发生<strong>记忆退化现象的。</strong></p>
+<hr>
+<h4 id="Tool">Tool</h4>
+<p>前面的部分只是让AI有了很好的“记忆”。只能算是拥有一个功能完善的大脑。</p>
+<p><strong>Tool就是给其加上手脚，使其能够对外界的反应作出感受和响应。</strong></p>
+<blockquote>
+<p>工具调用就是让AI学会**“思考→行动→反馈”**的循环。</p>
+</blockquote>
+<h5 id="三个关键组件">三个关键组件</h5>
+<ul>
+<li><strong>Tool（工具）</strong>：具体的“干活工具”，比如查询天气的工具、读文件的工具。每个工具都有明确的名称和描述（AI就是通过描述知道该用哪个工具的）；</li>
+<li><strong>Toolkit（工具包）</strong>：把相关的工具打包在一起，比如“文件操作工具包”里包含读文件、写文件、列目录三个工具；</li>
+<li><strong>Agent（智能体）</strong>：团队的“指挥官”，负责协调LLM和工具——判断要不要调用工具、用哪个工具、怎么处理工具返回的结果。</li>
+</ul>
+<blockquote>
+<p>这里还有一个工具包的概念。</p>
+</blockquote>
+<p>&lt;!–code￼14–&gt;</p>
+<p>大模型调用工具，<strong>本质是思考→行动→反馈</strong>，在回答过程中调用工具获得结果后再返回。</p>
+<blockquote>
+<p>langchain中将agent的生成以及工具的调用全部进行黑盒封装处理欸。这样真的可以吗？</p>
+</blockquote>
+<h5 id="自定义工具">自定义工具</h5>
+<ul>
+<li>写清楚<strong>文档字符串（docstring）</strong>：告诉AI这个工具能做什么、需要什么参数；</li>
+<li>明确<strong>参数类型</strong>：用类型注解（比如int、str）指定参数类型，AI才知道该传什么类型的值；</li>
+<li>返回<strong>结果清晰</strong>：工具执行后的返回值要简洁明了，方便AI整理成回答。</li>
+</ul>
+<p>说白了就是 描述清楚工具，使得AI指定整个工具是干嘛的，怎么用。然后，返回的结果必须方便解析。</p>
+<blockquote>
+<p>为什么不使用<strong>MCP服务协议</strong>呢？</p>
+</blockquote>
+<p>&lt;!–code￼15–&gt;</p>
+<p>上面使用了<strong>装饰器语法</strong>。这个@tool是一个函数，接受了参数 <code>TemperatureConvertInput</code>。</p>
+<p>Python 解释器会将其<strong>等价转换</strong>为如下两步操作：</p>
+<ol>
+<li><strong>先调用</strong>：执行 <code>tool(args_schema=TemperatureConvertInput)</code>。因为带了括号和参数，所以 <code>tool</code> 本身被当作一个<strong>普通函数</strong>被调用，这个调用会返回一个<strong>真正的装饰器函数</strong>。</li>
+<li><strong>再装饰</strong>：将上一步返回的装饰器，作用于下面的 <code>temperature_converter</code> 函数上。</li>
+</ol>
+<p>&lt;!–code￼16–&gt;</p>
+<h5 id="内置工具">内置工具</h5>
+<p>除了自定义工具，LangChain 提供了很多<strong>内置工具</strong>，可直接用于 Agent，无需重复设计。</p>
+<p><strong>文件操作工具（FileManagementToolkit）</strong></p>
+<ul>
+<li><code>ReadFile</code>：读取本地文件（txt、docx 等）</li>
+<li><code>WriteFile</code>：写入本地文件</li>
+<li><code>ListDirectory</code>：查看文件夹内容</li>
+<li><code>DeleteFile</code>（部分版本）：删除文件</li>
+</ul>
+<hr>
+<p>核心重点是两个：<strong>链式工作流</strong>（把复杂任务拆成流水线）和<strong>RAG</strong>（给大模型装一个“实时知识库”）。</p>
+<h4 id="链式工作流">链式工作流</h4>
+<p>当大模型面对复杂任务，会有<strong>以下的缺点</strong>。</p>
+<ul>
+<li><strong>复杂任务hold不住</strong>：大模型对多步骤任务的<strong>逻辑连贯性</strong>处理得不好，比如让它同时做“数据分析+结论生成+报告撰写”，很容易遗漏关键步骤；</li>
+<li><strong>调试和优化难</strong>：如果直接出问题了，你根本<strong>不知道是哪个环节错</strong>了，就像拆盲盒一样；</li>
+<li><strong>灵活性差</strong>：<strong>不同步骤可能需要不同的模型或工具（比如提取信息用轻量模型，写文案用创意模型）</strong>，直接调用无法实现“混搭”。</li>
+</ul>
+<blockquote>
+<p>这个确实，在使用agent的时候，不同的环节应该使用不同的模型。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">组件</th>
+<th style="text-align:left">核心逻辑</th>
+<th style="text-align:left">适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">RunnableSequence / `</td>
+<td style="text-align:left">`</td>
+<td style="text-align:left"><strong>多个组件按固定顺序执行，前一个组件的输出作为后一个组件的输入</strong>；支持 `</td>
+</tr>
+<tr>
+<td style="text-align:left">RunnableBranch</td>
+<td style="text-align:left">根据<strong>输入内容或条件进行判断</strong>，将请求动态分发到<strong>不同处理分支</strong></td>
+<td style="text-align:left"><strong>多场景路由任务</strong>，如智能客服（订单问题 / 售后问题）、<strong>多主题问答</strong>（历史 / 科技 / 医疗）</td>
+</tr>
+<tr>
+<td style="text-align:left">RunnableParallel / RunnableMap</td>
+<td style="text-align:left">对同一输入<strong>并行执行多个子组件</strong>，最终返回<strong>结构化结果（dict）</strong></td>
+<td style="text-align:left"><strong>多维度分析</strong>任务，如从“情感、逻辑、文采”等多个角度评价同一文本</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h5 id="RunnableSequence">RunnableSequence</h5>
+<p>上一个组件的输出可以作为下一个组件的输入，两者呈现<strong>接力棒</strong>的形式。</p>
+<p>&lt;!–code￼17–&gt;</p>
+<p>上面这是流水线式的流程。下面还有<strong>多分支并行</strong>的东西。</p>
+<hr>
+<h5 id="多分支并行">多分支并行</h5>
+<p>这个功能主要需要几个<strong>组件</strong>。</p>
+<ul>
+<li><code>RunnablePassthrough</code> 是一个「<strong>透传组件</strong>」，它的核心作用是<strong>原样传递输入数据</strong>（或基于输入生成新数据后透传），常用来在链式调用中<strong>保留原始输入、补充数据或调整数据结构。</strong></li>
+<li><code>RunnableMap</code> 是用于<strong>并行执行多个 Runnable 组件</strong>的容器，它接收一个字典（key 为自定义名称，value 为 Runnable 组件），执行时会并行调用所有子组件，并将每个组件的输出以「key: 输出结果」的形式汇总返回。</li>
+</ul>
+<p>这有个简单的示例代码。教程的过于复杂了。</p>
+<p>&lt;!–code￼18–&gt;</p>
+<hr>
+<h5 id="路由链设计">路由链设计</h5>
+<p>路由链说到底其实就是 **基于条件判断的动态任务分发机制。**根据不同的条件使用不同的任务链来完成这个任务。</p>
+<p>在新版LangChain中，<strong>路由链基于Runnable范式实现</strong>，核心组成仍为三部分：</p>
+<ol>
+<li><strong>目标链</strong>：多个处理不同场景的Runnable（如查订单链、退货款链）；</li>
+<li><strong>路由选择器</strong>：通过条件判断或大模型理解，匹配输入对应的目标链；</li>
+<li><strong>默认链</strong>：输入无法匹配任何目标链时，用于兜底处理的Runnable。</li>
+</ol>
+<p>相关组件为 <strong>RunnableBranch</strong>。</p>
+<p>&lt;!–code￼19–&gt;</p>
+<p>这个示例很简单。</p>
+<p>相同的输入首先会走<strong>两条不同的线路</strong>。一条去判断属于何种类型，一条原封不动传给下一个组件。</p>
+<p>然后 <code>RunnableBranch</code>根据LLM判断的不同类型，将问题路由给不同的处理链。遇到无法识别的就走<strong>默认链。</strong></p>
+<hr>
+<h5 id="异常处理">异常处理</h5>
+<p>无论是线性链和路由链都会有异常的情况。这种异常情况发生的时候怎么办呢？ 提供了几种异常处理机制：<strong>重试，捕获，降级</strong>。</p>
+<ul>
+<li>
+<p><strong>重试机制</strong></p>
+<p>&lt;!–code￼20–&gt;</p>
+<p>上面这个重试能力还能添加要重试的<strong>错误类型</strong>。同时，在重视的时候，<strong>必须精确指定重试错误类型。防止对逻辑错误进行重试。</strong></p>
+<blockquote>
+<p>上面提到了一个<strong>指数退避</strong>和**随机抖动。**这是在后端中的概念。</p>
+<p><strong>指数退避是“重试间隔翻倍增长”，用来给服务器留出喘息时间；随机抖动是“在间隔里加随机数”，用来打散群体性的重试洪峰。两者合体，就是最稳健的“避震系统”。</strong></p>
+</blockquote>
+</li>
+<li>
+<p><strong>异常捕获</strong></p>
+<p>这是为了<strong>解决可预知的错误</strong>。即用户有什么不填以及什么填错了。</p>
+<p>&lt;!–code￼21–&gt;</p>
+<ul>
+<li><code>ChatPromptTemplate</code> 在<strong>缺少变量</strong>时抛出 <code>KeyError</code>，而不是 <code>ValueError</code>，<strong>捕获时需优先处理 <code>KeyError</code>。</strong></li>
+<li>先捕获具体异常，在使用 Exception 进行兜底。</li>
+</ul>
+</li>
+<li>
+<p><strong>分支降级</strong></p>
+<p>就是当前这个错误在当前分支已经走不通了。<strong>就进行降级，切换到备用方案。</strong></p>
+<p>&lt;!–code￼22–&gt;</p>
+<p>上面在构建的时候，<strong>就提前构建一定数目的链。主力链使用精准昂贵模型，备用链使用稳定简化模型。</strong></p>
+<blockquote>
+<p><code>core_chain.with_retry(...).with_fallbacks(...)</code>，实现 <strong>“重试 + 降级”</strong> 双层保障。</p>
+</blockquote>
+<blockquote>
+<p>在tekina的运行中，这个异常处理机制很重要的。</p>
+<p>主力链使用deepseek，然后备用链使用现有的llam.cpp。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h4 id="RAG">RAG</h4>
+<p>一个标准的RAG系统，从数据准备到最终问答，需要经过4个核心步骤：<strong>文档加载→文本分割→向量存储→检索与生成。</strong></p>
+<h5 id="文档加载">文档加载</h5>
+<blockquote>
+<p>tekina需要有一个自主阅读功能的话，这些文档解析功能是必须的。</p>
+</blockquote>
+<p>LangChain 新版已将所有**第三方文档加载器迁移至 <code>langchain-community</code> 库（**核心库仅保留基础接口），因此先确保安装必备依赖： <code>pip install langchain-core langchain-community</code>。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">文档格式</th>
+<th style="text-align:center">官方推荐加载器</th>
+<th style="text-align:center">需要安装的依赖包</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">TXT</td>
+<td style="text-align:center">TextLoad</td>
+<td style="text-align:center">无需额外安装（langchain-community 内置）</td>
+</tr>
+<tr>
+<td style="text-align:center">PDF</td>
+<td style="text-align:center">PyPDFLoader（基础款）/ PDFPlumberLoader（复杂款）</td>
+<td style="text-align:center">基础款：<code>pip install pypdf</code>；复杂款：<code>pip install pdfplumber</code></td>
+</tr>
+<tr>
+<td style="text-align:center">Word（.docx）</td>
+<td style="text-align:center">Docx2txtLoader</td>
+<td style="text-align:center"><code>pip install docx2txt</code></td>
+</tr>
+<tr>
+<td style="text-align:center">Markdown（.md）</td>
+<td style="text-align:center">MarkdownLoader（轻量款）/ UnstructuredFileLoader（通用款）</td>
+<td style="text-align:center">轻量款：<code>pip install python-markdown</code>；通用款：<code>pip install unstructured</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这些工具是否需要自己写呢？或者使用现成MCP服务。</p>
+<p>自己搭建MCP服务器的时候，是不是需要自己来写这些呢？</p>
+</blockquote>
+<hr>
+<blockquote>
+<p>文本分割没什么好讲的。看之前的RAG教程就好了。</p>
+<p>文本检索的时候，有一个有意思的：<strong>MMR检索。</strong></p>
+<p>之前采用的都是相似性检索，会检索到大量的重复的结果。缺乏多样性。但是 <strong>MMR检索会在确保相似度的基础上添加多样性。</strong></p>
+</blockquote>
+<hr>
+<h2 id="LangGraph">LangGraph</h2>
+<p>LangGraph通过对智能体工作流进行<strong>图结构建模</strong>，它具有以下几个核心价值：</p>
+<ul>
+<li><strong>显式控制：</strong> 通过<strong>流程图明确指定执行路径</strong>，避免智能体在复杂任务中&quot;乱跑&quot;</li>
+<li><strong>可预测性：</strong> 结果更稳定，行为更可预测</li>
+<li><strong>精细调控：</strong> 明确规定下一步走哪个节点、何时调用工具、何时循环或终止</li>
+</ul>
+<p>实际开发中，我们可以这样<strong>选择</strong>：</p>
+<p>快速<strong>搭建原型、任务流程固定</strong>（如“文本生成→格式转换”），选LangChain链式流，效率更高；</p>
+<p>任务<strong>流程复杂</strong>（有分支、循环、并行）、需要状态追溯、追求生产级稳定性（如多Agent协作、长时任务），选LangGraph图结构流。</p>
+<p>［原图未公开］</p>
+<h3 id="核心概念">核心概念</h3>
+<p>LangGraph的核心是“<strong>图（Graph）</strong>”，而构成图的三大组件是：<strong>状态（State）、节点（Nodes）、边（Edges）</strong>。</p>
+<ul>
+<li><strong>状态（State）</strong>：存数据、做共享，是工作流的“中枢”，<strong>用Pydantic定义更清晰</strong>。</li>
+<li><strong>节点（Nodes）</strong>：做执行、处理逻辑，是“功能单元”，<strong>必须是纯函数。</strong></li>
+<li>边（Edges）：定路线、控顺序，分固定边（线性）和条件边（分支/循环）。</li>
+</ul>
+<p>三者组合的核心逻辑：状态贯穿全程，节点处理逻辑，边控制流向，这也是LangGraph能实现复杂工作流的根本。</p>
+<h4 id="状态">状态</h4>
+<p>状态是LangGraph工作流的“数据中枢”，所有节点的输入、输出都围绕它展开。</p>
+<p><strong>核心本质：共享数据载体+状态快照</strong></p>
+<ul>
+<li><strong>共享数据载体</strong>：所有节点都能<strong>读取、修改</strong>状态中的数据（比如字段、列表、字典），确保数据一致性。</li>
+<li><strong>状态快照</strong>：配合工具，<strong>每一步状态变化都会被记录</strong>，支持回溯和断点续跑（比如长任务中途服务器重启，恢复后从上次状态继续，不用重做）。</li>
+</ul>
+<p>使用 <strong>TypedDict类型定义</strong></p>
+<p>&lt;!–code￼23–&gt;</p>
+<p><strong>设定原则</strong>： 这个节点只装必要的数据；只装需要跨节点传递，修改的数据设为状态字段，固定不变的配置无需放入；字段名清晰明白。</p>
+<p>也有<strong>Pydantic格式</strong></p>
+<p>&lt;!–code￼24–&gt;</p>
+<blockquote>
+<p>pydantic工业界常用的多很多。</p>
+</blockquote>
+<hr>
+<p>会**设定一个初始的状态。**每个节点都能去修改这个状态（可以只修改自己需要修改的，然后返回即可）。**这个状态使用 TypedDict进行定义。**具体详情可以见这个代码。</p>
+<p>&lt;!–code￼25–&gt;</p>
+<ul>
+<li>
+<p><strong>状态</strong></p>
+<p>State 是整张图共享的字典，<strong>每个节点只读自己需要的、只写自己负责的字段。</strong><code>NotRequired</code> 表示该字段最初可以不存在，后续节点再填充。</p>
+</li>
+<li>
+<p><strong>节点</strong></p>
+<p>每个节点都是一个统一的函数，签名统一：<strong>接收 State，返回部分更新</strong>。</p>
+</li>
+<li>
+<p><strong>边</strong></p>
+<p>这个边就是执行顺序，<strong>边定义了固定的顺序流转</strong>。可以有非线性的以及线性的。</p>
+<p>&lt;!–code￼26–&gt;</p>
+</li>
+<li>
+<p><strong>图</strong></p>
+<p><strong>组装</strong>或者<strong>编译</strong>，这一步相当于校验（链条是否完整），生成可 <code>invoke</code> 的运行时对象。</p>
+</li>
+</ul>
+<hr>
+<h4 id="节点">节点</h4>
+<p>我们刚才知道了节点能改变流动数据的状态。</p>
+<p>每个节点<strong>封装一段具体逻辑</strong>（比如调用LLM、查数据库、处理数据），本质是**“输入状态→处理→返回更新状态”<strong>的纯函数。这是</strong>最小的可执行单元。**</p>
+<p>节点的核心功能就是： <strong>接收状态、执行逻辑、输出新状态</strong>。</p>
+<p>总共有三种类型：LLM调用节点，工具调用节点，数据处理节点。</p>
+<blockquote>
+<p>我认为这个比langchain清晰多了。</p>
+</blockquote>
+<p>&lt;!–code￼27–&gt;</p>
+<p>注意，上面的节点就是分成了三类。每个节点都只干一自己这个节点该干的事情，不会去干其他的事情。<strong>这样职责就分的很清了。</strong></p>
+<p>LangGraph 1.0+对节点函数有明确的<strong>规范要求</strong>，确保框架能正确解析和执行：</p>
+<ol>
+<li><strong>输入参数</strong>：必须包含<strong>状态参数</strong>（通常命名为state），类型需与定义的状态结构一致（如ConversationState）；可选包含config参数，用于接收工作流配置。</li>
+<li><strong>输出格式</strong>：支持三种形式——<strong>返回状态片段</strong>（字典或TypedDict实例）、<strong>返回None</strong>（无状态更新）、<strong>返回多个状态片段</strong>（通过元组）。</li>
+<li><strong>交互原则</strong>：节点只能通过<strong>状态与其他节点交互</strong>，禁止<strong>直接调用其他节点函数</strong>，确保流程的可追溯性。</li>
+</ol>
+<hr>
+<h4 id="边">边</h4>
+<p>边是连接节点的“路径”，**定义了节点间的跳转规则，决定了工作流的执行顺序。**总共有三种类型 <strong>条件边，固定边，循环边</strong></p>
+<ul>
+<li>
+<p><strong>固定边</strong></p>
+<p><strong>即无论节点是什么状态，这个边都会进行执行下去的。</strong></p>
+<p>&lt;!–code￼28–&gt;</p>
+<hr>
+</li>
+<li>
+<p><strong>条件边</strong></p>
+<p>会根据当前状态动态地决定跳转路径，<strong>适用于分支流程</strong>。</p>
+<p>&lt;!–code￼29–&gt;</p>
+<p>上面地条件边需要设定一个<strong>选择函数</strong>，根据不同的状态来进行<strong>路由到不同的节点。</strong></p>
+<ul>
+<li>
+<p><strong>默认兜底</strong></p>
+<p>上面这个分支写了<strong>else</strong>，只要出错了，<strong>都会强制走else的分支</strong>。这在业务上相当于“改写”当作了默认后备方案。</p>
+</li>
+<li>
+<p><strong>标签全覆盖</strong></p>
+<p>映射表中必须给出所有可能的标签对应。</p>
+</li>
+</ul>
+<hr>
+<ul>
+<li>
+<p><strong>循环边</strong></p>
+<p>&lt;!–code￼30–&gt;</p>
+<p>这个实现就是通过 <strong>路由函数将下一个函数路由到自己</strong>身上实现的。</p>
+<p>除此之外还有一种方式，即A路由到B，B在路由到A。<strong>这种循环会大一点的。</strong></p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="运行机制">运行机制</h3>
+<p>LangGraph采用“<strong>超步骤（super-step）</strong>”机制管理执行流程，确保节点执行的<strong>有序性和状态的一致性</strong>。</p>
+<h4 id="超步骤">超步骤</h4>
+<p>超步骤是LangGraph<strong>执行工作流的基本单位</strong>，可理解为“一轮并行任务执行周期”。一个周期内要完成三件事儿：<strong>激活节点，执行节点，传递消息</strong>。</p>
+<p>这种机制让LangGraph天然支持并行执行——<strong>同一超步骤内的活跃节点可同时运行</strong>，提升流程效率；同时通过消息传递实现节点间的协同，确保<strong>状态一致性。</strong></p>
+<blockquote>
+<p>我认为很像神经冲动的传导。</p>
+</blockquote>
+<h4 id="串行和并行">串行和并行</h4>
+<p>这个Langgraph通过点边可以非常清晰地实现Agent地业务逻辑。同时具有<strong>并行与串行的解决方式。</strong></p>
+<p>&lt;!–code￼31–&gt;</p>
+<p>这里只是演示了一下这个节点的添加，注册，和编译。<strong>主要是展示如何进行并行和串行的。</strong></p>
+<p>另外还有一个东西很好用。既然是节点那么就可以画出来。画出来能够直观地了解到整个agent的任务逻辑是怎么样的。</p>
+<p>&lt;!–code￼32–&gt;</p>
+<p>最后得出的是，<strong>使用mermaid绘制的PNG图</strong>。如下：</p>
+<p>［原图未公开］</p>
+<hr>
+<h3 id="多智能体系统（Multi-Agent-Systems）核心设计">多智能体系统（Multi-Agent Systems）核心设计</h3>
+<blockquote>
+<p>使用langchain 管道组成 小智能体。只是一个输入输出的管道。<strong>可被称为智能体</strong></p>
+</blockquote>
+<p>&lt;!–code￼33–&gt;</p>
+<p>使用<strong>多次LLM调用</strong>来解决复杂任务的<strong>指令疲劳问题</strong>。</p>
+<p>同时，上面这个<strong>智能体的组成</strong>也很简单。</p>
+<p>&lt;!–code￼34–&gt;</p>
+<p>仅仅只是<strong>一段提示词</strong>以及一个<strong>LLM调用端口</strong>。</p>
+<hr>
+<h4 id="多智能体常见架构模式">多智能体常见架构模式</h4>
+<p><strong>多智能体的协作结构</strong>很重要。主要有三种。链式调用，中心化协作，</p>
+<blockquote>
+<p>这个我认为是核心能力，能够写出智能体协作的系统才有意思。</p>
+</blockquote>
+<h5 id="中心化">中心化</h5>
+<p>有一个核心逻辑，就是**一个Agent来管理一堆的Agent。**由这个中央agent来负责干嘛干嘛的，中心agent负责进行任务分发，路由之类的。边缘agent负责执行。</p>
+<p>&lt;!–code￼35–&gt;</p>
+<p>详细情况就看代码注释吧。</p>
+<p>整体来说，就是主管拿到一个复杂任务，然后他会分解成多个简单步骤。然后主管会按照这个简单步骤进行agent路由，最后子agent会将结果再返回给主管。进行下一步行动。</p>
+<p>值得注意的是，<strong>这里的任务是原子性的，并且默认一次调用就能够完成子任务。</strong></p>
+<p>同时，还有一个最大循环次数，这样是防止陷入死循环。</p>
+<p><strong>子Agent的返回结果会更新到全局状态中；主管只是决定“下一个跑谁”，而“跑的时候带什么数据”是由 LangGraph 自动把当前完整的全局状态传给下一个子Agent的。</strong></p>
+<h6 id="条件选择边">条件选择边</h6>
+<p>&lt;!–code￼36–&gt;</p>
+<ul>
+<li><strong><code>source</code></strong>：起始节点名称（这里是 <code>&quot;supervisor&quot;</code>）。</li>
+<li><strong><code>condition</code></strong>：<strong>一个函数</strong>，参数为当前状态（类型为 <code>State</code>），返回值为字符串。LangGraph 在运行时调用该函数，并<strong>根据返回值决定下一步跳转。</strong></li>
+<li><strong><code>path_map</code></strong>：<strong>字典，将 <code>condition</code> 返回的字符串映射到目标节点名称（或 <code>END</code>）。</strong></li>
+</ul>
+<p>所以，<code>lambda state: state[&quot;next_agent&quot;]</code> <strong>就是这个 <code>condition</code> 函数</strong>。它不是直接接受一个值，而是 <strong>根据状态动态计算</strong> 出一个值，<strong>供路由使用。</strong></p>
+<hr>
+<h5 id="链式协作">链式协作</h5>
+<p>多个智能体按**“固定顺序”**接力完成任务，每个智能体的输出，作为下一个智能体的输入——<strong>就像“流水线生产”</strong>。</p>
+<p>&lt;!–code￼37–&gt;</p>
+<p>我这里就只是展示了一下节点顺序。</p>
+<p>另外，<strong>一个节点怎么写呢？</strong></p>
+<p>一个节点由<strong>一条执行链以及一个提示词</strong>组成。如下：</p>
+<p>&lt;!–code￼38–&gt;</p>
+<p>节点函数只是<strong>拿到了状态中的数据</strong>，然后<strong>激活这个执行链</strong>而已。</p>
+<hr>
+<h5 id="去中心化">去中心化</h5>
+<p>没有主管，每个智能体都是“平等的”，<strong>根据全局状态的变化，自主决定是否执行任务</strong>。</p>
+<p>&lt;!–code￼39–&gt;</p>
+<p>上面的每个节点其实就是一个智能体，<strong>每个智能体自己决定是否来响应对这个状态进行修改。</strong></p>
+<p>然后，每个智能体之间通过<strong>共享状态来进行信息交流</strong>。</p>
+<blockquote>
+<p>多智能体协作，最重要的是<strong>智能体之间是如何沟通的。</strong></p>
+<p>这边主要是通过 <strong>全局状态（State）</strong>。或者，所有的Agent都对多个md文件进行修改？</p>
+</blockquote>
+<p>本质都是<strong>链式流水线上的节点能够自主决定是否工作。</strong></p>
+<p>&lt;!–code￼40–&gt;</p>
+<p><strong>共享的状态字典</strong>。</p>
+<hr>
+<h3 id="复杂结构">复杂结构</h3>
+<p>这里复杂架构主要有两种 <strong>子图（Subgraphs）和并行任务处理（Parallelization）</strong>。</p>
+<h4 id="子图">子图</h4>
+<p>子图，顾名思义，就是“图中的图”——<strong>把一个复杂的流程，拆成多个独立的“子流程”</strong>（每个子流程就是一个子图），主图负责调用子图，子图负责处理具体的子任务。</p>
+<p>&lt;!–code￼41–&gt;</p>
+<p>上面的这种链接方式，是通过将<strong>子图进行编译</strong>之后，变为<strong>一个对象</strong>，放入到一个节点函数中进行使用。这样的话，子图拥有的状态是与主图不一样的。</p>
+<p>还有另外一种方式，是主图将<strong>边链接到子图的开始节点上</strong>。然后主图与子图是<strong>共享状态节点</strong>的。</p>
+<p>&lt;!–code￼42–&gt;</p>
+<p><strong>关键优势</strong></p>
+<ol>
+<li>子图必须<strong>独立定义、独立编译</strong>，编译后的子图可作为“节点”，直接添加到主图中；</li>
+<li>主图和子图的<strong>状态可以互通</strong>：主图可将数据传递给子图（通过子图的初始状态），子图的输出可作为主图的状态（通过调用子图后的返回值）；</li>
+<li>子图的优势：<strong>可复用</strong>——如果其他主流程也需要“文档校验”，直接调用这个子图即可，<strong>不用重复开发格式校验、内容校验的逻辑。</strong></li>
+</ol>
+<blockquote>
+<p>这个在tekina的开发过程中也是很重要的。</p>
+</blockquote>
+<hr>
+<h4 id="并行架构">并行架构</h4>
+<p>核心是<strong>同时调用多个智能体执行独立任务，最后汇总结果</strong>，对应LangGraph里的“扇出（Fan-out）与扇入（Fan-in）”。</p>
+<blockquote>
+<p>这个也很重要的。在tekina中，有很多是可以并行执行的。例如记忆分成了很多层级。目前的层级是串行搜索。但是正确的应该是并行搜索。</p>
+</blockquote>
+<ul>
+<li>
+<p>扇出（Fan-out）：<strong>一个“总指挥”节点</strong>，同时派出多个智能体去执行不同的子任务（比如上面说的“查美食、查景点、查交通”）；</p>
+<p>&lt;!–code￼43–&gt;</p>
+<p>一个出发点，**将一个状态 分散到了很多节点中去。**这些节点并行执行。</p>
+</li>
+<li>
+<p>扇入（Fan-in）：多个智能体的任务完成后，把它们的结果<strong>统一汇总到一个“汇总节点”</strong>，进行整合输出。</p>
+<p>&lt;!–code￼44–&gt;</p>
+<p><strong>多个节点等到全部执行完之后</strong>，汇总到一个节点来。</p>
+<blockquote>
+<p>这种带<strong>列表</strong>的 <code>add_edge</code> 时，LangGraph 会在内部创建一个<strong>隐式的同步屏障</strong>。它只会当列表中的所有节点<strong>全部执行完毕且成功</strong>后，才会触发目标节点 <code>summary</code> 的执行。</p>
+</blockquote>
+</li>
+</ul>
+<h5 id="处理并行冲突">处理并行冲突</h5>
+<p>当多个节点进行并行的时候，非常有可能会发生多个节点都对同一个信息段进行修改，从而发生修改冲突。</p>
+<p>这里有两种技巧：<strong>给每个节点单独设置的状态键</strong> 以及 <strong>状态合并函数。</strong></p>
+<ul>
+<li>
+<p><strong>单独的状态键</strong></p>
+<p>每个并行节点都有自己对应的状态键。直接从根源上避免了多个节点修改同一个状态字段的情况。</p>
+</li>
+<li>
+<p><strong>状态合并函数</strong></p>
+<p>如果，确实需要对一个状态字段进行修改，则可以<strong>自定义合并函数。</strong></p>
+<p>&lt;!–code￼45–&gt;</p>
+<p>这样一个字段就包括了所有的并行节点的结果。而不是直接覆盖。</p>
+</li>
+</ul>
+<hr>
+<h5 id="循环逻辑以及最大迭代次数">循环逻辑以及最大迭代次数</h5>
+<p>循环逻辑的实现是通过条件边与状态实现的，然后迭代次数则是在状态中添加一个字段实现的。</p>
+<p>&lt;!–code￼46–&gt;</p>
+<hr>
+<h3 id="人机协作（Human-in-the-loop）">人机协作（Human-in-the-loop）</h3>
+<p>重点学3个核心功能：<strong>检查点与状态持久化</strong>（保存进度，防止白干活）、<strong>中断机制</strong>（关键操作人工授权）、<strong>动态状态编辑</strong>（人工干预修改）。</p>
+<h4 id="检查点与状态持久化：">检查点与状态持久化：</h4>
+<p>多智能体工作流运行过程中，保存每一步的状态（比如每个节点的输出、当前进度），<strong>如果程序崩溃、中断，下次可以直接从保存的进度继续运行</strong></p>
+<p>&lt;!–code￼47–&gt;</p>
+<p><strong>核心步骤</strong>： 初始化 <code>MemorySaver</code> 作为<strong>检查点存储</strong>；在编译图时通过<code>graph.compile(checkpointer=memory)</code> <strong>启用 checkpoint</strong>； 运行时在 <code>config</code> 中传入同一个 <strong><code>thread_id</code></strong> 用于关联会话存档；当任务中断后，再次运行时<strong>只需传入相同的 <code>thread_id</code></strong>，即可从上一次保存的节点<strong>继续执行</strong>。</p>
+<p>这里我们使用的是 <code>MemorySaver</code>是将检查点存入内存中，程序重启就会清除。在生产级应用中，如<strong>需跨进程或长期保存执行进度</strong>，可将 <code>MemorySaver</code> 替换为 LangGraph 支持的<strong>持久化 checkpointer</strong>（如 SQLite、Redis 等），仅需<code>checkpointer</code> 的实现即可。</p>
+<hr>
+<h4 id="中断机制（Interrupts）">中断机制（Interrupts）</h4>
+<p>工作流运行到<strong>某个关键节点（比如转账、发邮件、发布内容）时，自动中断，<strong>等待人工授权/确认后，再继续执行—</strong>—防止智能体误操作，保障流程安全。<strong>LangGraph提供了</strong>interrupt_before</strong>和<strong>interrupt_after</strong>参数，专门实现中断机制。</p>
+<ul>
+<li>interrupt_before：在节点执行<strong>之前</strong>中断，等待人工授权后，再执行该节点（适合关键操作，比如“发邮件”节点，先授权再发邮件）；</li>
+<li>interrupt_after：在节点执行<strong>之后</strong>中断，等待人工确认结果后，再进入下一个节点（适合需要人工检查结果的场景）。</li>
+</ul>
+<p>&lt;!–code￼48–&gt;</p>
+<p>中断的方式是在<strong>进行图编译的时候进行指定的。</strong></p>
+<p>同时，这类图结构的调用可以使用 <code>app.stream</code>，这个与<code>app.invoke</code>的全部执行完了才输出不一样。**他会一个节点一个节点的状态进行输出。**执行一个节点返回一个节点的状态。</p>
+<hr>
+<h4 id="动态状态编辑">动态状态编辑</h4>
+<p>工作流运行过程中，<strong>人工可以干预并修改智能体的中间输出</strong>（比如情节设计Agent写的情节有错误，人工直接修改），或者将<strong>工作流回退到之前的某个节点</strong>（比如审批驳回后，回退到任务执行节点重新执行）——这就是<strong>动态状态编辑，<strong>LangGraph 可以通过</strong>修改checkpoint的state实现。</strong></p>
+<p>&lt;!–code￼49–&gt;</p>
+<p>这个的关键就是当这个流程停止之后，我们修改checkpoint的state。</p>
+<blockquote>
+<p>就是手动修改这个state，然后传回节点中去。</p>
+</blockquote>
+<p>关键点就是两个： <strong>暂停流程</strong> 和 <strong>更新状态</strong>。</p>
+<hr>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/notes/neo4j/" rel="prev" title="Neo4j 简单应用">
+                  <i class="fa fa-angle-left"></i> Neo4j 简单应用
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/notes/modern-llm-architecture/" rel="next" title="现代 LLM 架构">
+                  现代 LLM 架构 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">John Doe</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

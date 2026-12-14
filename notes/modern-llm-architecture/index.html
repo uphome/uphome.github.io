@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"uphome.github.io","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":2,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="NanoGPT  主要是学习教程，然后看看nanoGPT的源码，是为了了解LLM底层是怎么实现的。以及transformer是怎么工作的。 【珍藏】从头开始用代码构建GPT - 大神Andrej Karpathy 的“神经网络从Zero到Hero 系列”之七_哔哩哔哩_bilibili 同时，还补充了点现代LLM的知识。 wyann22&#x2F;aios 第 4 章 语言模型架构和训练的技术细节 | Di">
+<meta property="og:type" content="article">
+<meta property="og:title" content="现代 LLM 架构">
+<meta property="og:url" content="https://uphome.github.io/notes/modern-llm-architecture/index.html">
+<meta property="og:site_name" content="学习笔记">
+<meta property="og:description" content="NanoGPT  主要是学习教程，然后看看nanoGPT的源码，是为了了解LLM底层是怎么实现的。以及transformer是怎么工作的。 【珍藏】从头开始用代码构建GPT - 大神Andrej Karpathy 的“神经网络从Zero到Hero 系列”之七_哔哩哔哩_bilibili 同时，还补充了点现代LLM的知识。 wyann22&#x2F;aios 第 4 章 语言模型架构和训练的技术细节 | Di">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-07-08T11:15:11.000Z">
+<meta property="article:modified_time" content="2026-12-14T07:57:38.708Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://uphome.github.io/notes/modern-llm-architecture/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://uphome.github.io/notes/modern-llm-architecture/","path":"notes/modern-llm-architecture/","title":"现代 LLM 架构"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>现代 LLM 架构 | 学习笔记</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">学习笔记</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">NanoGPT</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AD%97%E8%8A%82%E5%88%B0%E5%90%91%E9%87%8F"><span class="nav-text">字节到向量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BE%93%E5%85%A5%E5%88%B0transformer"><span class="nav-text">输入到transformer</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#T-%E6%97%B6%E9%97%B4%E9%95%BF%E5%BA%A6"><span class="nav-text">T 时间长度</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#B-%E6%89%B9%E6%AC%A1%E6%95%B0"><span class="nav-text">B 批次数</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%93%E6%9E%84%E8%BF%9B%E5%8C%96"><span class="nav-text">结构进化</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#bigram"><span class="nav-text">bigram</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E8%AE%AD%E7%BB%83"><span class="nav-text">训练</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Attention"><span class="nav-text">Attention</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%89%8D%E7%BD%AEtricks"><span class="nav-text">前置tricks</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="nav-text">位置编码</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#RoPE"><span class="nav-text">RoPE</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0"><span class="nav-text">代码实现</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#%E6%80%BB%E7%BB%93"><span class="nav-text">总结</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#RoPE%E8%AE%A1%E7%AE%97%E4%BC%98%E5%8C%96%E6%96%B9%E6%B3%95"><span class="nav-text">RoPE计算优化方法</span></a></li></ol></li><li class="nav-item nav-level-5"><a class="nav-link" href="#Self-Attention"><span class="nav-text">Self-Attention</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#QK-norm"><span class="nav-text">QK-norm</span></a></li></ol></li><li class="nav-item nav-level-5"><a class="nav-link" href="#softmax"><span class="nav-text">softmax</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%BC%A9%E6%94%BE-%E2%88%9Ad"><span class="nav-text">注意力缩放 √d</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B"><span class="nav-text">多头注意力</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#GQA-%E5%88%86%E7%BB%84%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6"><span class="nav-text">GQA 分组注意力机制</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#%E7%AE%97%E6%9C%AF%E5%BC%BA%E5%BA%A6%E6%8F%90%E5%8D%87"><span class="nav-text">算术强度提升</span></a></li></ol></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%AE%8B%E5%B7%AE"><span class="nav-text">残差</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#Layernorm"><span class="nav-text">Layernorm</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#RMSnorm"><span class="nav-text">RMSnorm</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E9%A2%84%E5%BD%92%E4%B8%80%E5%8C%96%E5%92%8C%E5%90%8E%E5%BD%92%E4%B8%80%E5%8C%96"><span class="nav-text">预归一化和后归一化</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C-Feed-Forward"><span class="nav-text">前馈网络(Feed Forward)</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0"><span class="nav-text">激活函数</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#SwiGLU"><span class="nav-text">SwiGLU</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#Dorpout"><span class="nav-text">Dorpout</span></a></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Nano%E6%80%BB%E7%BB%93"><span class="nav-text">Nano总结</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">SFT</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E9%9B%86"><span class="nav-text">数据集</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0-2"><span class="nav-text">代码实现</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AE%AD%E7%BB%83%E7%BB%86%E8%8A%82"><span class="nav-text">训练细节</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%B6%85%E5%8F%82%E6%95%B0"><span class="nav-text">超参数</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0"><span class="nav-text">损失函数</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%87%AA%E5%9B%9E%E5%BD%92%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90"><span class="nav-text">自回归代码生成</span></a></li></ol></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description">编程、算法与机器学习的公开笔记</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">13</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/modern-llm-architecture/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="现代 LLM 架构 | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          现代 LLM 架构
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-07-08 19:15:11" itemprop="dateCreated datePublished" datetime="2026-07-08T19:15:11+08:00">2026-07-08</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">模型架构</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1>NanoGPT</h1>
+<blockquote>
+<p>主要是学习教程，然后看看nanoGPT的源码，是为了了解LLM底层是怎么实现的。以及transformer是怎么工作的。</p>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1CP41147Cw">【珍藏】从头开始用代码构建GPT - 大神Andrej Karpathy 的“神经网络从Zero到Hero 系列”之七_哔哩哔哩_bilibili</a></p>
+<p>同时，还补充了点现代LLM的知识。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/wyann22/aios/tree/master">wyann22/aios</a></p>
+<p><a target="_blank" rel="noopener" href="https://datawhalechina.github.io/diy-llm/chapter4/chapter4_%E7%AC%AC%E5%9B%9B%E7%AB%A0%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84%E5%92%8C%E8%AE%AD%E7%BB%83%E7%9A%84%E6%8A%80%E6%9C%AF%E7%BB%86%E8%8A%82.html">第 4 章 语言模型架构和训练的技术细节 | Diy-LLM</a></p>
+</blockquote>
+<h3 id="字节到向量">字节到向量</h3>
+<p>这个是将文本变化为向量。分为了<strong>文本 ，ID，向量</strong>的阶段。分别经过了 <strong>tokennizer</strong>以及<strong>embedding</strong>模型。</p>
+<p>划分方式有2种，<strong>字符级划分，字符字词划分(BPE)方式。</strong></p>
+<blockquote>
+<p>这个教程使用的是 <strong>字符级划分</strong>。</p>
+<p>这样会导致一句话会用较长的序列来表示一段话，这样词表比较小。如果使用子词划分的话，会用较短的序列来表示一段话，但是词表会比较大。</p>
+</blockquote>
+<blockquote>
+<p>你关注的是序列长度和维度，但还有一个更本质的权衡：</p>
+<blockquote>
+<p><strong>小词表 + 长序列</strong> → 模型要把大部分算力花在&quot;把字符拼成词&quot;上（低层 Attention 做字符组合） <strong>大词表 + 短序列</strong> → token 自带语义，模型把算力花在&quot;理解句子&quot;上</p>
+</blockquote>
+<p>这就是为什么 BPE 在实践中更好——不是维度的问题，而是<strong>把&quot;组词&quot;这件事从模型里剥离出去了</strong>，让 Transformer 专心做高层语义理解。char-rnn 时代（2015 年）LSTM 要同时学会拼词和理解句子，100 万字符的 Shakespeare 就要训很久；GPT-2 用 BPE 后同样的架构能处理 90 亿 token 的 WebText。</p>
+</blockquote>
+<p>这里有几个<strong>开源教程</strong>。</p>
+<blockquote>
+<ol>
+<li>https://www.youtube.com/watch?v=zduSFxRajkE: 从零实现 BPE，亲眼看到词表怎么构建、怎么存储、怎么查</li>
+<li>https://github.com/openai/tiktoken/blob/main/tiktoken/_educational.py: tiktoken 仓库里有一个教学版实现，只有 ~200 行，把 BPE 编码/解码逻辑写得非常清楚，比读生产代码友好得多。</li>
+</ol>
+</blockquote>
+<p>上面就是得到了token ID。但是这个ID只是位置，并没有语义信息。<strong>我们使用训练好的embedding模型将这个token ID转为有语义的向量。</strong></p>
+<blockquote>
+<p><strong>Token ID 是&quot;地址&quot;，Embedding 是&quot;内容&quot;。ID 本身没有任何语义，它只是一个整数——语义全部存储在 Embedding 矩阵的那一行向量里。</strong></p>
+</blockquote>
+<p><strong>最后向量的维度多少就是取决于这个 Embedding模型的输出维度了。</strong></p>
+<hr>
+<h3 id="输入到transformer">输入到transformer</h3>
+<p>一个网络的输入的维度一般都是 <strong>[B,T,C]</strong>。 B是批次数，T是时间长度，C是特征维度</p>
+<h4 id="T-时间长度">T 时间长度</h4>
+<p>在训练的时候，并不是直接将所有的文本全部送入到transformer中。而是有一个<strong>最大的blocksize块的。</strong></p>
+<p><strong>训练时并不是把整个语料一次性送入 Transformer，而是每次随机取 <code>block_size</code> 长度的窗口（=1024 个 token），作为一次前向传播的输入。</strong></p>
+<p>&lt;!–code￼0–&gt;</p>
+<p>［原图未公开］</p>
+<p>我们可以发现，**这是根据前面的token来推断后面的这个token。**这个也是transformer乃至LLM的原理。</p>
+<p>同时，<strong>不同长度的输入会让transformer学会不同上下文预测一个字符。<strong>不同长度的上下文让 Transformer 学会</strong>在任意可用上下文中做预测</strong>——不一定要 1024 个 token，1 个也行，500 个也行。</p>
+<p><strong>当输入超出最大块大小的时候，transformer的输入就必须截断。</strong></p>
+<blockquote>
+<p>输入超出 <code>block_size</code> 时，首先<strong>位置编码表装不下</strong>会直接报错。即使绕过这个硬限制，模型也从未在训练中见过超长距离的 attention，输出不可靠。所以必须截断——这既是硬性约束也是安全措施。</p>
+</blockquote>
+<h4 id="B-批次数">B 批次数</h4>
+<p>**多个批次在训练的会一起挤在一个张量中。**这样是为了让GPU忙碌。同时，他们之间是高度并行且没有信息互通。</p>
+<p>&lt;!–code￼1–&gt;</p>
+<p>将上面随机提取到的token全部堆叠在一个张量中去。</p>
+<hr>
+<h3 id="结构进化">结构进化</h3>
+<p>这个教程或许会从下面的角度来说明GPT的优势。我们来看看。</p>
+<p>&lt;!–code￼2–&gt;</p>
+<p>我们<strong>一步一步</strong>来看。</p>
+<hr>
+<h4 id="bigram">bigram</h4>
+<p><strong>Bigram（二元语言模型）</strong> 是<strong>最简单的语言模型</strong>——它只根据 <strong>当前这一个 token</strong> 来预测下一个 token。<br>
+$$<br>
+P(\text{下一个词} \mid \text{全部历史}) \approx P(\text{下一个词} \mid \text{当前这一个词})<br>
+$$<br>
+“Bi-gram” = <strong>“两个词的组合”（当前词 + 下一个词）。</strong></p>
+<p>&lt;!–code￼3–&gt;</p>
+<p><strong>Bigram 没有 Transformer、没有 Attention、没有隐藏层。整个模型就是一个 <code>nn.Embedding</code> 查表操作。</strong></p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>每次只用序列<strong>最后一个 token 预测下一词（Bigram 二元语言模型特性）</strong>。</p>
+<p>不<strong>贪心取最大值，多项式采样保证生成多样性</strong>。</p>
+<p>**自回归生成：**生成的新 token 立刻拼回上下文，<strong>作为下一轮输入</strong>。</p>
+<hr>
+<h5 id="训练">训练</h5>
+<p>&lt;!–code￼5–&gt;</p>
+<p>上面这个模型的输出，<strong>只能是根据最后一个token来预测新的token。没有看到上下文的所有细节。</strong></p>
+<p>所以，我们可以添加其他的<strong>使其能够看到其他上下文token的东西。</strong></p>
+<hr>
+<h4 id="Attention">Attention</h4>
+<p>这里引入了注意力机制，使得这个token能够看见其他的token。<strong>但是当前时刻的toekn只能看见过去时刻的token，不能看见未来的。</strong></p>
+<h5 id="前置tricks">前置tricks</h5>
+<p>前 T个Token求平均。</p>
+<p>&lt;!–code￼6–&gt;</p>
+<p>这是<strong>简单的求前t个token平均值的代码</strong>，只是教学用的，在实际使用中这样速度很慢。实际中，都是<strong>使用的矩阵来进行计算。</strong></p>
+<p>这里<strong>使用下三角矩阵以及内积来使用矩阵并行计算前Ttoken的平均值</strong>。</p>
+<p>&lt;!–code￼7–&gt;</p>
+<p><code>weights.sum(1, keepdim=True)</code>  是在<strong>第 1 维（行内横向求和）</strong>，并且加上keepdim=True来保持整个维度不减。</p>
+<blockquote>
+<p>这里是<strong>固定均分权重</strong>做前文均值；</p>
+<p><strong>Transformer 自注意力中权重不是固定矩阵</strong>，而是由 <strong>token 相似度计算得到<code>attention_score</code></strong>，同样会做 <strong>softmax 归一化</strong>（和这里行归一化逻辑一致），再加权聚合上下文。</p>
+<p><strong>下三角掩码 + 行归一化</strong>，是因果语言模型（GPT 系列）最核心的基础操作。</p>
+</blockquote>
+<p>但是上面的代码只能进行均值聚合，**无法进行拓展。**因此采用下面的方式进行实现。</p>
+<p>&lt;!–code￼8–&gt;</p>
+<p><code>wei</code>中存的数值其实就是当前Token与这些位置的Token的相似度。未来的token存的<strong>负无穷</strong>代表当前时刻的token与未来时刻的token 是绝对<strong>没有关系的</strong>。</p>
+<hr>
+<h5 id="位置编码">位置编码</h5>
+<p>Self-Attention 是&quot;无序&quot;的——把它丢给一堆 token，它看不出谁在前谁在后。位置编码就是给每个 token 标上序号。</p>
+<blockquote>
+<p>由于 Transformer 的核心是自注意力机制，它<strong>本身不具备对输入顺序的感知能力</strong>，如果直接将词向量输入模型，那么“我爱你”和“你爱我”会被视为相同的集合。</p>
+</blockquote>
+<p><strong>每个 token 只有自己的语义信息，并没有自己的位置信息，位置编码就是告诉 attention token 的位置信息。</strong></p>
+<p>&lt;!–code￼9–&gt;</p>
+<ul>
+<li>
+<p><strong>为什么这里使用的是可以学习的位置编码</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Sinusoidal（原始论文）</th>
+<th>Learned（你的代码）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>生成方式</strong></td>
+<td>用 <strong>sin/cos 函数按固定公式算</strong></td>
+<td>当做<strong>可训练参数</strong>，随机初始化后梯度更新</td>
+</tr>
+<tr>
+<td><strong>参数数量</strong></td>
+<td>0（不增加参数）</td>
+<td><code>BLOCK_SIZE × n_embed</code>（256×32=8192 个参数）</td>
+</tr>
+<tr>
+<td><strong>是否需要训练</strong></td>
+<td>不需要</td>
+<td>需要</td>
+</tr>
+<tr>
+<td><strong>外推到更长序列</strong></td>
+<td>理论上可以（用公式算出训练时没见过的位置）</td>
+<td>不能——训练时最多 256，推理时超过 256 就查不到</td>
+</tr>
+<tr>
+<td><strong>实际效果</strong></td>
+<td>GPT-1 用 learned，效果和 sinusoidal 差不多</td>
+<td>GPT-2/GPT-3 都用 learned，<strong>在实践中成为主流</strong></td>
+</tr>
+</tbody>
+</table>
+<p>关键权衡：</p>
+<ul>
+<li><strong>Sinusoidal 的优势是外推能力</strong>——公式能算出任意位置的编码，理论上模型可以处理比训练时更长的序列（虽然实践中效果有限）</li>
+<li><strong>Learned 的优势是灵活性</strong>——模型自己学**“什么位置信息对任务有用”<strong>，而不是被 sin/cos 的</strong>固定模式限制**。但对你的训练窗口（256）来说，它不能处理第 257 个位置</li>
+</ul>
+<blockquote>
+<p><strong>GPT-2 和 GPT-3 都选择了 learned positional embedding。OpenAI 在实践中发现效果足够好，且实现更简单。</strong></p>
+</blockquote>
+</li>
+<li>
+<p><strong>为什么Token向量与位置嵌入向量是直接加在一起的</strong></p>
+<p><strong>相加 ≠ 混淆，而是&quot;叠加信号&quot;</strong>，前提条件是嵌入维度足够大，两个信号可以在不同的&quot;子空间&quot;里各自表达。</p>
+<p>直觉类比：<strong>就像两张半透明的图叠加在一起——总图里你能同时看清两张图的轮廓，因为它们利用了不同的&quot;频段&quot;</strong>。</p>
+<p>数学上：32 维空间很大。token 嵌入主要占据某些维度方向，位置嵌入占据另一些维度方向。训练过程中梯度会自然地让两者在不需要共享的维度上分离。</p>
+<p>这不是什么巧妙的工程技巧——<strong>网络自己会学会用不同维度表达不同信息</strong>，只要你给了足够大的嵌入空间。</p>
+<blockquote>
+<p>类比：FFT 可以把音频分解成不同频率成分——一个复杂信号在&quot;频域&quot;里是多个独立分量的叠加。相加在高维空间里并不会让信息丢失。</p>
+</blockquote>
+<p>但是还是有不足的，即attention无法区分 <strong>这两个token语义相近是因为 语义还是位置。</strong></p>
+</li>
+<li>
+<p><strong>位置编码矩阵的每一行在学什么？</strong></p>
+<p><strong>直觉</strong>：每个位置的编码向量，本质是<strong>网络为&quot;第 k 个位置&quot;学到的&quot;身份指纹&quot;。</strong></p>
+<ul>
+<li><strong>相邻位置（第 5 和第 6）的向量相似度远高于远距离位置（第 5 和第 200）</strong>——说明网络学到了&quot;距离信息&quot;。</li>
+<li>这个矩阵<strong>不是均匀的</strong>——开头几个位置的<strong>向量变化剧烈</strong>（因为序列起点的 token 分布特殊），中间趋于平滑。</li>
+<li>和 sinusoidal 不同，learned embedding 不受 sin/cos 周期约束，可以学到<strong>任务特有的位置模式</strong>。</li>
+</ul>
+<blockquote>
+<p>位置编码在整个嵌入空间中通常是一个<strong>低秩结构</strong>——256 个位置向量其实分布在远小于 32 维的子空间里。这暗示网络不需要为每个位置学完全独立的信息，而是学一个&quot;位置之间如何相对关联&quot;的模式。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h5 id="RoPE">RoPE</h5>
+<p>现代的LLM都使用的是<strong>RoPE编码</strong>方式了。</p>
+<p>上面的可学习位置编码，说到底都是<strong>绝对位置编码</strong>。有三个缺陷，长度限定了，学不到相对距离。</p>
+<blockquote>
+<p><strong>长度限定</strong>：位置 1025 的 token 没有对应行，直接越界。要扩到 4096 得重新训练整个 wpe 矩阵。</p>
+<p><strong>学不到相对位置</strong>：Attention 的 Q·K 内积里，<code>wpe[5]</code> 和 <code>wpe[100]</code> 只反映&quot;位置 5 的 token 喜欢关注位置 100 的 token&quot;——这是一个统计结论。&quot;距离 95 的依赖关系&quot;无法被表达，<strong>因为每个位置对 (5,100)、(10,105)、(200,295) 学到的东西无法共享。</strong></p>
+</blockquote>
+<p>RoPE 是根据不同的位置差给<strong>不同的token的Q，K进行旋转，使其能够看到相对位置。</strong></p>
+<p>并且，对于QK，<strong>不同维度用不同的频率旋转</strong>。低维度旋转慢。高维旋转快。</p>
+<blockquote>
+<p>是为了防止所有维度只用一个旋转角度，使得<strong>所有维度产生相同的相位差。</strong></p>
+<p>这些维度在训练地位是平等的，但是在训练之后，RoPE给其不同的旋转角度，使得其对不同的相对距离敏感。从而使其<strong>能够理解句子到全文的范围。</strong></p>
+</blockquote>
+<p>&lt;!–code￼10–&gt;</p>
+<p><strong>RoPE 的核心设定：不对整个 d 维向量做旋转，而是把 d 维拆成 d/2 个互不干扰的 2D 子空间，每个子空间单独转。</strong></p>
+<p>［原图未公开］</p>
+<h6 id="代码实现">代码实现</h6>
+<ol>
+<li>
+<p><strong>预计算</strong>所有位置所有维度对的cos与sin值</p>
+<p>&lt;!–code￼11–&gt;</p>
+<p>后面会大量使用这个，<strong>即提前预计算，使用空间换时间的方法。</strong></p>
+</li>
+<li>
+<p>对Q和K施加<strong>旋转</strong>。</p>
+<p>&lt;!–code￼12–&gt;</p>
+<p>这是**提前将所有的向量进行旋转。**然后再进行内积，不同的维度有不同的旋转角度。</p>
+</li>
+<li>
+<p>Attention中使用</p>
+<p>&lt;!–code￼13–&gt;</p>
+</li>
+</ol>
+<p><strong>先旋转，再内积</strong>的数学依据是什么呢？</p>
+<p>&lt;!–code￼14–&gt;</p>
+<p>这样就将绝对位置变换为了相对位置，<strong>attention能够注意到两个token的相对位置了。</strong></p>
+<p>同时RoPE具有<strong>外推性</strong>。</p>
+<p>之前的遇到比最大上下文长度的就不行了，但是使用RoPE可以通过位置缩放（位置插值）把位置索引缩回到训练范围内，让外推更稳。</p>
+<p>&lt;!–code￼15–&gt;</p>
+<p>这就是 <strong>LLaMA 能支持 128K 上下文的原理——不是重新训练，就是缩放一下位置索引。</strong></p>
+<blockquote>
+<p><strong>GPT-2 的 wpe 是在一张固定的表里查&quot;位置 5 是什么&quot;，RoPE 是在问&quot;距离 5 意味着什么&quot;。第二种问法的答案在任何长度下都成立。</strong></p>
+</blockquote>
+<h6 id="总结">总结</h6>
+<p><strong>为什么大家都喜欢用RoPE：</strong></p>
+<p>首先它是<strong>显式相对位置</strong>，<strong>内积仅依赖相对距离</strong>，符合注意力本质；而且它可以<strong>无限外推</strong>，正交旋转可无限延伸；还是<strong>无参高效</strong>的，零额外参数，计算开销可忽略。</p>
+<p>［原图未公开］</p>
+<hr>
+<h6 id="RoPE计算优化方法">RoPE计算优化方法</h6>
+<blockquote>
+<p>相比原始论文中的正弦余弦嵌入，这里的不同之处在于：RoPE会在实际的注意力层中运作，而非在底层添加位置嵌入。每当进行注意力计算时，都会在该层进行干预，从而获得位置信息。所以每次注意力都得计算这个，这个也是优化的方向。</p>
+</blockquote>
+<p>上面是显式的拆开计算。要<strong>拆成两个 64 维张量、分别算、再 cat 拼回——多一次 reshape/拼接和 kernel 启动。</strong></p>
+<p>但是还有一种<strong>一次性通过向量完成拼装</strong>的方法。</p>
+<p>每个token根据自己的位置都有不同地角度，然后每个token又有很多的维度，在维度中<strong>取两两一对</strong>。<strong>不同的对数的频率不一样。</strong><br>
+$$<br>
+\begin{cases}<br>
+x’ = x\cdot\cos\theta - y\cdot\sin\theta \quad (1)\<br>
+y’ = x\cdot\sin\theta + y\cdot\cos\theta \quad (2)<br>
+\end{cases}<br>
+$$<br>
+这是两对向量的核心公式。</p>
+<p>**之前的操作是将两个向量拆开分别计算，然后再cat在一起。**速度慢了。</p>
+<p>现在是使用向量，直接对拼在一起的（x,y）进行旋转。</p>
+<p>上面的公式整理一下就可以得到<br>
+$$<br>
+\begin{cases}<br>
+x’<em>{2i} = x</em>{2i}\cdot\cos(m\theta_i) - x_{2i+1}\cdot\sin(m\theta_i) \quad (3) \quad \text{偶数位}\[4pt]<br>
+x’<em>{2i+1} = x</em>{2i}\cdot\sin(m\theta_i) + x_{2i+1}\cdot\cos(m\theta_i) \quad (4) \quad \text{奇数位}<br>
+\end{cases}<br>
+$$<br>
+变换一下<br>
+$$<br>
+\begin{aligned}<br>
+x’<em>{2i} &amp;= \underbrace{x</em>{2i}\cdot\cos\theta}<em>{自己} + \underbrace{(-x</em>{2i+1})\cdot\sin\theta}<em>{变换项}\[6pt]<br>
+x’</em>{2i+1} &amp;= \underbrace{x_{2i+1}\cdot\cos\theta}<em>{自己} + \underbrace{x</em>{2i}\cdot\sin\theta}_{变换项}<br>
+\end{aligned}<br>
+$$<br>
+<strong>旋转后的分量 = 原分量 × cosθ + 变换后的分量 × sinθ</strong></p>
+<p>然后找到<strong>变换后的分量与原分量的区别。</strong></p>
+<blockquote>
+<p>(x,y)逆时针旋转90度 就变成了（-y，x）。刚好对应上了。</p>
+</blockquote>
+<p>平面直角坐标系中，点$(x,y)$逆时针旋转90°的坐标变换公式：<br>
+$$<br>
+\begin{cases} x’ = -y \ y’ = x \end{cases}<br>
+$$<br>
+将向量相邻维度$(x_{2i},,x_{2i+1})$当作二维坐标$(x,y)$，旋转输出$(-x_{2i+1},,x_{2i})$​​，和<strong>上述变换项完全吻合。</strong><br>
+$$<br>
+\boldsymbol{x’} = x\cos\theta + \mathrm{rot90}(x)\cdot\sin\theta<br>
+$$</p>
+<p>&lt;!–code￼16–&gt;</p>
+<hr>
+<h5 id="Self-Attention">Self-Attention</h5>
+<p><strong>Self-Attention 解决的就是这个：让序列中每两个 token 之间都能直接&quot;对话&quot;</strong>。“sat” 可以回头看到 “the cat”，从而知道主语是单数，下一个词可能是 “on” 而不是 “and”。<br>
+$$<br>
+\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{Q K^{T}}{\sqrt{d_{k}}}\right) V<br>
+$$<br>
+这里使用的是<strong>自注意力机制</strong>，即 <strong>QKV都是由 输入的Token得来的。</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>直觉</th>
+<th>形状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Q（Query，查询）</strong></td>
+<td>“我正在找什么？”——你脑子里的需求</td>
+<td><code>(T, head_dim)</code></td>
+</tr>
+<tr>
+<td><strong>K（Key，键）</strong></td>
+<td>“这本书讲什么？”——每本书的标签</td>
+<td><code>(T, head_dim)</code></td>
+</tr>
+<tr>
+<td><strong>V（Value，值）</strong></td>
+<td>“书里的实际内容”</td>
+<td><code>(T, head_dim)</code></td>
+</tr>
+</tbody>
+</table>
+<p>&lt;!–code￼17–&gt;</p>
+<p>&lt;!–code￼18–&gt;</p>
+<p>这里是用的<strong>自注意力机制</strong>。即每个Token都会<strong>通过同一个线形层扮演三种角色</strong>。</p>
+<p>&lt;!–code￼19–&gt;</p>
+<p>**同一个输入 x，用同一个 Linear 层投影出 Q/K/V 三个副本。**这意味着：</p>
+<ul>
+<li>“cat” 的 Q 在问：“序列里谁跟我有关系？”</li>
+<li>“cat” 的 K 在答：“我就是 cat，我的特征是这样的”</li>
+<li>其他 token 通过 <code>Q·K^T</code> 找到 “cat”，然后从它的 V 里提取信息</li>
+</ul>
+<p><strong>关键直觉</strong>：训练之后，<strong>不同 token 的 Q 和 K 会自然地&quot;对齐</strong>&quot;——<strong>语义相关的 token（比如 “cat” 和 “sat”）的 Q·K 内积很大</strong>，模型学会把<strong>信息从相关 token 的 V 汇总过来。</strong></p>
+<blockquote>
+<p>Attention 就是在一个有向完全图上做消息传递</p>
+<p>把序列中的 T 个 token 看作 T 个<strong>节点</strong>，attention 权重矩阵 <code>wei</code>（T×T）就是这个图的<strong>邻接矩阵</strong>：</p>
+<p>&lt;!–code￼20–&gt;</p>
+<p>每一步前向传播都在<strong>动态构造一张新图</strong>：</p>
+<p>&lt;!–code￼21–&gt;</p>
+</blockquote>
+<hr>
+<h6 id="QK-norm">QK-norm</h6>
+<p>当这个模型非常大了之后，Q 和 K 的数值范围会逐渐漂移。<code>Q·K^T</code> 产生巨大值 → softmax 变 one-hot → attention 只盯一个 token → <strong>训练崩溃。</strong></p>
+<p>QK-Norm 强制每次 attention 计算前把 <strong>Q、K 拉到统一尺度</strong>，<strong>防止深层 attention logits 爆炸</strong>。</p>
+<p>&lt;!–code￼22–&gt;</p>
+<hr>
+<h5 id="softmax">softmax</h5>
+<p>加上softmax主要是为了<strong>训练稳定</strong>以及<strong>放大差异</strong>。</p>
+<p>如果，没有softmax，那么一个特别大的分数会让<strong>输出被一个 token 主导</strong>；一正一负会<strong>互相抵消让信息丢失</strong>。而且<strong>不同 batch 里分数范围不一样</strong>，模型训练非常不稳定。</p>
+<p>加上softmax之后，会让每个token恰好有一份注意力预算。**必须分配给前面的 token。**你想多看 t0？那 t2 就得少分点。<strong>零和竞争</strong>迫使模型学会&quot;谁更重要&quot;。</p>
+<p>**指数函数的非线性让&quot;稍微相关&quot;和&quot;非常相关&quot;的差距被拉大。**模型可以做出&quot;我就是想从 t5 拿信息，其他人少来&quot;的干脆决策，而不是平均主义。</p>
+<hr>
+<h5 id="注意力缩放-√d">注意力缩放 √d</h5>
+<p>**Q 和 K 的每个元素均值 0、方差 1（假设初始化良好）。**两个向量做内积：16 个乘法结果加起来，<strong>方差会膨胀到 16</strong>。</p>
+<p>因此，需要除于就是把<strong>方差拉回 1</strong>，让 <strong>softmax 处在&quot;非饱和区&quot;。</strong></p>
+<p>&lt;!–code￼23–&gt;</p>
+<p><strong>防止点积过大导致 softmax 退化成 one-hot。</strong></p>
+<blockquote>
+<p>概率论中，d个独立项求和的话，方差会累加起来。因此需要将方差拉回到1来。</p>
+</blockquote>
+<p><strong>为什么是除于√d</strong><br>
+$$<br>
+\mathrm{Var}(bX)=\sum (bx - b\mu)^2 f(x)=b^2\mathrm{Var}(X)<br>
+$$<br>
+<strong>常数值变大 d倍，则方差 变大 d平方倍。</strong>，如果想让方差从 d倍变为1 ,那么X就要变为1/√d倍。</p>
+<hr>
+<h5 id="多头注意力">多头注意力</h5>
+<p>单头版本，每个 token 学出来的注意力分布是<strong>唯一的</strong>：</p>
+<p>&lt;!–code￼24–&gt;</p>
+<p>但是<strong>同一句话中的关联不止一种。</strong></p>
+<blockquote>
+<p>&lt;!–code￼25–&gt;</p>
+<p>一个注意力头要同时处理：</p>
+<ul>
+<li>&quot;猫&quot;和&quot;它&quot;的<strong>指代关系</strong>（共指消解）</li>
+<li>&quot;坐&quot;和&quot;在…上&quot;的<strong>句法搭配</strong></li>
+<li>&quot;舒服&quot;和&quot;猫&quot;的<strong>远距离语义关联</strong></li>
+</ul>
+</blockquote>
+<p>但是，<strong>单头注意力预算只有1份。<strong>因此使用</strong>多头进行并行</strong>。</p>
+<p>每个头有<strong>自己独立的 Q/K/V 投影</strong>，算出自己的一张注意力图：</p>
+<p>&lt;!–code￼26–&gt;</p>
+<p>四个头<strong>没有直接通信</strong>——每个头只在自己的 8 维子空间算 Q·K^T，互不干扰。单头内部的预算约束仍然存在，但<strong>不同的头可以有不同的&quot;预算分配方案&quot;</strong>。</p>
+<p>［原图未公开］</p>
+<p>最后将所有头的输出凭借起来，<strong>经过一层投影送回去。</strong></p>
+<p>&lt;!–code￼27–&gt;</p>
+<p><strong>4 个头各自在 8 维子空间独立算 Attention，算完在末尾拼成 32 维。</strong> 因此，每个注意力头的维度都是有讲究的。</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>你的值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_embed</code></td>
+<td>32</td>
+<td>嵌入总维度</td>
+</tr>
+<tr>
+<td><code>num_heads</code></td>
+<td>4</td>
+<td>头数</td>
+</tr>
+<tr>
+<td><code>head_size</code></td>
+<td>8</td>
+<td><strong>每个头的维度 = 32/4</strong></td>
+</tr>
+</tbody>
+</table>
+<p>约束：<code>head_size × num_heads = n_embed</code>。<strong>这样拼回去维度不变，可以直接喂给下游（lm_head）。</strong></p>
+<hr>
+<h6 id="GQA-分组注意力机制">GQA 分组注意力机制</h6>
+<p>上面我们使用的是<strong>多头注意力机制</strong>。多头注意力机制意味着 **每个 Q 分别对应着 自己的一个 K以及V。**不同Q的KV之间有大量的相同信息。</p>
+<p>因此，想到了这些KV之间是否能够共享？提出了<strong>分组注意力机制</strong>，即<strong>GQA</strong>。Q多组，KV少组。</p>
+<blockquote>
+<p>这里的图片有好几种注意力机制。</p>
+<p>左边的是传统的<strong>多头注意力机制</strong>，每个Q分配一个KV矩阵。</p>
+<p>右边的是<strong>多查询注意力机制</strong>，所有的Q共享一个KV矩阵。</p>
+<p>然后就是中间，<strong>分组注意力机制</strong>，站中间串两边。 每KV进行分组，然后Q对应一个KV组别。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<blockquote>
+<p>每组内 4 个 Q 头各从不同角度向同一组 K 发起查询——就像 4 个人看同一份资料，每个人发现不同的重点。</p>
+</blockquote>
+<p>&lt;!–code￼28–&gt;</p>
+<p>这个需要配合<strong>后面的KV-cache一起使用才更有效。</strong></p>
+<h6 id="算术强度提升">算术强度提升</h6>
+<p>模型的推理阶段是decode阶段，这是 带宽受限阶段，因为需要读取大量的KV cache，然后进行自回归生成。</p>
+<p>这有一个关键的指标  <strong>算术强度</strong>: 每读取 1 Byte 数据，能够执行多少次计算。</p>
+<p>GQA的明显是大于。因为在执行相同的计算的情况下，需要运行的数据更少。 但是之所以更喜欢GQA，而不是MQA，是因为，太少的KV也会损失一定的表达能力。</p>
+<p>［原图未公开］</p>
+<hr>
+<h5 id="残差">残差</h5>
+<p>&lt;!–code￼29–&gt;</p>
+<p>然后上面使用了大量的**残差连接。**因为，多个block会让网络深度变的足够多了。所以，<strong>加上残差连接防止 梯度消失和爆炸。</strong></p>
+<p>［原图未公开］</p>
+<hr>
+<h5 id="Layernorm">Layernorm</h5>
+<p><strong>LayerNorm 把每一层的输入&quot;压&quot;到统一的数值范围，让深层网络不跑偏。</strong></p>
+<p>现在的网络有 3 层 Block，每层里有 Attention + FFN，中间经过多次矩阵乘法。每次乘法都在<strong>改变数据的分布</strong>。</p>
+<p><strong>叠 3 层之后，前面层参数的微小变化被逐层放大</strong>，梯度要么消失要么爆炸。这叫做**“内部协变量偏移”**（internal covariate shift）。</p>
+<p>并且 Layernorm层具有可学习的变量 <strong>gamma 和 beta</strong>。直接归一化到标准正态分布太暴力——会丢掉有用信息。gamma 和 beta 让网络自己学&quot;哪些维度可以缩，哪些维度该放大&quot;。</p>
+<p>&lt;!–code￼30–&gt;</p>
+<blockquote>
+<p><strong>残差连接</strong>:  管 “梯度能不能传到底层”  → 让深层网络<strong>能训练</strong><br>
+<strong>LayerNorm</strong>: 管 “数值会不会跑偏”      → 让深层网络<strong>训练稳定</strong></p>
+</blockquote>
+<p><strong>与batchnorm区别</strong></p>
+<p>BatchNorm 沿<strong>纵向</strong>（同一个特征，跨样本）归一化；LayerNorm 沿<strong>横向</strong>（同一个样本，跨特征）归一化。</p>
+<p><strong>BatchNorm</strong>：揪出所有 token 的<strong>第 0 维</strong>，凑一起算均值/方差，归一化。然后第 1 维，以此类推。</p>
+<blockquote>
+<p>这个是一个batch中的所有token的第0维，进行计算一个均值/方差，进行batch级归一化。</p>
+</blockquote>
+<p><strong>LayerNorm</strong>：揪出<strong>一个 token 的 32 个数</strong>，凑一起算均值/方差。每个 token 独立归一化。</p>
+<blockquote>
+<p>这是一个token所有的维度进行归一化。</p>
+</blockquote>
+<h5 id="RMSnorm">RMSnorm</h5>
+<p>但是在<strong>现代的LLM</strong>中使用的是<strong>RMSnorm</strong>。</p>
+<blockquote>
+<p>只留了&quot;缩放到单位 RMS&quot;，把&quot;减均值&quot;和&quot;加偏置 β&quot;全扔了：</p>
+<p>直接计算输入特征的<strong>均方根</strong>（Root Mean Square）,所以这就是为什么叫 RMS。</p>
+<p>并且，注意LN是除于的标准差，是方差开方。这个是均方根。这两者不一样哈。</p>
+</blockquote>
+<p><strong>归一化的效能主要是来自于缩放，而不是中心化。</strong></p>
+<p>&lt;!–code￼31–&gt;</p>
+<p>$$<br>
+\begin{aligned}<br>
+\mathrm{RMS}(x) &amp;= \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2 + \epsilon} \<br>
+y_i &amp;= \gamma_i \frac{x_i}{\mathrm{RMS}(x)}<br>
+\end{aligned}<br>
+$$</p>
+<p>&lt;!–code￼32–&gt;</p>
+<ul>
+<li><code>dim=-1</code>：沿最后一个特征维度计算 RMS。</li>
+<li><code>keepdim=True</code>：保留维度，方便广播。</li>
+<li><code>torch.rsqrt()</code>：计算平方根的倒数。</li>
+<li><code>self.weight</code>：可学习的缩放参数 (\gamma)。</li>
+</ul>
+<blockquote>
+<p><strong>直觉1：残差连接让均值天然趋于零。</strong> 每个 Transformer 层的输出是 <code>x + f(x)</code>。由于 <code>f(x)</code> 是多层非线性变换（FFN）和 Attention 的产物，输出值围绕 <code>x</code> 波动——经过多层累积，<strong>激活值的均值为零是一个自然涌现的统计规律。</strong></p>
+<p><strong>直觉 2：p-norm 的好处。</strong> 论文证明了 LayerNorm 的成功主要来自 <strong>重新缩放不变性（re-scaling invariance）</strong>，而不是<strong>重新中心化不变性（re-centering invariance）</strong>。换句话说，让所有样本的激活值<strong>大小一致</strong>远比让它们<strong>对称地分布在零周围</strong>重要。</p>
+<p><strong>直觉 3：去掉 β 是独立决策。</strong> 很多模型中 bias 被证明贡献很小甚至有害（你 <code>model.py</code> 里的 <code>bias=False</code> 也是同样的思路）。去掉 β = 每个归一化层少 <code>n_embd</code> 个参数。</p>
+</blockquote>
+<p><strong>RMSNorm的效果与LayerNorm的效果一样，但是代码更加简洁，参数越少，速度更快。</strong></p>
+<p>RMSNorm能有效降低算术强度极低的操作负载，从而带来显著的加速效果。</p>
+<hr>
+<h5 id="预归一化和后归一化">预归一化和后归一化</h5>
+<p>关于<code>pre-norm</code>以及<code>post-norm</code>。</p>
+<p>［原图未公开］</p>
+<p><strong>位置上：Post-LN（原始论文设计，后归一化）</strong> 左边图</p>
+<p><strong>结构</strong>：子层 -&gt; 残差连接 -&gt; 层归一化<br>
+$$<br>
+X = \mathrm{LayerNorm}\big(X + \mathrm{Sublayer}(X)\big)<br>
+$$</p>
+<blockquote>
+<p>这是<strong>先进行了残差连接</strong>，然后再在两者的和得基础上进行的 <strong>层归一化。</strong></p>
+</blockquote>
+<p>更加的依赖于warm up。因为 Post-LN 的归一化位于残差相加之后，初始化阶段的梯度传播对网络各层的状态更加敏感。</p>
+<p><strong>较大的初始学习率可能引起较大的参数更新，进一步放大训练不稳定性。</strong></p>
+<hr>
+<p>**位置上：Pre-LN（现代主流，预归一化）**右边图</p>
+<p><strong>结构</strong>：层归一化 -&gt; 子层 -&gt; 残差连接<br>
+$$<br>
+X = X + \mathrm{Sublayer}\big(\mathrm{LayerNorm}(X)\big)<br>
+$$</p>
+<blockquote>
+<p>对进行残差分支的输入进行的归一化，然后再合并的。</p>
+</blockquote>
+<p>Pre-LN最大的优势就是：<strong>保留一条直接的残差通路</strong>。</p>
+<p><strong>最初的输入$x_0$​可以通过残差连接直接连接传递到最后一层，不需要经过中间每一层的Layernorm。</strong> 这就是干净的残差流**（Clean Residual Stream）**。</p>
+<p>反向梯度传播的时候也是。</p>
+<p>但是，前归一化也有缺陷，会出现<strong>激活值持续增长</strong>的问题。因为，没有将残差流进行归一化，可能被多个子模块输入给累加，尺度增长很快。</p>
+<p>［原图未公开］</p>
+<hr>
+<h5 id="前馈网络-Feed-Forward">前馈网络(Feed Forward)</h5>
+<p>［原图未公开］</p>
+<p>这个也是FFN，是由MLP组成的。</p>
+<p>［原图未公开］</p>
+<p>Attention是用来进行注意力，扮演的是到处看的角色。 然后FFN就是根据每个Token进行变换的，提高了特征表达空间的。<strong>存储更多的知识</strong>。</p>
+<p>我们可以看到一个上面的<strong>传统的FFN网络是具有偏置项的。</strong><br>
+$$<br>
+\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2<br>
+$$<br>
+但是现代的也<strong>将这个偏置给删除了</strong>，理由与RMS一样。<br>
+$$<br>
+\mathrm{FFN}(x) = \max(0, xW_1)W_2<br>
+$$</p>
+<hr>
+<h5 id="激活函数">激活函数</h5>
+<p><strong>MLP 的&quot;投影&quot;不是为了降低维度，而是为了在更高维度空间中做非线性变换，让每个 token 能基于 Attention 收集来的上下文信息进行独立推理。</strong></p>
+<p>&lt;!–code￼33–&gt;</p>
+<p>这是当前的，<strong>使用的激活函数是 ReLU</strong>。</p>
+<p><strong>ReLU 的问题</strong>：负值全部归零。有些负值是有信息的——比如&quot;<strong>这个特征不重要，但不是完全无关&quot;。</strong></p>
+<p>［原图未公开］</p>
+<ul>
+<li>计算简单，但是在负半轴梯度为0，可能出现<strong>神经元长期不激活的情况，出现dead ReLU的情况。</strong></li>
+<li>并且在0处不可导。但是可以<strong>采用次梯度进行训练。</strong></li>
+</ul>
+<p><strong>GELU 的改进</strong>：负值不全归零，而是按<strong>概率平滑衰减。</strong><br>
+$$<br>
+\mathrm{GeLU}(x) = x,\Phi(x)<br>
+$$</p>
+<ul>
+<li>$\Phi(x)$​是标准正态分布的<strong>累积分布函数（CDF)。</strong></li>
+</ul>
+<p>［原图未公开］</p>
+<p><strong>Swish / SiLU</strong><br>
+$$<br>
+\begin{aligned}<br>
+\mathrm{Swish}(x) &amp;= x\cdot \sigma(\beta x) \<br>
+\sigma(x) &amp;= \frac{1}{1+e^{-x}} \<br>
+\mathrm{SiLU}(x) &amp;= x\cdot \sigma(x) \quad(\beta=1)<br>
+\end{aligned}<br>
+$$<br>
+这是下文的<strong>SwiGLU的重要组成部分。</strong></p>
+<p>［原图未公开］</p>
+<p>但两者有一个共同缺陷：<strong>没有&quot;选择&quot;机制</strong>。输入一股脑全过激活函数，不能有选择地让某些信息通过、某些信息阻断。</p>
+<h5 id="SwiGLU">SwiGLU</h5>
+<blockquote>
+<p>GLU（Gated Linear Unit，<strong>门控线性单元</strong>）</p>
+</blockquote>
+<p>现代LLM使用带有<strong>门控机制</strong>的激活函数。</p>
+<p>之前的激活函数就只有一条路可走。正数保留，负数直接舍去。舍弃了很多信息。因此，现在提出的激活函数<strong>走了两条路线。</strong></p>
+<p>一条原样，<strong>表达当前token的信息。<strong>一条输出范围为(-0.28, ∞)，表示</strong>这个信息是否重要，是否需要削弱和加强。</strong><br>
+$$<br>
+a &amp;= xW + b \<br>
+g &amp;= xV + c \<br>
+\mathrm{GLU}(x) &amp;= a \odot \sigma(g)<br>
+$$<br>
+［原图未公开］</p>
+<p><strong>SwiGLU的公式</strong>就为这样的:<br>
+$$<br>
+\mathrm{SwiGLU}(x) = \mathrm{SiLU}(xW) \odot (xV)<br>
+$$</p>
+<ol>
+<li>SiLU 提供<strong>平滑的非线性变换。</strong></li>
+<li>逐元素乘法<strong>提供输入依赖的特征调节。</strong></li>
+</ol>
+<p>&lt;!–code￼34–&gt;</p>
+<p>核心操作是 <strong>门控*内容</strong>。</p>
+<blockquote>
+<p>阀门是<strong>动态的</strong>——同一个 token 不同特征维度门开度不同，不同 token 同一个维度门开度也不同。全部由 <code>gate_proj</code> 根据输入自己决定。</p>
+<p>阀门激活函数使用的是<strong>Swish激活函数</strong>。</p>
+<p>Swish 保留了 GELU 的平滑性，但给了 SwiGLU 额外的灵活性——门可以&quot;微开&quot;（x 略负时输出一个很小的负值），不是简单的开/关。</p>
+</blockquote>
+<hr>
+<h5 id="Dorpout">Dorpout</h5>
+<p>这是为了<strong>对抗过拟合</strong>。在训练的时候，将某些神经元的概率随机置0。是为了防止神经元在学习的时候依靠固定通路。</p>
+<blockquote>
+<p>当20%的神经元被置0的时候，剩下的神经元的权重是需要进行等比例缩放的。保证权重加起来为1。</p>
+</blockquote>
+<hr>
+<h3 id="Nano总结">Nano总结</h3>
+<p>这个教程只有相当于大模型的<strong>预训练</strong>。</p>
+<p>预训练就相当于让大模型学会token之间的语义信息。这样所需要的数据集是非常多的。</p>
+<p>&lt;!–code￼35–&gt;</p>
+<p>大模型从零开始训练一直到我们使用的。需要经过大致这三个阶段。<strong>预训练 微调 RLHF。</strong></p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>做什么</th>
+<th style="text-align:center">数据量</th>
+<th>数据形式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>预训练</strong></td>
+<td>让模型<strong>学会语言</strong>——语法、事实、推理</td>
+<td style="text-align:center">TB 级</td>
+<td>原始文本，“下一个 token 预测”</td>
+</tr>
+<tr>
+<td><strong>SFT 微调</strong></td>
+<td>让模型<strong>学会对话格式</strong>——“问什么答什么”</td>
+<td style="text-align:center">万 ~ 十万条</td>
+<td>问答对（prompt → 期望回答）</td>
+</tr>
+<tr>
+<td><strong>RLHF</strong></td>
+<td>让回答<strong>更符合人的偏好</strong>——安全、有帮助、拒绝有害请求</td>
+<td style="text-align:center">万条</td>
+<td>人工排序（回答 A 比 B 好）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这个主要是让我对整个大模型训练的流程有了一定的认知。</p>
+<p>以及对tansformer的认知加深了。</p>
+</blockquote>
+<hr>
+<h1>SFT</h1>
+<p>前面的naoGPT只能是训练出一个预测下一个token的模型。</p>
+<p>前面只是一个**预训练。**但是真正的大模型的训练阶段拥有的是 <strong>从预训练，SFT，到后面的强化学习。</strong></p>
+<p><strong>SFT的主要工作就是使其能够一问一答,而不是预测下一个token。</strong></p>
+<p>&lt;!–code￼36–&gt;</p>
+<p>不谈就内容质量，整体的效果很好。接下来我们来看看<strong>代码细节以及数据集细节。</strong></p>
+<hr>
+<h3 id="数据集">数据集</h3>
+<p>数据集是使用的<strong>Alpaca 数据集</strong>。**总共有 52K的指令与对话。**质量算是很高的了。</p>
+<blockquote>
+<p>覆盖了：<strong>写作、分类、解释、编程、菜谱设计、数据分析、头脑风暴、语法修改</strong>——几乎覆盖了日常对话的所有任务类型。</p>
+</blockquote>
+<p>Alpaca只有<strong>两种格式</strong></p>
+<p>&lt;!–code￼37–&gt;</p>
+<p>上面这个&quot;可选的输入（input）&quot;可有可无，</p>
+<p>但是目前主流的都是 **三轮对话格式。**分别是 <strong>system，user，assistant</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>含义</th>
+<th style="text-align:center">Alpaca 有吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>system</strong></td>
+<td>设定 AI 的行为边界、语气、角色</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><strong>user</strong></td>
+<td>用户的问题/指令</td>
+<td style="text-align:center"><code>instruction</code> + <code>input</code></td>
+</tr>
+<tr>
+<td><strong>assistant</strong></td>
+<td>AI 的回答</td>
+<td style="text-align:center"><code>output</code></td>
+</tr>
+</tbody>
+</table>
+<p>&lt;!–code￼38–&gt;</p>
+<p>还有一点很重要的没有说：<strong>关于prompt的。</strong></p>
+<p>&lt;!–code￼39–&gt;</p>
+<p>Alpaca中的所有对话都是上面这个架构 ，<code>### Instruction</code>后面是问题， <code>### Response</code>后面是答案。</p>
+<p><strong>如果在预测的时候，将这两个标记符去除了，那么LLM的预测会崩溃。</strong></p>
+<blockquote>
+<p>这也是为什么 LLM 领域有个研究叫&quot;Prompt Engineering&quot;——微调完的模型，你给它指令的方式（措辞、顺序、符号）都会影响输出质量。甚至加不加 <code>\n</code> 都有差异。</p>
+</blockquote>
+<h4 id="代码实现-2">代码实现</h4>
+<p>代码准备，在数据集尾部加上**休止符。**使得模型知道这里是结尾了。</p>
+<p>&lt;!–code￼40–&gt;</p>
+<p>将这些<strong>问答的末尾插上了一个休止符之后，拼成一个长链</strong>。然后，模型在上面进行窗口<strong>采样训练</strong>。</p>
+<blockquote>
+<p><strong>为什么拼成一条链表，不逐条训练?</strong></p>
+<p>逐条训练会导致<strong>每条指令只在开头被看到</strong>——模型的 BLOCK_SIZE=512，每次随机切一个窗口。52K 条全拼在一起，窗口可以跨越两条指令的边界，模型学会&quot;在 <code>### Response:</code> 之后接 <code>&lt;|endoftext|&gt;</code> 然后开始下一条指令&quot;，这和推理时的格式切换完全一致。</p>
+</blockquote>
+<p>模型不&quot;理解&quot;什么叫&quot;一个问题的答案&quot;——它只学会了<strong>在某个模式后面紧跟着 EOS 的概率接近 1</strong>。EOS 只是一个普通 token（50256），在模型眼里跟 “the” 一样，只是它出现在 <code>### Response: xxx</code> 之后的频率决定了&quot;这里该停了&quot;的行为。</p>
+<hr>
+<h3 id="训练细节">训练细节</h3>
+<p>这个SFT的与预训练的差别没有多少。<strong>主要是损失函数，以及学习率的区别。</strong></p>
+<h4 id="超参数">超参数</h4>
+<p>&lt;!–code￼41–&gt;</p>
+<p>微调 lr=3e-5 的原因：<strong>预训练模型已经 “懂语言” 了，大 lr 会把学到的知识冲掉。微调只需小幅挪动权重。</strong></p>
+<p>这里的学习率使用的是 <strong>余弦退火学习率</strong>。<br>
+$$<br>
+\eta_t = \eta_{\text{min}} + \frac{1}{2}\big(\eta_{\text{max}} - \eta_{\text{min}}\big)\left(1 + \cos\left(\frac{t}{T}\pi\right)\right)<br>
+$$</p>
+<ul>
+<li>$\eta_t$：第 $t$ 迭代步的当前学习率</li>
+<li>$\eta_{\text{max}}$：周期内最大学习率</li>
+<li>$\eta_{\text{min}}$：周期内最小学习率</li>
+<li>$T$：单次退火周期总迭代步数</li>
+<li>$t$：当前迭代步数</li>
+</ul>
+<p>这个学习率需要与<strong>warm up</strong>一起使用。<strong>学习率随迭代步数平滑从最大值下降至最小值。</strong></p>
+<p>比<strong>线性下降更加平滑一点</strong>的。</p>
+<blockquote>
+<p><strong>余弦退火重启</strong>（Cosine Annealing with Restarts，SGDR）,走完 T 步后，学习率重新回升到最大值，再次余弦下降。适合需要周期性跳出局部最优的场景</p>
+</blockquote>
+<hr>
+<h4 id="损失函数">损失函数</h4>
+<p>&lt;!–code￼42–&gt;</p>
+<p>上面因为数据集太大了。所以也需要使用<strong>随机采样组成测试集来计算Loss。</strong></p>
+<hr>
+<h4 id="自回归代码生成">自回归代码生成</h4>
+<p>&lt;!–code￼43–&gt;</p>
+<ul>
+<li>
+<p>上面这个prompt不能改变。关键的 <code>\### Instruction:</code>与  <code>\### Response:</code>不能改变。需要与AlPace一样的格式。</p>
+</li>
+<li>
+<p><strong>温度</strong>：是通过将<strong>所有预测的token的概率值</strong>来除于这个 temperature从而改变各个token之间的差距。</p>
+<p>&lt;!–code￼44–&gt;</p>
+</li>
+<li>
+<p><strong>按概率加权随机采样</strong></p>
+<p><strong>argmax（贪心）</strong>：<strong>永远选概率最高</strong>的 token</p>
+<p>优点：稳定；缺点：容易出现<strong>重复循环、句式单调</strong>（“重复陷阱”）</p>
+<p><strong>multinomial</strong>：每个 token 被抽中的机会 = 它的概率</p>
+<p>优点：<strong>带来随机性，句子更多变</strong>；缺点：有可能偶尔抽到低概率怪异 token</p>
+</li>
+</ul>
+<blockquote>
+<p>multinomial 本身<strong>不改变概率分布形态</strong>！</p>
+<p>它只是 “按照已经算好的 probs 抽签”。</p>
+<p><strong>温度是用来调整这个 probs 分布，multinomial 负责执行抽签。</strong></p>
+</blockquote>
+<p>工业界中还有两个举措： <strong>Top-p / Top-k</strong>。</p>
+<hr>
+<p>SFT也是微调。那么全量微调与LoRa的区别在什么呢？</p>
+<ul>
+<li>LoRA消费级显卡都能实现。并且需要的数据集规模不需要多大。只用指令对齐，垂直领域微调。</li>
+<li>全量适合大量充足算力，同时很多的数据集，可以深度改造模型行为，能产出全新的模型。</li>
+</ul>
+<hr>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/notes/hello-langchain-graph/" rel="prev" title="Hello LangChain &#x2F; LangGraph">
+                  <i class="fa fa-angle-left"></i> Hello LangChain / LangGraph
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/notes/lora/" rel="next" title="LoRA">
+                  LoRA <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">John Doe</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

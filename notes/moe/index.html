@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"uphome.github.io","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":2,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="MoE 混合专家模型 MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。 在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。 因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MoE（混合专家）">
+<meta property="og:url" content="https://uphome.github.io/notes/moe/index.html">
+<meta property="og:site_name" content="学习笔记">
+<meta property="og:description" content="MoE 混合专家模型 MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。 在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。 因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T13:57:14.000Z">
+<meta property="article:modified_time" content="2026-12-14T07:57:38.718Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://uphome.github.io/notes/moe/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://uphome.github.io/notes/moe/","path":"notes/moe/","title":"MoE（混合专家）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>MoE（混合专家） | 学习笔记</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">学习笔记</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">MoE 混合专家模型</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B7%AF%E7%94%B1%E5%99%A8"><span class="nav-text">路由器</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#TC-EC"><span class="nav-text">TC EC</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Hash%E8%B7%AF%E7%94%B1"><span class="nav-text">Hash路由</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1"><span class="nav-text">负载均衡</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#Auxiliary-Load-Balancing-Loss"><span class="nav-text">Auxiliary Load Balancing Loss</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Expert-Capacity"><span class="nav-text">Expert Capacity</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#DeepseekMoE%EF%BC%88V3%EF%BC%89"><span class="nav-text">DeepseekMoE（V3）</span></a></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description">编程、算法与机器学习的公开笔记</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">13</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/moe/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="MoE（混合专家） | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          MoE（混合专家）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-01 21:57:14" itemprop="dateCreated datePublished" datetime="2026-12-01T21:57:14+08:00">2026-12-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">模型架构</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1>MoE 混合专家模型</h1>
+<p>MoE是一种稀疏激活架构，其基本思想是将 Transformer 中<strong>原本的单一FFN 替换为多个并行的专家网络（Experts）</strong>，并引入<strong>一个路由器</strong>来决定每个输入 token 应该由哪些专家进行处理。</p>
+<p>在一次前向传播过程中，每个 token 通常只会<strong>激活少量专家（如 Top-1 或 Top-2）</strong>，其余专家保持不参与计算。</p>
+<p>因此，虽然整个模型拥有庞大的参数规模，但<strong>每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低</strong>的特点。<br>
+$$<br>
+y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)<br>
+$$</p>
+<ul>
+<li>$G_i(x)$: 门控函数给第$i$个专家分配的权重，一般都是被softmax的。</li>
+<li>$E_i(x)$: 第$ i $个专家网络的输出。</li>
+<li>$\mathcal{T}$:这是被激活的专家集合。</li>
+</ul>
+<p><strong>Tips</strong>：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC…）形式，<strong>而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择</strong>。</p>
+<p>［原图未公开］</p>
+<p><strong>Tips</strong>：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为<strong>一种由条件计算引入的优化不一致性问题。</strong></p>
+<hr>
+<h3 id="路由器">路由器</h3>
+<p>这个就是一层<strong>线性层</strong>，<strong>输入是Token，输出就是每个专家的Logits。</strong><br>
+$$<br>
+\boxed{z_t=W_rx_t}<br>
+$$<br>
+然后通过<strong>softmax转换概率</strong>，最后选取 Top-K 个的专家。</p>
+<blockquote>
+<p>如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。</p>
+</blockquote>
+<p>路由完成后，系统会把分配给同一个专家的 Token 聚集起来，<strong>批量送入对应 FFN。</strong></p>
+<blockquote>
+<p>这里是批量选择，批量并行计算的。</p>
+</blockquote>
+<p><strong>一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。</strong></p>
+<p>这也是为什么 MoE 需要专门设计 **Token Dispatch（分发）和 Combine（结果合并）**机制。</p>
+<blockquote>
+<p>后续学习这个哈。</p>
+</blockquote>
+<h4 id="TC-EC">TC EC</h4>
+<p>这里还有一个知识点，路由层有两种方式。 分别是 <strong>TC（Token Choice）</strong>  和  <strong>EC（Expert Choice）</strong>。</p>
+<p>一个是从Token的视角来选 专家，一个是从专家的视角来选Token。</p>
+<p><strong>TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。</strong></p>
+<p>例如：<br>
+$$<br>
+S= \begin{bmatrix} 0.9 &amp; 0.2\ 0.8 &amp; 0.7\ 0.3 &amp; 0.9 \end{bmatrix}<br>
+$$</p>
+<ul>
+<li>列数是专家数，行数是Token数。这里有2个专家 3个token。</li>
+</ul>
+<p><strong>TC：按行进行 Top-K</strong>:这里是对矩阵的每一行做 Top-K。</p>
+<p><strong>EC：按列进行 Top-K</strong>：对矩阵的每一列做 Top-K。</p>
+<blockquote>
+<p>专家来选Token，<strong>因此EC方便控制每个专家使用多少Token。</strong></p>
+</blockquote>
+<p>主流得Moe 都使用得 TC。</p>
+<p>为什么，不使用EC呢？因为EC确保了专家得负载均很，但是T<strong>oken侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。</strong></p>
+<p>［原图未公开］</p>
+<hr>
+<h4 id="Hash路由">Hash路由</h4>
+<p>除了可学习的路由，还有这么一种方式，是通过的<strong>计算输入向量的Hash值来确认分配到某个专家的。</strong></p>
+<blockquote>
+<p>语义相近的Token在空间中的分布是相近的。</p>
+</blockquote>
+<p>并且，<strong>天然具备较好的负载均衡和低开销实现。</strong>，但是在精细化分工和语义灵活性上不好。</p>
+<p>［原图未公开］</p>
+<hr>
+<h3 id="负载均衡">负载均衡</h3>
+<p>Router 是通过训练学习出来的，它并不会<strong>天然保证每个专家收到相同数量的 Token。</strong></p>
+<p>不均衡的分配<strong>会有下面的几个问题。</strong></p>
+<ul>
+<li>
+<p><strong>专家计算负载不均衡</strong></p>
+</li>
+<li>
+<p><strong>GPU 资源利用率下降</strong></p>
+<p>如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。</p>
+</li>
+<li>
+<p><strong>Expert Capacity 溢出</strong></p>
+<p>有些 MoE 会为每个专家设置最大 Token 容量。</p>
+</li>
+</ul>
+<h4 id="Auxiliary-Load-Balancing-Loss">Auxiliary Load Balancing Loss</h4>
+<p>$$</p>
+<p>\boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i }<br>
+$$</p>
+<ul>
+<li>
+<p>$f_i = 分配该专家的Token数/总Token数$ 这是当前专家获得的Token在所有的Token的占比。</p>
+</li>
+<li>
+<p>$ P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} $</p>
+<p>这个是 专家i在整个batch中收到的平均路由概率。</p>
+<p>专家在每个Token的时候，都会有一个被选择的概率，这个就是<strong>将这些概率全部加起来然后取平均。</strong></p>
+</li>
+</ul>
+<p>这里<strong>第一个 $f_i$ 是没有梯度的</strong>，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。</p>
+<p>这个损失项是 <strong>主要惩罚的是这两个都变大</strong>的情况，此时<strong>专家负载会过度集中。</strong></p>
+<p>训练时：<br>
+$$<br>
+\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }<br>
+$$</p>
+<blockquote>
+<p>在deepseek中还有一个<strong>辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。</strong></p>
+<p>这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。</p>
+<p>这个是利用一个可学习的<strong>专家级别的偏置项</strong>，用来调整<strong>路由分数</strong>的。<br>
+$$<br>
+s_{t,i}=u_{t,i}+b_i<br>
+$$</p>
+<ul>
+<li>$u_{t,i}$：原始路由分数。</li>
+<li>$b_i$：专家 $i$​ 的动态偏置。</li>
+</ul>
+<p>如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置</p>
+<p><strong>偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。</strong></p>
+</blockquote>
+<h4 id="Expert-Capacity">Expert Capacity</h4>
+<p>这个方式，是为每个专家在一个batch中固定上限的Token数目。</p>
+<p>比如在一个batch中，最多只能接受200个token，<strong>多出来的就需要处理。</strong></p>
+<ul>
+<li>Dropping：<strong>丢弃超出容量的 Token</strong>，或者让它们走<strong>残差路径</strong>。</li>
+<li>Rerouting：<strong>尝试分配给其他专家。</strong></li>
+<li>Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。</li>
+</ul>
+<hr>
+<h3 id="DeepseekMoE（V3）">DeepseekMoE（V3）</h3>
+<p>DeepSeekMoE是一种创新的专家混合模型，其目标是实现<strong>极致的专家专业化</strong>，以解决传统MoE模型中存在的<strong>知识混合</strong>和<strong>知识重复</strong>问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。</p>
+<ul>
+<li>
+<p><strong>知识混合</strong>：**分配给某个专家的token可能多样化即涵盖多种不同类型的知识。**就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。</p>
+</li>
+<li>
+<p><strong>知识重复</strong>：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。</p>
+</li>
+</ul>
+<p>［原图未公开］</p>
+<ul>
+<li>
+<p><strong>细粒度专家分割</strong></p>
+<p>在保持总模型参数不变的情况下，**减少每个专家的参数，增加专家数量。**每个专家的分工会更加明细。</p>
+</li>
+<li>
+<p><strong>保持计算成本恒定的激活策略</strong></p>
+<p>同时，专家更小的话，<strong>激活的数量会增加。</strong> 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。</p>
+<p>同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。</p>
+</li>
+<li>
+<p><strong>共享专家</strong></p>
+<p>在细分的专家外，添加一些常存的共享专家。<strong>所有的Token都会经过。</strong></p>
+<blockquote>
+<p>当共享专家和激活的领域化专家保持<strong>大约1:3的比例时</strong>，在基准任务上效果最好。</p>
+</blockquote>
+</li>
+</ul>
+<p>并且， 在<strong>负载均衡方面还有一个Loss影响深刻。</strong></p>
+<p>如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。</p>
+<p>在训练的时候，<strong>浅层的Moe会出现梯度突变，训练不是很稳定情况。</strong></p>
+<p>所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。</p>
+<hr>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/notes/mhc/" rel="prev" title="mHC">
+                  <i class="fa fa-angle-left"></i> mHC
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">John Doe</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

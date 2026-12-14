@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"uphome.github.io","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":2,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="Neo4J  这个主要是用于进行Graph RAG的构建，是将现实中的实体以及相互之间的实体进行可视化的重要工具。 知识图谱的技术支持，图数据库。  知识图谱（Knowledge Graph, KG） 源于自然语言理解，其目标是用一种结构化的方式，来描述现实世界中的实体及其相互关系。   节点（Nodes）：代表现实世界中的**“实体”（Entities）**，例如一个人、一部电影、一家公司或一个">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Neo4j 简单应用">
+<meta property="og:url" content="https://uphome.github.io/notes/neo4j/index.html">
+<meta property="og:site_name" content="学习笔记">
+<meta property="og:description" content="Neo4J  这个主要是用于进行Graph RAG的构建，是将现实中的实体以及相互之间的实体进行可视化的重要工具。 知识图谱的技术支持，图数据库。  知识图谱（Knowledge Graph, KG） 源于自然语言理解，其目标是用一种结构化的方式，来描述现实世界中的实体及其相互关系。   节点（Nodes）：代表现实世界中的**“实体”（Entities）**，例如一个人、一部电影、一家公司或一个">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-06-11T12:55:35.000Z">
+<meta property="article:modified_time" content="2026-12-14T07:57:38.721Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://uphome.github.io/notes/neo4j/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://uphome.github.io/notes/neo4j/","path":"notes/neo4j/","title":"Neo4j 简单应用"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Neo4j 简单应用 | 学习笔记</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">学习笔记</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">Neo4J</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="nav-text">核心概念</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A2%9E%E5%88%A0%E6%94%B9%E6%9F%A5"><span class="nav-text">增删改查</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%88%9B%E5%BB%BA%E8%8A%82%E7%82%B9"><span class="nav-text">创建节点</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%88%9B%E5%BB%BA%E5%85%B3%E7%B3%BB"><span class="nav-text">创建关系</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%8A%82%E7%82%B9%E6%9F%A5%E6%89%BE"><span class="nav-text">节点查找</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%9D%A1%E4%BB%B6%E6%9F%A5%E8%AF%A2"><span class="nav-text">条件查询</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%85%B3%E8%81%94%E6%9F%A5%E8%AF%A2"><span class="nav-text">关联查询</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%9F%A5%E8%AF%A2%E5%B9%B6%E5%88%9B%E5%BB%BA"><span class="nav-text">查询并创建</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%8E%92%E5%BA%8F"><span class="nav-text">排序</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%9B%B4%E6%96%B0"><span class="nav-text">更新</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%88%A0%E9%99%A4"><span class="nav-text">删除</span></a></li></ol></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description">编程、算法与机器学习的公开笔记</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">13</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/neo4j/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Neo4j 简单应用 | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Neo4j 简单应用
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-06-11 20:55:35" itemprop="dateCreated datePublished" datetime="2026-06-11T20:55:35+08:00">2026-06-11</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Agent-%E4%B8%8E-RAG/" itemprop="url" rel="index"><span itemprop="name">Agent 与 RAG</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1>Neo4J</h1>
+<blockquote>
+<p>这个主要是用于进行Graph RAG的构建，是将现实中的实体以及相互之间的实体进行可视化的重要工具。</p>
+<p>知识图谱的技术支持，图数据库。</p>
+</blockquote>
+<p><strong>知识图谱（Knowledge Graph, KG）</strong> 源于自然语言理解，其目标是用<strong>一种结构化</strong>的方式，来描述<strong>现实世界中的实体及其相互关系</strong>。</p>
+<ul>
+<li>
+<p><strong>节点（Nodes）</strong>：代表现实世界中的**“实体”（Entities）**，例如一个人、一部电影、一家公司或一个具体概念。</p>
+</li>
+<li>
+<p><strong>边（Edges）</strong>：代表实体与实体之间的**“关系”（Relations）**。</p>
+</li>
+</ul>
+<p>这些元素共同构成了一个庞大的语义网络，其基本结构可以表示为 <strong>（实体）- [关系] -&gt; （实体）</strong> 的三元组（Triples）。</p>
+<hr>
+<p>知识图谱并非是一个孤立的学术概念。它在需要<strong>深度结合领域知识的场景中</strong>有广泛且深入的应用。</p>
+<ul>
+<li>
+<p><strong>智能诊断以及运维</strong></p>
+<p>将设备的各种“故障现象”、“故障原因”、“解决方案”和“所需零件”构建成知识图谱。一个故障现象可以直接根据关系找到故障原因。</p>
+</li>
+<li>
+<p><strong>医疗辅助诊断</strong></p>
+<p>医疗领域知识繁杂，可以通过构建“病症”、“疾病”、“检查项目”、“治疗方案”、“药品”之间的关系图谱。</p>
+</li>
+</ul>
+<blockquote>
+<p>这个在极其垂直领域内比传统RAG好用。比泛用的语言大模型好用。因为外加了一个知识库。</p>
+</blockquote>
+<hr>
+<p>传统的知识图谱构建过程主要依赖于<strong>两项关键的 NLP 技术：</strong></p>
+<ol>
+<li><strong>命名实体识别 (Named Entity Recognition, NER)</strong>：从文本中识别并抽取出<strong>特定类别的实体</strong>。这些被抽取的实体将成为知识图谱中的 <strong>节点</strong>。</li>
+<li><strong>关系抽取 (Relation Extraction, RE)</strong>：在识别出实体的基础上，进一步判断实体与实体之间存在何种<strong>语义关系</strong>。这个关系将成为连接两个节点的 <strong>边</strong>。</li>
+</ol>
+<blockquote>
+<p>LLM是NLP的一个子集。</p>
+<p>NLP可解释，能针对特定的任务使用特定的算法。LLM属于通用模型，但是其知识是无法进行实时更新的。</p>
+</blockquote>
+<blockquote>
+<p>使用LLM进行提取的话，这两步极其耗费Token。</p>
+</blockquote>
+<hr>
+<p><strong>知识图谱需要专门的数据库进行存储和查询</strong>，这类数据库被称为 <strong>图数据库 (Graph Database)</strong>。其中，与传统的关系型数据库（如 MySQL）相比，图数据库的优势在于其对**“关系”的查询性能**。对于需要进行多层关系遍历的复杂查询（例如，查询“我朋友的朋友”），图数据库的效果远超关系型数据库。</p>
+<p><strong>Neo4j</strong> 就是目前比较流行的一款开源图数据库。</p>
+<h3 id="核心概念">核心概念</h3>
+<ul>
+<li>
+<p><strong>节点 (Node)</strong>：节点是图中的基本数据单元，用于表示现实世界中的实体</p>
+</li>
+<li>
+<p><strong>标签 (Label)</strong>：用于为节点分类或打上“类型”标记。一个节点可以拥有一个或多个标签。</p>
+</li>
+<li>
+<p><strong>关系 (Relationship)</strong>：它以一种<strong>富有表现力的方式</strong>连接两个节点。</p>
+<p>关系还有三个属性。</p>
+<ul>
+<li><strong>有方向</strong>：关系总是从一个“起始节点”指向一个“结束节点”。</li>
+<li><strong>有类型</strong>：每个关系都是有<strong>类型</strong>的。是用来描述连接的性质的。</li>
+<li><strong>有属性</strong>：这是指的是这个关系的相关信息。这个信息可以是这个关系的<strong>建立时间</strong>以及<strong>结束时间</strong>之类的。</li>
+</ul>
+</li>
+<li>
+<p><strong>属性 (Property)</strong>：属性是以键值对（Key-Value）形式存储在节点和关系上的详细信息。</p>
+</li>
+</ul>
+<p>&lt;!–code￼0–&gt;</p>
+<blockquote>
+<p>在上图中，<code>Alice</code> 和 <code>Bob</code> 是 <strong>节点</strong>，<code>:Person</code> 是 <strong>标签</strong>，<code>{name: 'Alice'}</code> 是 <strong>属性</strong>，<code>KNOWS</code> 则是连接它们的 <strong>关系</strong> 类型，而 <code>{since: 2020}</code> 是这段关系上的 <strong>属性</strong>。</p>
+</blockquote>
+<h3 id="增删改查">增删改查</h3>
+<p>数据库操作的核心无外乎<strong>增删查改（CRUD）</strong>，这个数据库的操作语言是<strong>Cypher</strong>。</p>
+<blockquote>
+<p>Cypher 是 Neo4j 的声明式图形查询语言，它的语法灵感来源于 SQL，但针对图的特性进行了优化。</p>
+</blockquote>
+<h4 id="创建节点">创建节点</h4>
+<p>创建节点的<strong>基本语法</strong>是 <strong><code>CREATE (变量:标签 {属性: 值})</code></strong>。</p>
+<ul>
+<li><strong>变量 (Variable)</strong>: 如 <code>pork</code>，是一个临时名称，用于在同一条语句中引用该节点。如果后续不需要引用，可以省略。</li>
+<li><strong>标签 (Label)</strong>: 如 <code>Ingredient</code>，用于对节点进行<strong>分类</strong>。</li>
+<li><strong>属性 (Properties)</strong>: 一个包含键值对的 map/字典，用于<strong>描述节点的具体信息</strong>。</li>
+</ul>
+<p>&lt;!–code￼1–&gt;</p>
+<p>创建一个变量名为 pork ，类别是Ingredient ，属性 name:‘猪肉’, category:‘肉类’, origin:‘杭州’ 的节点。</p>
+<p>&lt;!–code￼2–&gt;</p>
+<p>在创建节点后，使用 <code>RETURN</code> 子句立即<strong>将其返回。<strong>这对于</strong>调试或确认节点是否按预期创建非常有用。</strong></p>
+<p>［原图未公开］</p>
+<p>我们可以看见<strong>每个节点在Neo4J内部存储的结构以及信息。</strong></p>
+<ul>
+<li><strong>&lt;id&gt;</strong>:在内部独一无二的标识符。</li>
+<li><strong>Key-Value 结构</strong>：右侧的 “Key” 和 “Value” 两列展示了节点属性是以键值对的形式存储的。</li>
+<li><strong>自定义属性</strong>：<code>name</code>、<code>category</code>、<code>origin</code> 三个字段的值与前面 <code>CREATE</code> 语句中设定的值完全一致。</li>
+</ul>
+<hr>
+<h4 id="创建关系">创建关系</h4>
+<p>基本语法是： <code>(节点A)-[关系变量:关系类型 {属性}]-&gt;(节点B)</code></p>
+<p>&lt;!–code￼3–&gt;</p>
+<ul>
+<li>起点：<code>d1</code> (鱼香肉丝)</li>
+<li>终点：<code>rousi</code> (猪里脊)</li>
+<li>关系类型：<code>包含</code></li>
+<li>方向：从菜品指向食材</li>
+<li>属性：<code>amount: '250g'</code>，表示该菜品使用了 250 克该食材</li>
+</ul>
+<hr>
+<p>同时还能全部组合在一条语句中实现<strong>批量执行语句。</strong></p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>上面的还同时包含了<strong>正向与反向</strong>关系，同时，<strong>关系的变量名以及属性都可以不用写的。</strong></p>
+<p>对于<strong>这种多批次执行所有操作在一个事务中完成，要么全部成功，要么全部失败，保证了数据一致性。</strong></p>
+<hr>
+<h4 id="节点查找">节点查找</h4>
+<p>查询<strong>任意节点</strong></p>
+<p>&lt;!–code￼5–&gt;</p>
+<p>之所以要加LIMIT 25 限制数据量是因为 Neo4j是生产环境中的数据库。可能有数万条或者几十万条数据。需要限制。</p>
+<p>&lt;!–code￼6–&gt;</p>
+<h4 id="条件查询">条件查询</h4>
+<p><code>WHERE</code> 子句对 <code>MATCH</code> 找到的节点/关系进一步过滤，支持比标签+属性简写<strong>更丰富的逻辑判断。</strong></p>
+<p>&lt;!–code￼7–&gt;</p>
+<ul>
+<li><code>MATCH (n:Ingredient)</code> 先找出<strong>所有标签为 <code>Ingredient</code> 的节点。</strong></li>
+<li><code>WHERE n.name IN ['猪里脊','鸡蛋']</code> 进一步筛选，<strong>要求 <code>n.name</code> 属性的值必须在给定的列表中。</strong></li>
+</ul>
+<p>还能通过<strong>逻辑符号（AND OR）实现符合条件查询。</strong></p>
+<p>&lt;!–code￼8–&gt;</p>
+<ul>
+<li><code>AND</code> 要求两个条件<strong>同时满足</strong>。<code>OR</code>只用满足一个。</li>
+</ul>
+<p>前面的 <code>RETURN n；</code>会返回整个节点对象，但是。平常使用并不需要这么多的信息。</p>
+<p><strong>我们可以只返回节点的特定属性，并使用AS作为返回的列起别名。</strong></p>
+<p>&lt;!–code￼9–&gt;</p>
+<h4 id="关联查询">关联查询</h4>
+<p>图数据库最强大的地方是<strong>节点的关系的查询。</strong></p>
+<p>&lt;!–code￼10–&gt;</p>
+<blockquote>
+<p><code>collect()</code> 是一个聚合函数，可以将匹配到的多个同类结果（这里是食材名称 <code>i.name</code>）收集到一个列表中。</p>
+</blockquote>
+<h4 id="查询并创建">查询并创建</h4>
+<p>在实际应用中，<strong>一个常见的操作是先找到图中已经存在的节点，然后为它们添加新的关系。<strong>这可以通过组合</strong>使用 <code>MATCH</code> 和 <code>CREATE</code> 来实现。</strong></p>
+<p>&lt;!–code￼11–&gt;</p>
+<blockquote>
+<p>上面的操作 我们可以注意到 起的变量名非常随意。</p>
+<p>事实上这个 变量名是临时的、自定义的，<strong>只在当前查询中有效</strong>，作用是让你能引用匹配到的图元素进行后续操作（如创建关系、返回、过滤等）。</p>
+<p>只要在一个语句里前后一致即可，<strong>无需与数据库里的任何东西“对上”。</strong></p>
+</blockquote>
+<h4 id="排序">排序</h4>
+<p>可以使用 <code>ORDER BY</code> 子句对返回的结果进行排序**。默认是升序 (<code>ASC</code>)，也可以指定为降序 (<code>DESC</code>)。**</p>
+<p>&lt;!–code￼12–&gt;</p>
+<hr>
+<h4 id="更新">更新</h4>
+<p>cypher支持对于使用<code>set</code>来给<strong>已经找到的节点和关系修改属性</strong>。</p>
+<p>&lt;!–code￼13–&gt;</p>
+<p>给匹配到的节点，<strong>更换其属性。</strong></p>
+<p>如果，查找的节点在MERGE中并没有的话，使用上面的语句可能会报错。因此我们可以使用 <code>MERGE</code>来专门解决**“有则更新，没有则创建“**的场景，来避免重复插入相同的节点或关系。</p>
+<p>&lt;!–code￼14–&gt;</p>
+<p><code>coalesce(property, defaultValue)</code> 会先看属性 <code>property</code> 是否为 <code>null</code>：</p>
+<ul>
+<li>如果属性有值，直接返回那个值；</li>
+<li>如果<strong>属性不存在（即 <code>null</code>）</strong>，就返回后面的<strong>默认值 <code>defaultValue</code>。</strong></li>
+</ul>
+<hr>
+<h4 id="删除">删除</h4>
+<p>对于数据库来说删除也是很重要的。</p>
+<p><code>REMOVE</code> 用来<strong>把节点或关系上的某个属性彻底去掉</strong>，相当于 <code>SET</code> 的反向操作。<strong>它不能删除节点或关系本身，只能删属性。</strong></p>
+<p>&lt;!–code￼15–&gt;</p>
+<p>如果，需要<strong>删除某个节点和关系</strong>的话，需要使用<code>DELETE</code>。</p>
+<p>&lt;!–code￼16–&gt;</p>
+<ul>
+<li><code>(i)-[r]-()</code> 匹配“大蒜”节点上<strong>任意方向</strong>的所有关系。</li>
+<li><code>DELETE r, i</code> <strong>一次性把匹配到的关系 <code>r</code> 和节点 <code>i</code> 都删掉。</strong></li>
+</ul>
+<blockquote>
+<p><strong>Neo4j 不允许删除一个还连着关系的节点。</strong><br>
+如果节点还有任何关系存在，直接 <code>DELETE</code> 该节点会报错。</p>
+</blockquote>
+<p>还能使用 <code>DETACH DELETE</code> ，它会自动<strong>先删除该节点上所有相连的关系，再删除节点本身</strong>。</p>
+<p>&lt;!–code￼17–&gt;</p>
+<blockquote>
+<p>上面的是标准做法。</p>
+</blockquote>
+<p>每个节点都有一个iD，我们能够获得节点的ID,<strong>并进行精确定位并删除某个节点。</strong></p>
+<p>&lt;!–code￼18–&gt;</p>
+<blockquote>
+<p>注意，<strong>这个ID在不同的时间节点可能会被重用。</strong></p>
+<p><strong>ID 本身确实是独一无二的，但这个“独一无二”只限于同一时间点。</strong> 当一个节点被物理删除后，它占用的内部 ID 就会被释放，未来新建节点时，这个 ID 可能会被再次分配出去。所以，它并不是“永久、全局、永不重复”的。</p>
+</blockquote>
+<p>然后就是<strong>删库跑路</strong>之类的了。</p>
+<p>&lt;!–code￼19–&gt;</p>
+<p>但是，在真实的环境中，<strong>物理删除（硬删除）风险很高</strong>。所以真实的更常见的做法是<strong>软删除</strong>，不真正的移除数据，<strong>而是打一个”已删除“的标记。</strong></p>
+<p>&lt;!–code￼20–&gt;</p>
+<blockquote>
+<p>这种并不是数据库自带的，而是每个节点自己带有一个属性。<strong>通过设定属性的值，来实现软删除。</strong></p>
+</blockquote>
+<p>&lt;!–code￼21–&gt;</p>
+<p>这样，<strong>被软删除的节点就不会出现在正常业务结果中，但数据仍然保留在数据库里</strong>，随时可以恢复（只需将 <code>is_active</code> 改回 <code>true</code>）或用于审计。</p>
+<blockquote>
+<p><strong>软删除是生产环境下的安全实践</strong>，它把“删除”从物理破坏降级为逻辑隐藏，极大地提高了容错性。</p>
+</blockquote>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/notes/hello-rag/" rel="prev" title="Hello RAG">
+                  <i class="fa fa-angle-left"></i> Hello RAG
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/notes/hello-langchain-graph/" rel="next" title="Hello LangChain &#x2F; LangGraph">
+                  Hello LangChain / LangGraph <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">John Doe</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

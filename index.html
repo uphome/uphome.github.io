@@ -97,7 +97,7 @@
 
 
 <nav class="site-nav">
-  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
       <li class="menu-item menu-item-search">
         <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
         </a>
@@ -161,12 +161,17 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">2</span>
+          <span class="site-state-item-count">13</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
       <div class="site-state-item site-state-tags">
-        <span class="site-state-item-count">3</span>
+        <span class="site-state-item-count">1</span>
         <span class="site-state-item-name">标签</span>
       </div>
   </nav>
@@ -192,7 +197,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/asio-network-programming/">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/moe/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/images/avatar.gif">
@@ -210,7 +215,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/notes/asio-network-programming/" class="post-title-link" itemprop="url">C++ asio 网络编程</a>
+          <a href="/notes/moe/" class="post-title-link" itemprop="url">MoE（混合专家）</a>
         </h2>
 
         <div class="post-meta-container">
@@ -220,9 +225,24 @@
         <i class="far fa-calendar"></i>
       </span>
       <span class="post-meta-item-text">发表于</span>
-      
 
-      <time title="创建时间：2026-12-14 08:00:00 / 修改时间：11:55:59" itemprop="dateCreated datePublished" datetime="2026-12-14T08:00:00+08:00">2026-12-14</time>
+      <time title="创建时间：2026-12-01 21:57:14" itemprop="dateCreated datePublished" datetime="2026-12-01T21:57:14+08:00">2026-12-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">模型架构</span></a>
+        </span>
     </span>
 
   
@@ -235,385 +255,161 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <blockquote>
-<p>参考资料：1. <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1jm4y1r7AY?spm_id_from=333.788.videopod.sections&amp;vd_source=d12ac00d397dc0290b6207226dc53f01">C++ asio网络编程b 站</a> 2.<a target="_blank" rel="noopener" href="https://www.boost.org/doc/libs/1_84_0/doc/html/boost_asio.html">Boost 官方教程</a> 3.<a target="_blank" rel="noopener" href="https://mmoaay.gitbooks.io/boost-asio-cpp-network-programming-chinese/content/">Gitbook-Asio </a></p>
-<p>这是第一次接触网络编程，慢慢来。自己边写边记录。</p>
-<p>Boost版本：<strong>1_88_0</strong></p>
-<p>感觉不是很有必要记录呀</p>
-</blockquote>
-<p><strong>Boost</strong> 是一个广泛使用的、高质量的 <strong>C++ 第三方库集合</strong>，由 C++ 社区开发者共同维护。其中<strong>Asio</strong>库是用于网络与 I/O 异步编程（类似标准库的<code>std::net</code>，但更成熟）。</p>
+          <h1>MoE 混合专家模型</h1>
+<p>MoE是一种稀疏激活架构，其基本思想是将 Transformer 中<strong>原本的单一FFN 替换为多个并行的专家网络（Experts）</strong>，并引入<strong>一个路由器</strong>来决定每个输入 token 应该由哪些专家进行处理。</p>
+<p>在一次前向传播过程中，每个 token 通常只会<strong>激活少量专家（如 Top-1 或 Top-2）</strong>，其余专家保持不参与计算。</p>
+<p>因此，虽然整个模型拥有庞大的参数规模，但<strong>每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低</strong>的特点。<br>
+$$<br>
+y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)<br>
+$$</p>
+<ul>
+<li>$G_i(x)$: 门控函数给第$i$个专家分配的权重，一般都是被softmax的。</li>
+<li>$E_i(x)$: 第$ i $个专家网络的输出。</li>
+<li>$\mathcal{T}$:这是被激活的专家集合。</li>
+</ul>
+<p><strong>Tips</strong>：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC…）形式，<strong>而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择</strong>。</p>
+<p>［原图未公开］</p>
+<p><strong>Tips</strong>：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为<strong>一种由条件计算引入的优化不一致性问题。</strong></p>
 <hr>
-<h2 id="重要组件">重要组件</h2>
-<ul>
-<li>
-<p><strong><code>asio：：io_context</code></strong></p>
-<ul>
-<li>
-<p>Asio库的核心调度器，管理所有I/O操作的异步队列。</p>
-</li>
-<li>
-<p>同步操作中虽不显式运行<code>run()</code>，但仍需作为资源管理器存在</p>
-</li>
-</ul>
-</li>
-<li>
-<p><strong><code>asio::ip::tcp::endpoint</code></strong></p>
-<ul>
-<li>这个封装了 <strong>IP 地址</strong> 和 <strong>端口号</strong>。</li>
-</ul>
-</li>
-<li>
-<p><strong><code>asio::ip::tcp::acceptor</code></strong></p>
-<ul>
-<li>
-<p>相当于服务器的<strong>门卫</strong>。</p>
-</li>
-<li>
-<p><strong>监听端口</strong>。绑定到指定的 IP 地址和端口，持续监听客户端的连接请求。</p>
-</li>
-<li>
-<p><strong>接受连接</strong>。通过同步方法 <code>accept()</code> 或异步方法 <code>async_accept()</code> 接收客户端连接</p>
-</li>
-<li>
-<p><strong>接受连接后创建socket</strong>，用于与客户端进行数据交换。</p>
-</li>
-</ul>
-</li>
-<li>
-<p><strong><code>boost::system::system_error</code></strong></p>
-<ul>
-<li>是一个异常类，专门用于<strong>封装操作系统级别的错误信息</strong>。</li>
-</ul>
-</li>
-<li>
-<p><strong><code>asio::ip::tcp::socket</code></strong></p>
-<ul>
-<li>提供了TCP的套接字服务，负责数据的传输以及连接的建立。</li>
-</ul>
-</li>
-<li>
-<p><strong><code>buffer()</code></strong></p>
-<ul>
-<li>将数据类型转换成可以发送接受的buffer类型.</li>
-<li>我们可以用buffer()函数生成我们要用的缓存存储数据。 比如boost的发送接口send要求的参数为ConstBufferSequence类型</li>
-</ul>
-</li>
-</ul>
-<h2 id="网络基本流程">网络基本流程</h2>
-<p>分成<strong>服务器</strong>和<strong>客户端</strong>。</p>
-<p><em>原笔记中的配图暂未公开。</em></p>
-<ul>
-<li>服务端bind 需要绑定本机的ip和端口</li>
-<li>服务端在接受的时候之所以会另外创建套接字，因为<strong>一个服务端会有多个客户端</strong>。</li>
-</ul>
-<h2 id="终端节点">终端节点</h2>
-<p>用来通讯的端对端的节点。<strong>是socket进行来连接和发送的工具。</strong></p>
-<p>&lt;!–code￼0–&gt;</p>
-<h2 id="创建scoket">创建scoket</h2>
-<p>分成四步：创建上下文iocontext，选择协议，生成socket，打开socket。</p>
-<ul>
-<li>boost的asio的所有服务是通过上下文来通信的。</li>
-<li>socket分成客户端的，还有服务器端的。</li>
-</ul>
-<p>&lt;!–code￼1–&gt;</p>
-<h2 id="acceptor绑定端口">acceptor绑定端口</h2>
-<p><code>acceptor</code>相当于<strong>服务器上</strong>的一个“门卫”，<strong>负责等待客户端的连接</strong>，并在连接到达时创建一个新的套接字（socket）来与客户端进行通信。</p>
-<p>&lt;!–code￼2–&gt;</p>
-<p>生成的acceptor与相应的端口绑定，绑定之后，这个acceptor只接受从这个绑定的端口传进来的信号。</p>
-<p>&lt;!–code￼3–&gt;</p>
-<h2 id="客户端连接端点">客户端连接端点</h2>
-<p>客户端连接服务器指定的端点。还有域名解析。</p>
-<h4 id="域名解析">域名解析</h4>
-<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1uL4y1B7aE/?spm_id_from=333.337.search-card.all.click&amp;vd_source=d12ac00d397dc0290b6207226dc53f01">DNS域名解析过程_哔哩哔哩_</a></p>
-<ul>
-<li><strong>域名给人看的，ip地址给机器看的</strong>。</li>
-<li>DNS服务器会从根服务器<strong>一级一级</strong>问过来。</li>
-<li>服务器<strong>只指路，不带路</strong>。</li>
-</ul>
-<p><em>原笔记中的配图暂未公开。</em></p>
-<p>&lt;!–code￼4–&gt;</p>
-<h2 id="服务器端接受连接">服务器端接受连接</h2>
-<p>&lt;!–code￼5–&gt;</p>
-<h2 id="Buffer">Buffer</h2>
-<p>这是一种用于<strong>接受发送数据</strong>的结构。如果用数组或者vector这种连续的空间会造成<strong>内存空间碎片</strong>（会导致小部分空间用不上？从而导致空间利用率不高）。</p>
+<h3 id="路由器">路由器</h3>
+<p>这个就是一层<strong>线性层</strong>，<strong>输入是Token，输出就是每个专家的Logits。</strong><br>
+$$<br>
+\boxed{z_t=W_rx_t}<br>
+$$<br>
+然后通过<strong>softmax转换概率</strong>，最后选取 Top-K 个的专家。</p>
 <blockquote>
-<p>boost::asio提供了asio::mutable_buffer 和 asio::const_buffer这两个结构，他们是<strong>一段连续的空间</strong>，<strong>首字节存储了后续数据的长度</strong>。<br>
-asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffer</strong>用于读服务。用户直接用不了这个。</p>
-<p>buffer也有可能不是连续的，是封装了指向内存的指针和该内存块的大小。</p>
+<p>如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。</p>
 </blockquote>
-<p>asio提出了<strong>MutableBufferSequence和ConstBufferSequence</strong>概念，他们是由多个asio::mutable_buffer和asio::const_buffer组成的。</p>
-<p>可以理解为MutableBufferSequence的数据结构为**<code>std::vector&lt;asio::mutable_buffer&gt;</code>**。这就将离散的空间组合起来了，增大了内存利用率。</p>
-<p><strong>vector存放的对象包括一个指向buffer的指针以及每个buffer的大小。</strong></p>
-<p>&lt;!–code￼6–&gt;</p>
-<p><em>原笔记中的配图暂未公开。</em></p>
-<p>用户使用的是一个<strong>buffer()函数</strong>来使用这个结构。</p>
-<p>将<strong>现有内存区域</strong>封装成 Asio 能够识别的<strong>缓冲区描述符</strong>。</p>
+<p>路由完成后，系统会把分配给同一个专家的 Token 聚集起来，<strong>批量送入对应 FFN。</strong></p>
 <blockquote>
-<p>如果传递给buffer()的参数是一个<strong>只读</strong>类型，则函数返回<strong>asio::const_buffers_1</strong> 类型对象。 如果传递给buffer()的参数是一个<strong>可写</strong>类型，则返回<strong>asio::mutable_buffers_1</strong> 类型对象。</p>
+<p>这里是批量选择，批量并行计算的。</p>
 </blockquote>
+<p><strong>一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。</strong></p>
+<p>这也是为什么 MoE 需要专门设计 **Token Dispatch（分发）和 Combine（结果合并）**机制。</p>
+<blockquote>
+<p>后续学习这个哈。</p>
+</blockquote>
+<h4 id="TC-EC">TC EC</h4>
+<p>这里还有一个知识点，路由层有两种方式。 分别是 <strong>TC（Token Choice）</strong>  和  <strong>EC（Expert Choice）</strong>。</p>
+<p>一个是从Token的视角来选 专家，一个是从专家的视角来选Token。</p>
+<p><strong>TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。</strong></p>
+<p>例如：<br>
+$$<br>
+S= \begin{bmatrix} 0.9 &amp; 0.2\ 0.8 &amp; 0.7\ 0.3 &amp; 0.9 \end{bmatrix}<br>
+$$</p>
 <ul>
-<li>我们可以用buffer()函数生成我们要用的缓存存储数据。 比如boost的发送接口send要求的参数为ConstBufferSequence类型</li>
+<li>列数是专家数，行数是Token数。这里有2个专家 3个token。</li>
 </ul>
-<p>&lt;!–code￼7–&gt;</p>
-<h4 id="unique-ptr">unique_ptr</h4>
-<p><code>std::unique_ptr</code>：是C++11引入的<strong>智能指针</strong>，用于<strong>管理动态分配的对象</strong>，确保在不再需要时<strong>自动释放内存</strong>，从而防止内存泄漏。</p>
-<p>它是<strong>独占所有权</strong>的指针，即同一时间只能有一个<code>unique_ptr</code>指向该对象。</p>
-<p>该指针唯一拥有该数组，不能复制，但可以移动（转移所有权）。</p>
-<p>可以通过<code>buf.get()</code>获取<strong>原始指针</strong>。</p>
-<h4 id="static-cast">static_cast&lt;&gt;</h4>
-<p>这是C++ 中<strong>最常用且最安全的显式类型转换运算符</strong>。用于在兼容类型之间进行转换。它提供了编译时的类型检查。</p>
-<p>&lt;!–code￼8–&gt;</p>
-<h4 id="size-t">size_t</h4>
-<p>是<strong>无符号整数类型</strong>，用于表示对象的**大小（字节数）**或数组的索引。</p>
+<p><strong>TC：按行进行 Top-K</strong>:这里是对矩阵的每一行做 Top-K。</p>
+<p><strong>EC：按列进行 Top-K</strong>：对矩阵的每一列做 Top-K。</p>
+<blockquote>
+<p>专家来选Token，<strong>因此EC方便控制每个专家使用多少Token。</strong></p>
+</blockquote>
+<p>主流得Moe 都使用得 TC。</p>
+<p>为什么，不使用EC呢？因为EC确保了专家得负载均很，但是T<strong>oken侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。</strong></p>
+<p>［原图未公开］</p>
 <hr>
-<h2 id="同步读写接口">同步读写接口</h2>
-<h3 id="写">写</h3>
-<h4 id="write-some">write_some</h4>
-<p>write_some可以每次向<strong>指定的空间写入固定的字节数</strong>，如果写缓冲区满了，就只写一部分，返回写入的字节数。</p>
-<p>&lt;!–code￼9–&gt;</p>
-<ul>
-<li>
-<p>这是<strong>同步写入循环</strong>。它处理了网络编程中**常见的&quot;部分写入&quot;**问题，即单次写操作可能无法发送全部数据的情况。</p>
-</li>
-<li>
-<p><code>buf.data()</code>: 缓冲区起始地址</p>
-</li>
-<li>
-<p><code>buf.data() + total_bytes_written</code>: 当前写入位置</p>
-</li>
-<li>
-<p><code>buf.length() - total_bytes_written</code>: 剩余待发送字节数</p>
-</li>
-<li>
-<p>为什么需要这种循环？</p>
-</li>
-</ul>
-<ol>
-<li>
-<p><strong>TCP 流协议特性</strong>：</p>
-<ul>
-<li>TCP 是<strong>流式协议</strong>，不保证单次写操作发送全部数据。</li>
-<li>发送量受多种因素影响：
-<ul>
-<li>操作系统发送缓冲区大小</li>
-<li>网络拥塞状况</li>
-<li>滑动窗口控制</li>
-</ul>
-</li>
-</ul>
-</li>
-<li>
-<p><strong>部分写入常见场景</strong>：</p>
-<table>
-<thead>
-<tr>
-<th style="text-align:left">场景</th>
-<th style="text-align:center">原因</th>
-<th style="text-align:left">典型表现</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align:left">高负载网络</td>
-<td style="text-align:center">路由器拥塞</td>
-<td style="text-align:left">小批量分段发送</td>
-</tr>
-<tr>
-<td style="text-align:left">大缓冲区</td>
-<td style="text-align:center">超过内核缓冲区</td>
-<td style="text-align:left">分批发送</td>
-</tr>
-<tr>
-<td style="text-align:left">非阻塞socket</td>
-<td style="text-align:center">立即返回可用量</td>
-<td style="text-align:left">部分发送</td>
-</tr>
-<tr>
-<td style="text-align:left">慢速接收方</td>
-<td style="text-align:center">TCP 流控制</td>
-<td style="text-align:left">限制发送速率</td>
-</tr>
-</tbody>
-</table>
-</li>
-</ol>
+<h4 id="Hash路由">Hash路由</h4>
+<p>除了可学习的路由，还有这么一种方式，是通过的<strong>计算输入向量的Hash值来确认分配到某个专家的。</strong></p>
+<blockquote>
+<p>语义相近的Token在空间中的分布是相近的。</p>
+</blockquote>
+<p>并且，<strong>天然具备较好的负载均衡和低开销实现。</strong>，但是在精细化分工和语义灵活性上不好。</p>
+<p>［原图未公开］</p>
 <hr>
-<h4 id="send">send</h4>
-<p>&lt;!–code￼10–&gt;</p>
-<p><code>send</code>函数的作用和特点</p>
+<h3 id="负载均衡">负载均衡</h3>
+<p>Router 是通过训练学习出来的，它并不会<strong>天然保证每个专家收到相同数量的 Token。</strong></p>
+<p>不均衡的分配<strong>会有下面的几个问题。</strong></p>
 <ul>
-<li>函数会阻塞当前线程，直到所有数据被操作系统接收（进入<strong>内核发送缓冲区</strong>），<strong>不是</strong>等待数据到达接收方应用层。 这意味着在数据完全发送或发生错误之前，函数不会返回。</li>
-<li><code>send</code><strong>会尽可能发送所有数据</strong>。它可能不是一次性发送所有数据（底层可能分多次发送），但函数会持续尝试直到所有数据被发送或出错。</li>
+<li>
+<p><strong>专家计算负载不均衡</strong></p>
+</li>
+<li>
+<p><strong>GPU 资源利用率下降</strong></p>
+<p>如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。</p>
+</li>
+<li>
+<p><strong>Expert Capacity 溢出</strong></p>
+<p>有些 MoE 会为每个专家设置最大 Token 容量。</p>
+</li>
+</ul>
+<h4 id="Auxiliary-Load-Balancing-Loss">Auxiliary Load Balancing Loss</h4>
+<p>$$</p>
+<p>\boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i }<br>
+$$</p>
+<ul>
+<li>
+<p>$f_i = 分配该专家的Token数/总Token数$ 这是当前专家获得的Token在所有的Token的占比。</p>
+</li>
+<li>
+<p>$ P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} $</p>
+<p>这个是 专家i在整个batch中收到的平均路由概率。</p>
+<p>专家在每个Token的时候，都会有一个被选择的概率，这个就是<strong>将这些概率全部加起来然后取平均。</strong></p>
+</li>
+</ul>
+<p>这里<strong>第一个 $f_i$ 是没有梯度的</strong>，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。</p>
+<p>这个损失项是 <strong>主要惩罚的是这两个都变大</strong>的情况，此时<strong>专家负载会过度集中。</strong></p>
+<p>训练时：<br>
+$$<br>
+\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }<br>
+$$</p>
+<blockquote>
+<p>在deepseek中还有一个<strong>辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。</strong></p>
+<p>这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。</p>
+<p>这个是利用一个可学习的<strong>专家级别的偏置项</strong>，用来调整<strong>路由分数</strong>的。<br>
+$$<br>
+s_{t,i}=u_{t,i}+b_i<br>
+$$</p>
+<ul>
+<li>$u_{t,i}$：原始路由分数。</li>
+<li>$b_i$：专家 $i$​ 的动态偏置。</li>
+</ul>
+<p>如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置</p>
+<p><strong>偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。</strong></p>
+</blockquote>
+<h4 id="Expert-Capacity">Expert Capacity</h4>
+<p>这个方式，是为每个专家在一个batch中固定上限的Token数目。</p>
+<p>比如在一个batch中，最多只能接受200个token，<strong>多出来的就需要处理。</strong></p>
+<ul>
+<li>Dropping：<strong>丢弃超出容量的 Token</strong>，或者让它们走<strong>残差路径</strong>。</li>
+<li>Rerouting：<strong>尝试分配给其他专家。</strong></li>
+<li>Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。</li>
 </ul>
 <hr>
-<h4 id="write">write</h4>
-<p>&lt;!–code￼11–&gt;</p>
-<p>使用write与使用send在代码上没有多大的不同。==但是原理会有不同吗？==</p>
+<h3 id="DeepseekMoE（V3）">DeepseekMoE（V3）</h3>
+<p>DeepSeekMoE是一种创新的专家混合模型，其目标是实现<strong>极致的专家专业化</strong>，以解决传统MoE模型中存在的<strong>知识混合</strong>和<strong>知识重复</strong>问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。</p>
 <ul>
-<li><code>write()</code>函数会持续发送数据，直到所有数据都被发送完毕或发生错误。</li>
+<li>
+<p><strong>知识混合</strong>：**分配给某个专家的token可能多样化即涵盖多种不同类型的知识。**就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。</p>
+</li>
+<li>
+<p><strong>知识重复</strong>：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。</p>
+</li>
 </ul>
+<p>［原图未公开］</p>
+<ul>
+<li>
+<p><strong>细粒度专家分割</strong></p>
+<p>在保持总模型参数不变的情况下，**减少每个专家的参数，增加专家数量。**每个专家的分工会更加明细。</p>
+</li>
+<li>
+<p><strong>保持计算成本恒定的激活策略</strong></p>
+<p>同时，专家更小的话，<strong>激活的数量会增加。</strong> 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。</p>
+<p>同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。</p>
+</li>
+<li>
+<p><strong>共享专家</strong></p>
+<p>在细分的专家外，添加一些常存的共享专家。<strong>所有的Token都会经过。</strong></p>
 <blockquote>
-<p>系统级的send函数好像不是一次性地发送完。</p>
+<p>当共享专家和激活的领域化专家保持<strong>大约1:3的比例时</strong>，在基准任务上效果最好。</p>
 </blockquote>
+</li>
+</ul>
+<p>并且， 在<strong>负载均衡方面还有一个Loss影响深刻。</strong></p>
+<p>如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。</p>
+<p>在训练的时候，<strong>浅层的Moe会出现梯度突变，训练不是很稳定情况。</strong></p>
+<p>所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。</p>
 <hr>
-<h3 id="读">读</h3>
-<h4 id="read-some">read_some</h4>
-<p>&lt;!–code￼12–&gt;</p>
-<ul>
-<li><code>return std::string(buffer,bytes_read);</code>
-<ul>
-<li><strong><code>std::string(...)</code></strong>：调用<code>std::string</code>类的构造函数。</li>
-<li><strong><code>buffer</code></strong>：源数据缓冲区（<code>char</code>数组）。</li>
-<li><strong><code>bytes_read</code></strong>：要从缓冲区复制的字节数。</li>
-<li>直接复制指定数量的字节，即使数据中包含<code>\0</code>字节。<strong>避免缓冲区溢出</strong>，不会读取超过指定长度的数据</li>
-</ul>
-</li>
-</ul>
-<p>使用上面的函数进行读取，直接调用函数即可。在函数内部进行循环。</p>
-<p>&lt;!–code￼13–&gt;</p>
-<hr>
-<h4 id="receive">receive</h4>
-<p>&lt;!–code￼14–&gt;</p>
-<h4 id="read">read</h4>
-<p>&lt;!–code￼15–&gt;</p>
-<blockquote>
-<p>同样的，分不清receive和read的区别，同上面的send和write一样。前者ai都说能部分读取，后者全部读取。b站又说都能全部读取。==分不清。==</p>
-</blockquote>
-<h2 id="同步读写demo">同步读写demo</h2>
-<h3 id="服务器端">服务器端</h3>
-<p>&lt;!–code￼16–&gt;</p>
-<h3 id="客户端">客户端</h3>
-<p>&lt;!–code￼17–&gt;</p>
-<h3 id="优缺点">优缺点</h3>
-<ul>
-<li>
-<p>同步读写的缺陷在于<strong>读写是阻塞的</strong>，如果客户端对端不发送数据服务器的read操作是<strong>阻塞的</strong>，这将导致<strong>服务器处于阻塞等待状态</strong>。</p>
-</li>
-<li>
-<p>该服务器和客户端为应答式，<strong>实际场景为全双工通信模式</strong>，发送和接收要独立分开。】</p>
-</li>
-<li>
-<p>未考虑粘包问题。</p>
-</li>
-</ul>
-<hr>
-<h2 id="同步异步差别">同步异步差别</h2>
-<blockquote>
-<p>这是ai的回答。</p>
-</blockquote>
-<h3 id="同步模型（Synchronous）">同步模型（Synchronous）</h3>
-<p>在同步模型中，当一个请求到达服务器时，服务器会为<strong>该请求分配一个线程（或进程），并且该线程会一直处理这个请求直到完成</strong>（包括I/O操作，如数据库查询、文件读写等）。在此期间，<strong>这个线程会被阻塞，无法处理其他请求</strong>。只有当这个请求处理完毕并返回响应后，该线程才能被释放去处理新的请求。</p>
-<p><strong>特点</strong>：</p>
-<ul>
-<li>
-<p>每个请求<strong>占用一个线程（或进程），直到请求完成</strong>。</p>
-</li>
-<li>
-<p>当请求数量超过线程池大小时，新请求需要等待（排队或拒绝）。</p>
-</li>
-<li>
-<p>编程模型简单，易于理解。</p>
-</li>
-<li>
-<p>在高并发或I/O密集型场景下，线程会被大量阻塞，导致需要创建大量线程，增加上下文切换开销，可能耗尽系统资源。</p>
-</li>
-</ul>
-<h3 id="异步模型（Asynchronous）">异步模型（Asynchronous）</h3>
-<p>在异步模型中，当一个请求到达时，服务器会接受该请求并开始处理。**如果处理过程中遇到I/O操作（如数据库查询），服务器不会阻塞等待，而是将I/O操作交给系统内核或其他异步接口，并立即释放当前线程去处理其他请求。**当I/O操作完成后，服务器会收到通知，然后安排一个线程（可能是同一个线程，也可能是另一个线程）继续处理该请求的后续步骤。</p>
-<p><strong>特点</strong>：</p>
-<ul>
-<li>
-<p>一个线程可以同时处理多个请求，<strong>当请求等待I/O时，线程可以处理其他请求。</strong></p>
-</li>
-<li>
-<p>减少了线程阻塞，提高了线程的利用率，从而可以用较少的线程支持更高的并发。</p>
-</li>
-<li>
-<p>编程模型相对复杂，需要回调、Promise或async/await等机制来处理异步操作。</p>
-</li>
-<li>
-<p>适合I/O密集型应用，如Web服务器。</p>
-</li>
-</ul>
-<hr>
-<h2 id="异步读写">异步读写</h2>
-<p>封装一个Node数据结构，来<strong>管理要发送和接受的数据</strong>。</p>
-<p>&lt;!–code￼18–&gt;</p>
-<p>然后，要定义一个session类来<strong>管理服务器处理客户端的对话</strong>。</p>
-<p>&lt;!–code￼19–&gt;</p>
-<h4 id="异步读写函数的定义">异步读写函数的定义</h4>
-<p>&lt;!–code￼20–&gt;</p>
-<h4 id="为什么需要回调函数？">为什么需要<strong>回调函数</strong>？</h4>
-<p><strong>它提供了异步操作完成时的处理机制</strong>。</p>
-<blockquote>
-<p>异步操作结束之后使用回调函数</p>
-</blockquote>
-<blockquote>
-<p>程序执行到异步操作之后，不会等待异步操作完成而是继续执行。异步操作完成之后，调用回调函数。</p>
-</blockquote>
-<ul>
-<li>
-<p>回调函数在<strong>异步操作完成时</strong>被调用，允许程序在等待I/O操作的时候继续处理其他任务。</p>
-</li>
-<li>
-<p>处理部分发送情况。</p>
-<p>因为执行的异步操作可能一次发送不完，所以要回调函数进行检查，<strong>然后决定是否继续发送</strong>。</p>
-</li>
-<li>
-<p>维护<strong>发送队列的顺序</strong></p>
-<p>因为要检查是否发送完了没有，所以需要对变量进行维护（bool变量）。</p>
-</li>
-<li>
-<p>调用次数多了之后会导致<strong>性能开销过大</strong>。</p>
-</li>
-</ul>
-<p>这里有个bug，6章，关于asio封装的模型有关。会导致重复发送相同的数据。</p>
-<p>&lt;!–code￼21–&gt;</p>
-<p>因为异步是很难保持发送顺序。</p>
-<p><strong>解决方法：<strong>使用队列来</strong>规定发送顺序</strong>。同时，<strong>重写发送函数以及回调函数</strong></p>
-<blockquote>
-<p>队列，先进先出。</p>
-</blockquote>
-<p>&lt;!–code￼22–&gt;</p>
-<p>&lt;!–code￼23–&gt;</p>
-<p><strong>异步发送一定要做好数据的偏移。</strong></p>
-<p>接下来是将一个<strong>async_send</strong>函数，只有发送完全才会返回值，其内部原理是不断调用async_write_some直到完成。</p>
-<p><strong>因此，async_send不能和async_write_some混着用。</strong></p>
-<p>这个写法没有什么不同，只是代码结构有不一样的。</p>
-<p>&lt;!–code￼24–&gt;</p>
-<h4 id="异步读操作">异步读操作</h4>
-<p>这里依然是使用的是async_read_some这种可能部分读取的函数写的。</p>
-<p>&lt;!–code￼25–&gt;</p>
-<p>接下来是一个<code>async_receive</code>实现的，也是在内部多次调用async_read_some，<strong>因此不能混用。</strong></p>
-<p>&lt;!–code￼26–&gt;</p>
-<blockquote>
-<p>在实际的生产生活中，接受用async_read_some，发送用async_send。因为要保证接受数据的效率，不能花太多时间用于等待异步执行完毕了。</p>
-</blockquote>
-<h2 id="异步读写demo">异步读写demo</h2>
-<p>这是一个<strong>echo式的服务器</strong>，只要服务器接受到了消息，就马上将消息转发给对端。</p>
-<p>首先创建一个session来管理接受以及发送的操作的类。然后<code>Async_Server</code>是<strong>服务器端</strong>，来调用session类来管理接收发信息。</p>
-<p>&lt;!–code￼27–&gt;</p>
-<p>上面是声明，接下来是定义。下面的注释中，记录了一个bug。</p>
-<p>&lt;!–code￼28–&gt;</p>
-<p><strong>在正常的大公司中，服务器接受到连接，完成读事件之后，还会继续挂起读事件的异步函数。（代码中有写）</strong></p>
-<p>目前这个版本中的代码仍有隐患。</p>
-<blockquote>
-<p>当服务器即将发送数据前(调用async_write前)，此刻客户端中断，服务器此时调用async_write会触发发送回调函数，判断ec为非0进而执行delete this逻辑回收session。但要注意的是客户端关闭后，在tcp层面会触发读就绪事件，服务器会触发读事件回调函数。在读事件回调函数中判断错误码ec为非0，进而再次执行delete操作，从而造成二次析构，这是极度危险的。</p>
-</blockquote>
-<p><strong>问题出现在socket的绑定函数有读和写，但是没有好好管理其生命周期导致的。</strong></p>
-<p>下面是服务器版本的示意架构，但是由于没有管理生命周期，导致出现bug。</p>
-<p>&lt;!–code￼29–&gt;</p>
-<ul>
-<li>
-<p>该服务器未处理粘包，序列化，以及逻辑和收发线程解耦等问题</p>
-<p>asio只处理网络层面。</p>
-</li>
-<li>
-<p>存在二次析构风险</p>
-</li>
-</ul>
-<h2 id="使用智能指针来完成伪闭包延长生命周期">使用智能指针来完成伪闭包延长生命周期</h2>
-<p>使用<strong>shared_ptr的引用计数规则</strong>。</p>
 
       
     </div>
@@ -640,7 +436,7 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/cmake/">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/mhc/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/images/avatar.gif">
@@ -658,7 +454,7 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/notes/cmake/" class="post-title-link" itemprop="url">CMake学习笔记</a>
+          <a href="/notes/mhc/" class="post-title-link" itemprop="url">mHC</a>
         </h2>
 
         <div class="post-meta-container">
@@ -669,14 +465,23 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2025-08-11 21:01:26" itemprop="dateCreated datePublished" datetime="2025-08-11T21:01:26+08:00">2025-08-11</time>
+      <time title="创建时间：2026-11-30 21:52:24" itemprop="dateCreated datePublished" datetime="2026-11-30T21:52:24+08:00">2026-11-30</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 11:54:07" itemprop="dateModified" datetime="2026-12-14T11:54:07+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">模型架构</span></a>
+        </span>
     </span>
 
   
@@ -689,15 +494,57 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>学习CMake的基本概念和使用方法，包括静态与动态库的区别、头文件搜索路径的区别以及子模块的使用。</p>
-          <!--noindex-->
-            <div class="post-button">
-              <a class="btn" href="/notes/cmake/">
-                阅读全文 &raquo;
-              </a>
-            </div>
-          <!--/noindex-->
-        
+          <h1>Manifold-Constrained Hyper-Connections（mHC）</h1>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/1991534973442875733">DeepSeek最新论文，Manifold-Constrained Hyper-Connections（mHC）核心思想解读 - 知乎</a></p>
+<p>学习DSA  CSA  HCA 的时候看到的一个眼熟的技术。专门学习了解一下。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p>左边的是 <strong>传统的残差网络。<strong>核心公式是：<br>
+$$<br>
+x_{l+1} = x_{l}+f(x_l,w_l)<br>
+$$<br>
+该设计的革命性在于</strong><a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=268592190&amp;content_type=Article&amp;match_order=1&amp;q=%E6%81%92%E7%AD%89%E6%98%A0%E5%B0%84&amp;zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTYxNzY1NzIsInEiOiLmgZLnrYnmmKDlsIQiLCJ6aGlkYV9zb3VyY2UiOiJlbnRpdHkiLCJjb250ZW50X2lkIjoyNjg1OTIxOTAsImNvbnRlbnRfdHlwZSI6IkFydGljbGUiLCJtYXRjaF9vcmRlciI6MSwiemRfdG9rZW4iOm51bGx9.wM6Asb3d10Ci3K_DT_nnGV7sGC_oYl1LHV4mGY8JSoU&amp;zhida_source=entity">恒等映射</a>（identity mapping）</strong> 特性——浅层特征<strong>可无修改地直接传递至深层</strong>。</p>
+<p>直接解决了深层网络会出现<strong>梯度消失和爆炸</strong>的问题。</p>
+<hr>
+<h3 id="Hyper-Connections（HC）">Hyper-Connections（HC）</h3>
+<p>传统的残差连接都是只有一条路径，路径十分单一。<strong>学习空间也比较有限。<strong>因此，在残差路径中</strong>将残差流进行了拓宽</strong>。原本只有一个D维的，现在拓宽成了多个的残差流。公式如下：<br>
+$$<br>
+x_{l+1} = \mathcal{H}_l^{\mathrm{res}} x_l + \mathcal{H}_l^{\mathrm{post}\top} \mathcal{F}\big(\mathcal{H}_l^{\mathrm{pre}} x_l, \mathcal{W}_l\big)<br>
+$$</p>
+<ul>
+<li>$H_{res}$​实现了<strong>多流残差内部的特征混合</strong>，增强路径多样性；</li>
+<li>$H_{pre}$ 将n个残差流的<strong>特征聚合</strong>为单层 Transformer的<strong>输入维度</strong>$C$。</li>
+<li>$H_{post}$ 将单层输出<strong>映射回n个残差流，维持多流结构。</strong></li>
+</ul>
+<p>HC 不需要增加 Attention 和 FFN 等主要计算单元的计算规模，<strong>就能通过扩展残差流数量、增加流间连接和信息交互方式，提高 Transformer 的信息传递拓扑复杂度，从而探索多流残差结构带来的性能收益。</strong></p>
+<p>但是缺点也很明显。</p>
+<ul>
+<li>
+<p><strong>恒等性被无约束矩阵给破坏了</strong>，导致学习不在稳定了。</p>
+<blockquote>
+<p>deepSeek 在 mHC 论文中指出，HC 的残差映射缺少约束，多个映射矩阵连续相乘时，可能导致信号放大或衰减，限制其在大规模模型中的扩展。</p>
+</blockquote>
+</li>
+<li>
+<p>多流特征的矩阵增加了<strong>大量的内存I/O开销</strong>，降低了效率。</p>
+<p>HC的总I/O成本为$(8n+2)C+2n^2+4n$，而标准残差连接仅为$3C$。</p>
+<blockquote>
+<p>在现代GPU中，内存带宽是主要瓶颈（&quot;内存墙&quot;问题），过高的I/O成本会显著降低训练吞吐量</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h3 id="mHC">mHC</h3>
+<p>HC破坏了这个恒等性，mHC通过给矩阵添加数学约束：<strong>让特征混合矩阵$\mathcal{H}_l^{\mathrm{res}}$成为一个双随机矩阵</strong>。</p>
+<h4 id="解决恒等映射">解决恒等映射</h4>
+<p>［原图未公开］</p>
+<h4 id="解决系统级开销">解决系统级开销</h4>
+<p>［原图未公开］</p>
+<blockquote>
+<p>感觉这些是关于Infra的一些东西啊，还是比较难得哈。</p>
+</blockquote>
+
       
     </div>
 
@@ -715,6 +562,4515 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
 
 
 
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/minimind/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/notes/minimind/" class="post-title-link" itemprop="url">MiniMind 学习记录</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-09-15 20:52:00" itemprop="dateCreated datePublished" datetime="2026-09-15T20:52:00+08:00">2026-09-15</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83/" itemprop="url" rel="index"><span itemprop="name">模型训练</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1>minimind学习记录</h1>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/jingyaogong/minimind">jingyaogong/minimind: 🧠 Train a 64M-parameter LLM from scratch in just 2h!</a></p>
+<p>主要记录一下在学校这个开源项目过程中的一些知识点以及一些项目结果。</p>
+</blockquote>
+<h2 id="网络架构">网络架构</h2>
+<p>［原图未公开］</p>
+<p>MoE在架构上与dense 的区别在于FFN这里被替换成了**多个专家模型。**在训练的时候，会通过路由器随机激活一个专家模型，然后来训练。</p>
+<p>这样的话，会出现<strong>总的参数很多，但是 在运行的时候，激活参数与稠密模型一样。</strong></p>
+<h3 id="Moe">Moe</h3>
+<p>&lt;!–code￼0–&gt;</p>
+<p>这个Moe是一个token 会经过多个专家模型。然后多个专家模型的输出按照权重累加起来，最后输出。</p>
+<hr>
+<h2 id="预训练">预训练</h2>
+<p>预训练的训练代码和Loss比较简单。<strong>困难的是训练数据的准备和清洗以及配比。</strong></p>
+<p>但是训练数据，这个开源项目已经帮我们准备好了。</p>
+<p>训练文本是使用的**切块。**一个文档按照最大的 max_length进行切块，不足长度的进行padding。然后进行组batch。</p>
+<p>文档切块之后，需要<strong>在文块的首尾加上特殊token</strong>，用来向LLM说明文档开始和结束。</p>
+<p>另外，训练使用的监督是自监督。<strong>使用前N个token，来预测第N+1个token</strong>。</p>
+<p>&lt;!–code￼1–&gt;</p>
+<blockquote>
+<p>这里还能观察到 <strong>错位相配</strong>的token监督学习。</p>
+</blockquote>
+<p>同时，还有MOE的损失 <code>aux_loss</code>。 <strong>如果少了这个损失项的话，MoE就不会均衡路由了。</strong></p>
+<blockquote>
+<p><code>aux_loss</code> 不在 <code>loss</code> 里（<code>:253</code> 单独返回），训练脚本必须自己加： <code>loss = res.loss + res.aux_loss</code>（<code>train_pretrain.py:37</code>）。</p>
+</blockquote>
+<hr>
+<h3 id="Moe训练结果">Moe训练结果</h3>
+<p>［原图未公开］</p>
+<p>从曲线上来说是没有问题的。<strong>训练趋势还是收敛的。</strong></p>
+<p>但是有一个<strong>很严重的问题</strong>：这个训练出来的Moe的专家<strong>并不分化</strong>，即<strong>4个专家在每个token被选用的概率是一样的。</strong></p>
+<blockquote>
+<p>MoE 的核心就是**不同专家负责的特长不一样。**所有专家都学成一个样了，肯定不行啊。</p>
+</blockquote>
+<p>我们可以看到那个<code>aux_loss</code>从训练开始之后，非常低，直接贴近了理想值。<strong>说明专家分布很均匀。</strong></p>
+<p>但是这个**是错的。**具体原因见这个。</p>
+<blockquote>
+<p>[<a target="_blank" rel="noopener" href="https://github.com/jingyaogong/minimind/issues/858">Bug] num_experts_per_tok=1 时 MoE 路由器收不到梯度（topk 权重归一化后退化为常数） · Issue #858 · jingyaogong/minimind</a></p>
+</blockquote>
+<p>简单地说一下原因：</p>
+<p><code>model/model_minimind.py:160-161</code>：</p>
+<p>&lt;!–code￼2–&gt;</p>
+<p>路由器影响输出的路径只有两条：</p>
+<ol>
+<li><strong>选哪个专家</strong> —— 由 <code>topk_idx</code> 决定，是 <code>torch.topk</code> 的离散索引，<strong>不可导</strong>；</li>
+<li><strong>选中后的权重</strong> —— 由 <code>topk_weight</code> 决定，这是<strong>唯一的可导通路</strong>。</li>
+</ol>
+<p>而 <code>num_experts_per_tok=1</code> 时 <code>topk_weight</code> 形状为 <code>[T, 1]</code>， <code>topk_weight / topk_weight.sum(-1, keepdim=True)</code> <strong>恒等于 1.0</strong> —— <strong>与 gate 无关的常数。</strong></p>
+<p>⇒ 两条路都断，<strong>LM loss 对路由器的梯度恒为 0</strong>，路由器只能被 <code>aux_loss</code> 训练， 而 <code>aux_loss</code> 的目标是&quot;均匀&quot;，于是<strong>路由被锁死在均匀分布上。</strong></p>
+<p><strong>解决办法也写了，见上面的issue。</strong></p>
+<hr>
+<h3 id="修复方式">修复方式</h3>
+<p>我们<strong>取消了归一化</strong>，但是K依旧=1。</p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>aux_loss  : 防坍缩的安全带（它的读数&quot;完美&quot;完全可能是故障的伪装）<br>
+gate 熵   : 路由器有没有在做判断   ← 修 bug 后首先看这个<br>
+逐层分布   : 判断是否合理（有分工、不极端、各层不同）← 健康度看这个</p>
+</blockquote>
+<p>所以这个 aux_loss只能反应有没有将所有的token给到一个专家上面去。但是 ，<strong>无法反应这个专家之间是否有没有分化。</strong></p>
+<p>但是我们可以通过 看 <strong>逐层分布</strong>来看每层是否专家有特化。</p>
+<blockquote>
+<p>在每层中，这些专家被分到的token的数目的占比。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>epoch1 均值</th>
+<th>epoch2 均值</th>
+<th><strong>最终 logits_loss</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dense (63.9M)</td>
+<td>2.4968</td>
+<td>1.9387</td>
+<td>1.6442</td>
+</tr>
+<tr>
+<td>MoE 修复前 (198M)</td>
+<td>2.6123</td>
+<td>1.9937</td>
+<td>1.7053</td>
+</tr>
+<tr>
+<td><strong>MoE 修复后 (198M)</strong></td>
+<td><strong>2.4387</strong></td>
+<td><strong>1.8577</strong></td>
+<td><strong>1.5656</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>参数量</th>
+<th><strong>ppl</strong></th>
+<th>逐层最大份额</th>
+<th>逐层偏离</th>
+<th>top-1 概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dense（我们的）</td>
+<td>63.9M</td>
+<td>6.69</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MoE 修复前（我们的）</td>
+<td>198.4M</td>
+<td><strong>7.05</strong></td>
+<td>0.255~0.262</td>
+<td>0.028</td>
+<td>0.316</td>
+</tr>
+<tr>
+<td><strong>MoE 修复后（我们的）</strong></td>
+<td>198.4M</td>
+<td><strong>5.95</strong></td>
+<td>0.285~0.517</td>
+<td>0.353</td>
+<td>0.597</td>
+</tr>
+<tr>
+<td>dense（官方）</td>
+<td>63.9M</td>
+<td>6.54</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MoE（官方）</td>
+<td>198.4M</td>
+<td>6.17</td>
+<td>0.318~0.453</td>
+<td>0.395</td>
+<td>0.752</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>PPL = 每一步&quot;等效候选数&quot;的几何平均</strong></p>
+<p>某个位置模型给正确词的概率是 p → <strong>1/p</strong> 就是它&quot;等效地在几个候选之间犹豫&quot; PPL 则是所有位置 1/p 的<strong>几何平均</strong></p>
+<p><strong>PPL 是&quot;在某个分布上的预测能力&quot;，不是&quot;模型好不好&quot;。</strong> 它适合做<strong>控制变量的消融对照</strong>，不适合回答&quot;这个模型更强吗&quot;——后者需要评测集。 而且我们的 5.95 是<strong>训练集上的</strong>数字，严格说是&quot;拟合程度&quot;。相同的数据集，PPL越低训练地越好。</p>
+<p>［原图未公开］</p>
+</blockquote>
+<p><strong>在相同训练预算下，MoE 的容量优势需要&quot;路由器能工作&quot;才能兑现。</strong> 修复前：198M 参数 ≈ 4 份欠训练的小模型 → 拟合 7.05（输给 dense） 修复后：198M 参数真正分工 → 拟合 5.95（<strong>赢 dense 11%</strong>）</p>
+<hr>
+<h2 id="SFT（监督微调）">SFT（监督微调）</h2>
+<p>预训练给模型&quot;语言能力 + 世界知识&quot;，但产出的 base model 只会<strong>续写</strong>——<strong>它学的是&quot;给定前文预测下一个 token&quot;，从没人告诉它&quot;轮到你说话了&quot;。</strong></p>
+<p><strong>预训练是向模型注入了大量的知识的过程</strong>，后续的微调只是改变其说话方式和语气。</p>
+<p>SFT 做<strong>两件事</strong>：</p>
+<ul>
+<li>
+<p><strong>协议对齐</strong>：教会 <code>&lt;|im_start|&gt;user … &lt;|im_end|&gt;</code> / <code>&lt;|im_start|&gt;assistant … &lt;|im_end|&gt;</code> 这套模板，<strong>让模型知道&quot;看到 user 段之后该我说话、说完要打结束符&quot;。</strong></p>
+<blockquote>
+<p>使其认识这些特殊标识符。并了解这个特殊标识符的含义。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>行为对齐</strong>：学会**“回答问题”**这个模式，而不是&quot;接着话往下写&quot;。</p>
+</li>
+</ul>
+<p><strong>而这一切的实现，只靠一个东西：loss mask。</strong> 只对 assistant 段算 loss，其余位置全部 <code>-100</code>。</p>
+<blockquote>
+<p>只监督 **思考链 和 LLM自己的回答。**其他的都不监督。</p>
+</blockquote>
+<hr>
+<h3 id="数据">数据</h3>
+<p>&lt;!–code￼3–&gt;</p>
+<p>上面还有<strong>CoT</strong>的训练数据。</p>
+<p>除了训练生成 CoT之外，还能使其<strong>学会调用工具</strong>。</p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>上面有 <code>&quot;tool_calls&quot;</code>字段。</p>
+<hr>
+<h3 id="Loss代码">Loss代码</h3>
+<p>这个Loss是监督 <strong>模型学会怎么回答的。</strong> 因此，整个数据段只有 <code>&quot;&lt;|im_start|&gt;assistant\n&quot;</code>后面的才进行学习。<strong>Loss也只计算这一部分的。</strong></p>
+<p><strong>这个函数创建的是 <code>labels</code>（监督标签），不是模型的 <code>inputs</code>。</strong><br>
+它标记出“哪些 token 是助手应该生成的内容”，让训练时<strong>只对这些位置计算损失。</strong></p>
+<p>&lt;!–code￼5–&gt;</p>
+<ul>
+<li><code>min(..., self.max_length)</code> 是防止<strong>超出最大长度，保证索引安全。</strong></li>
+<li>同时，<strong>EOS也要学进去</strong>，因为需要让模型知道何时停止输出。</li>
+</ul>
+<blockquote>
+<p>它扫描 <code>input_ids</code>，找到每个 <code>&lt;|im_start|&gt;assistant\n</code> 开始的位置，然后一直标记到 <code>&lt;|im_end|&gt;\n</code> 结束。<br>
+被标记的部分包括：</p>
+<ul>
+<li>思考链（如果被 chat template 渲染成 <code>&lt;think&gt;…&lt;/think&gt;</code>）</li>
+<li>最终回答</li>
+<li>结束标记 <code>&lt;|im_end|&gt;</code></li>
+</ul>
+<p>这些位置在 <code>labels</code> 里被设为对应的 <code>input_ids[j]</code>，其余位置保持 <code>-100</code>。</p>
+</blockquote>
+<p>因为 <code>labels</code> 中只有 assistant 部分不是 <code>-100</code>，所以：模型不会去学习“预测 system 消息”或“预测 user 消息”，<strong>只会学习“在给定前文后，如何生成 assistant 的思考链、回答和结束标记”</strong>。</p>
+<hr>
+<h3 id="数据增强">数据增强</h3>
+<p>数据增强的目标是<strong>提升模型的鲁棒性</strong>，避免模型<strong>对某些固定模式过拟合。</strong></p>
+<blockquote>
+<p>例如，如果system 一直是同一句的话，使用的时候换一句system就不管用了。</p>
+</blockquote>
+<p>&lt;!–code￼6–&gt;</p>
+<p><strong>只对普通用户对话进行增强。</strong></p>
+<p>工具调用对 system prompt 和格式非常敏感，随便改可能破坏工具定义和调用逻辑，所以<strong>原样返回，不做增强</strong>。</p>
+<p>这是一种“<strong>数据保护</strong>”策略：增强只针对普通对话。</p>
+<h3 id="SFT实验结果">SFT实验结果</h3>
+<p>［原图未公开］</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>logits_loss</th>
+<th>ppl</th>
+<th>相对同架构 dense</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未 SFT dense</td>
+<td>2.5505</td>
+<td>12.813</td>
+<td>—</td>
+</tr>
+<tr>
+<td>未 SFT MoE</td>
+<td>2.4409</td>
+<td>11.483</td>
+<td>MoE 好 <strong>10.4%</strong></td>
+</tr>
+<tr>
+<td><strong>SFT dense（我们）</strong></td>
+<td>1.5024</td>
+<td>4.4923</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>SFT MoE（我们）</strong></td>
+<td><strong>1.4258</strong></td>
+<td><strong>4.1610</strong></td>
+<td>MoE 好 <strong>7.4%</strong></td>
+</tr>
+<tr>
+<td>SFT dense（官方）</td>
+<td>1.3036</td>
+<td>3.6824</td>
+<td>外部参考，<strong>不可比</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="知识蒸馏-LORA">知识蒸馏/LORA</h2>
+<p>知识蒸馏和LoRA都是在已经训好的模型基础上<strong>再新增新知识的</strong>。</p>
+<blockquote>
+<p>这里着重介绍一下知识蒸馏，LoRA之前实验过的，在nanoGPT项目中试验过的。（其实并没有。）</p>
+</blockquote>
+<h3 id="知识蒸馏">知识蒸馏</h3>
+<p>拥有一个SOAT模型，然后使用我们的小模型来训练SOAT的输出。</p>
+<p>这个分为 <strong>黑盒蒸馏</strong> 和 <strong>白盒蒸馏。</strong>   这两者虽然名字差不多，但是**其本质是不一样的。**这两者的优化目标不一样的。</p>
+<blockquote>
+<p>白盒蒸馏 是用来拟合 SOAT模型输出的logits的。</p>
+<p>黑盒蒸馏 是用来拟合SOAT模型在相同的提示词下的输出TOKEN的。</p>
+</blockquote>
+<h5 id="白盒蒸馏">白盒蒸馏</h5>
+<p><strong>白盒蒸馏</strong>的时候，是拥有用SOAT模型的全部权重的（开源模型），能够进行前向，得知<strong>每次输出的Logits分布。</strong></p>
+<blockquote>
+<p>这里不仅仅是学习哪个Token最好，还在学习Token之间的Logits输出分布。这个是 <strong>Dark Knowledge（暗知识）</strong></p>
+</blockquote>
+<p>怎么衡量概率分布的差距呢？就是使用的<strong>KL散度。</strong></p>
+<blockquote>
+<p>下面会讲的。</p>
+</blockquote>
+<p>前向KL，就是 **教师模型认为该要生成的token，学生模型一定要生成。**采样是在 教师的Logits上。</p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>前向 KL 倾向于让学生覆盖老师分布中的各种可能性，通常称为 <strong>mode-covering（模式覆盖）。</strong></p>
+</blockquote>
+<p>后向KL。就是 <strong>学生生成的东西，必须被教师给认同的。</strong></p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>后向 KL 在某些多峰分布的优化场景中，<strong>倾向于集中在部分高概率模式</strong>，称为 mode-seeking（模式寻求）。</p>
+</blockquote>
+<h5 id="温度T：放大暗知识">温度T：放大暗知识</h5>
+<p>当LLM输出Logits的时候，<strong>温度会越高，候选token之间的差距会越大</strong>，这样能够更好的把<strong>低概率长尾之间的差异拉开。</strong></p>
+<blockquote>
+<p>温度越高使得更好的学习 <strong>暗知识</strong>。</p>
+</blockquote>
+<p>温度越低，输出越稳定。输出越高，输出越有差异化。</p>
+<p>但是，这个与之而来的还有一个问题。</p>
+<blockquote>
+<p>平常LLM直接输出除于一个T没有什么问题。但是，<strong>在蒸馏中，直接除于一个T，会导致整体的梯度变小$T^2$</strong>。</p>
+</blockquote>
+<p>所以，我们需要将Loss* $T^2$来归一化这个变小的梯度，从而保证更换T的时候，梯度变化稳定。</p>
+<p><strong>规则：做 logit 蒸馏，<code>softmax(logits/T)</code> + loss ($\times T^2$​) 必须成对出现。</strong></p>
+<hr>
+<h5 id="黑盒蒸馏">黑盒蒸馏</h5>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1ASx96fEaT/?-Arouter=story&amp;buvid=XYCB82FC6756CF39EB6170C51BE8BD54AC978&amp;is_story_h5=false&amp;mid=GkODyRiQOfe1MKYAhWmFFQ%3D%3D&amp;plat_id=163&amp;spmid=main.ugc-video-detail-vertical.0.0&amp;timestamp=1794374452&amp;unique_k=1jKwFxl&amp;up_id=2071007724">288. 为什么拿不到logits也可以叫蒸馏？从数学期望角度理解【每天一个宝藏问题】_哔哩哔哩_bilibili</a></p>
+</blockquote>
+<p>黑盒蒸馏就是通过的多次 <strong>调用API，不用模型的Logits输出。</strong></p>
+<p>一般都是相同的提示词，多次调用API，然后<strong>计算教师和学生的交叉熵。</strong></p>
+<p>这种大部分都是SFT,<strong>通过交叉熵进行训练的。</strong></p>
+<p>调用API进行多次采样，然后使用这些答案进行SFT。这种方式等价于优化白盒蒸馏中的KL散度。</p>
+<blockquote>
+<p>但是DPO还是需要Logits的。</p>
+</blockquote>
+<blockquote>
+<p>注意：<strong>黑盒、白盒描述的是信息访问权限，而 Forward KL、Reverse KL 描述的是优化时分布之间的差异。</strong></p>
+<p>这两组概念并不是同一维度。</p>
+</blockquote>
+<hr>
+<h5 id="前向KL与后向K的区别">前向KL与后向K的区别</h5>
+<p>［原图未公开］</p>
+<p>可以通过下面的例子解释：<br>
+［原图未公开］</p>
+<p>［原图未公开］</p>
+<hr>
+<h5 id="实现代码">实现代码</h5>
+<p>&lt;!–code￼7–&gt;</p>
+<p>&lt;!–code￼8–&gt;</p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>为什么蒸馏不用后向KL？</p>
+<p>如果用后向 KL ，学生模型会变得“寻峰”：**它会去抓教师模型最自信的那几个模式，而忽略教师模型的其他知识。**这会导致学生模型“偏科”，<strong>丢失教师模型的多样性。</strong></p>
+<p>蒸馏的目的是“全盘继承”，所以必须用前向 KL。</p>
+</blockquote>
+<h5 id="训练实现">训练实现</h5>
+<p>但是在实际训练的过程中，不只是是有KD的，还有CE。意思是，<strong>除了教师模型的输出，还有真实标签。<strong>真实标签用来计算CE损失。<br>
+$$<br>
+L = \alpha L_{CE} + (1-\alpha)T^2 \mathrm{KL}(p_t^T | p_s^T)<br>
+$$<br>
+KD 是</strong>额外的监督信号</strong>，不是替代任务损失。</p>
+<p>可能有<strong>三种训练方式</strong>：</p>
+<ul>
+<li>
+<p><strong>白盒蒸馏 + 独立参考答案</strong></p>
+<p>数据集里有<strong>参考答案 y，教师提供 logits</strong>。此时：<br>
+CE  = 对数据集答案 y 的监督<br>
+KD  = 对教师分布的监督<br>
+<strong>CE 的标签和教师是独立的。</strong></p>
+<blockquote>
+<p>这个就有SFT和教师分配匹配。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>黑盒蒸馏：教师生成的文本当作标签</strong></p>
+<p>拿不到教师分布的Logits的话，就只有输出的文本，<br>
+这种就只有<strong>CE损失了。</strong></p>
+<blockquote>
+<p>这种本质上就是针对  <strong>教师结果输出的监督微调</strong> 了。</p>
+<p>这种方式使用的是SFT。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>纯 KD：只有 soft label</strong></p>
+<p>这种只能**信任教师。**但是教师可能会出错，并且这样学的话，学生的上限不会超过教师模型的。</p>
+</li>
+</ul>
+<p>［原图未公开］</p>
+<hr>
+<h3 id="LoRA">LoRA</h3>
+<blockquote>
+<p>具体细节看论文，笔记中有的。</p>
+</blockquote>
+<p>就是大模型的微调，如果使用全量微调的话，每次都需要调整整个大模型参数量大小的参数量，**但是微调更新的信息都是低秩的。**所以我们可以使用两个小得多的矩阵来进行相乘来替代全量更新。</p>
+<p>&lt;!–code￼9–&gt;</p>
+<p>这两个小矩阵的大小都很小，并且都是满秩矩阵喔。<strong>r一般都是秩的大小。</strong></p>
+<p>初始化都是 <strong>B全零，A 是高斯函数随机初始化</strong>，这样 是为了训练的初始起点与原模型一样。 但是不能两个都是0，如果两个都是0的话，梯度就都是0了，无法开始训练了。<strong>两个反过来也可以。</strong></p>
+<p>然后这个还需要**归一化的。**不然，<strong>不同的rank会导致实际学习率不一样。</strong></p>
+<blockquote>
+<p>这个原仓库就没有做，我提了PR。</p>
+</blockquote>
+<hr>
+<h2 id="RLHF">RLHF</h2>
+<blockquote>
+<p>先讲一下这个RLHF，虽然这次训练没有使用到这个，但是RLHF的变种被 用到。这里结束也只是为了学习而已。</p>
+<p>这个RLHF其实包括了SFT的。</p>
+</blockquote>
+<p><strong>预训练模型会续写，但不会听话。</strong></p>
+<p>SFT 模型会听话，但只会模仿人类示范，**不会区分“哪个回答更好”。**人类真正想要的是：同一个问题，<strong>模型应该更倾向于生成人类更喜欢的回答。</strong></p>
+<p>RLHF的做法是，<strong>人工标注那些回答更好的数据，然后通过这些标注数据，再来训练一个奖励模型，然后奖励模型当裁判，通过强化学习调语言模型。</strong></p>
+<h3 id="三阶段">三阶段</h3>
+<h4 id="SFT">SFT</h4>
+<p>使用<strong>人类写好的高质量回答</strong>，对预训练模型进行<strong>监督微调</strong>。得到的模型是<br>
+$$<br>
+\pi_\mathrm{ref}<br>
+$$</p>
+<ul>
+<li>
+<p>提供基本指令遵循能力；</p>
+<blockquote>
+<p>预训练模型从只会续写，到 能够回答问题。</p>
+</blockquote>
+</li>
+<li>
+<p>作为 <strong>KL 约束</strong>的目标（<strong>参考目标</strong>），防止 RL 阶段跑偏。</p>
+<blockquote>
+<p>防止 为了模型为了讨好奖励模型生成一下些胡说八道的话获得高分。</p>
+</blockquote>
+<blockquote>
+<p>KL是散度。用于<strong>来衡量两个概率分布差的有多远。</strong></p>
+<p>离散情况下：<br>
+$$<br>
+\mathrm{KL}(P|Q) = \sum_{x} P(x)\log\frac{P(x)}{Q(x)}<br>
+$$<br>
+更直观的期望写法：<br>
+$$<br>
+\mathrm{KL}(P|Q) = \mathbb{E}_{x\sim P}\big[\log P(x)-\log Q(x)\big]<br>
+$$<br>
+<strong>从 $P$ 里采样，看 $P$和 $Q$​对这些样本的对数概率差多少，然后求平均。</strong></p>
+<p>同时<strong>这个KL并不对称，这不是距离。</strong><br>
+$$<br>
+\mathrm{KL}(P|Q) \neq \mathrm{KL}(Q|P)<br>
+$$</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h4 id="训练奖励模型">训练奖励模型</h4>
+<p>使用相同的提示词，使用LLM生成多种回答，<strong>人工标注哪些更好。</strong></p>
+<p>得到<strong>偏好对</strong>$$ (x, y_w, y_l) $$​。</p>
+<p><strong>X是提示词，$y_w$ 是人类更喜欢。 $y_l$是人类不喜欢。</strong></p>
+<blockquote>
+<p>奖励模型一般都是SFT模型的输出头换成了一个<strong>标量输出头</strong>，输入 提示词和回答，输出一个标量分数。<br>
+$$<br>
+r_\phi(x,y) \in \mathbb{R}<br>
+$$</p>
+</blockquote>
+<p><strong>损失函数</strong></p>
+<p>Bradley-Terry 概率公式：<br>
+$$<br>
+P(y_w \succ y_l \mid x) = \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)<br>
+$$</p>
+<blockquote>
+<p>排序损失。</p>
+</blockquote>
+<p><strong>最小化</strong>奖励模型<strong>损失函数</strong>：<br>
+$$<br>
+\mathcal{L}<em>\mathrm{RM} = -\mathbb{E}</em>{(x,y_w,y_l)}\Big[\log \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)\Big]<br>
+$$<br>
+<strong>让 chosen 的分数比 rejected 高</strong>。差得越大，<strong>sigmoid 越接近 1，损失越小。</strong></p>
+<hr>
+<h4 id="RL训练LLM模型">RL训练LLM模型</h4>
+<p>有了奖励模型， 将这个奖励模型 <strong>当成环境给语言模型打分。</strong></p>
+<p><strong>目标函数（Max）</strong><br>
+$$<br>
+J(\theta) = \mathbb{E}<em>{x\sim D,,y\sim\pi</em>\theta}\left[ r(x,y) - \beta \log \frac{\pi_\theta(y|x)}{\pi_\mathrm{ref}(y|x)} \right]<br>
+$$<br>
+这里有两项，第一个是 奖励函数打的分，第二个是KL散度惩罚项，惩罚LLM为了高分偏离参考模型太远。</p>
+<blockquote>
+<p>X是数据集中的提示词，Y是LLM的输出。r是奖励函数的分数。</p>
+<p><strong>KL散度惩罚项</strong>可以写成如下：<br>
+$$<br>
+\mathrm{KL}(\pi_\theta | \pi_\mathrm{ref}) = \mathbb{E}<em>{y\sim\pi</em>\theta}\left[ \log \frac{\pi_\theta(y|x)}{\pi_\mathrm{ref}(y|x)} \right]<br>
+$$</p>
+<p>这里的$E_t$不是期望值，而是 <strong>经验平均。</strong></p>
+<p>［原图未公开］</p>
+</blockquote>
+<hr>
+<p>［原图未公开］</p>
+<h3 id="PPO算法">PPO算法</h3>
+<p>PPO 全称：<strong>Proximal Policy Optimization，近端策略优化。</strong></p>
+<p>它需要四个模型：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actor / 策略模型 $\pi_\theta$</td>
+<td>正在训练的语言模型</td>
+</tr>
+<tr>
+<td>Critic / 价值模型 $V_\psi$</td>
+<td>估计状态价值，<strong>算优势</strong></td>
+</tr>
+<tr>
+<td>Reward / 奖励模型 $r_\phi$  <strong>冻结</strong></td>
+<td>给完整回答打分</td>
+</tr>
+<tr>
+<td>Reference / 参考模型 $\pi_\mathrm{ref}$  <strong>冻结</strong></td>
+<td>冻结的 SFT 模型，算 KL</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这个Reward  和 Reference 模型都是冻结的。</p>
+<p><strong>参考模型的作用是为了不让Actor模型偏的太远了</strong>，防止每回的梯度变化的太快了。</p>
+</blockquote>
+<ul>
+<li>
+<p><strong>在线生成。</strong></p>
+<p>使用当前的<strong>策略模型</strong>根据提示词来生成回答token。</p>
+</li>
+<li>
+<p><strong>奖励模型打分</strong>。</p>
+<p>奖励模型对这个回答进行打分。</p>
+</li>
+<li>
+<p><strong>KL惩罚</strong></p>
+<p>计算 <strong>参考模型 和 策略模型的生成概率差距。</strong></p>
+<blockquote>
+<p>不让策略模型跑偏。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>优势估计</strong></p>
+<p>用<strong>价值模型</strong>和<strong>GAE</strong>来估计<strong>每个token的优势</strong>。</p>
+<blockquote>
+<p>PPO 用了一个叫 <strong>GAE（Generalized Advantage Estimation，广义优势估计）</strong> 的方法来计算这个 $A_t$</p>
+</blockquote>
+<p><strong>GAE 的核心</strong>是：<br>
+$$<br>
+\delta_t = R_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)<br>
+$$<br>
+［原图未公开］<br>
+$$<br>
+A_t = \delta_t + \gamma\lambda A_{t+1}<br>
+$$</p>
+</li>
+</ul>
+<p>［原图未公开］</p>
+<p>它利用价值模型 $V_\psi$ 的预测和实际的奖励，通过 GAE 公式 ($\delta_t$ 和 $A_t$​) <strong>平滑地估计出每个 token 对最终结果的贡献</strong>，从而指导 PPO <strong>更新语言模型。</strong></p>
+<ul>
+<li><strong>总损失函数</strong><br>
+$$<br>
+\mathcal{L} = -L^{\text{CLIP}} + c_1 \mathcal{L}^{\text{VF}} - c_2 \mathcal{H}<br>
+$$<br>
+［原图未公开］</li>
+</ul>
+<p><strong>价值模型也会在强化学习的时候进行更新。</strong></p>
+<hr>
+<h4 id="代码实现">代码实现</h4>
+<p>这个定义了一个<strong>Criticl模型</strong>。</p>
+<p>&lt;!–code￼10–&gt;</p>
+<p>**Criticl模型是一个与需要训练的Actor模型一模一样的架构。**天然具备人类语言的能力。Critic 的 backbone 用 <strong>SFT 权重初始化；</strong></p>
+<blockquote>
+<p>如果是一个非常大的模型进行PPO的话，这个Criticl模型可不可以小一点呢？还是必须跟Actor一样？</p>
+</blockquote>
+<p>普通的自回归LLM的输出头 是一个 <strong>输出维度为 词表大小的层</strong>，用来预测下一个词是词表里哪个词的概率。Criticl的话，就将这层更换了，<strong>输出维度是1</strong>，用于打分。</p>
+<blockquote>
+<p>这样比较方便，但是，会有很大的显存压力。</p>
+</blockquote>
+<p>所以，这个Criticl模型，也是需要被训练的，再训练初期的话，这个评分是不准的。<strong>这也是PPO Reawrd涨的慢的原因。</strong></p>
+<h4 id="GAE：广义优势估计">GAE：广义优势估计</h4>
+<p>&lt;!–code￼11–&gt;</p>
+<p>在计算当前步的优势的时候，还需要<strong>知道未来步的奖励</strong>是多少。</p>
+<blockquote>
+<p>让当前步优势最高，和让未来步优势最高都不好，必须比较好同时满足这两者。</p>
+</blockquote>
+<p>至于为什么要从未来计算回来，是因为如果沿着时间顺序计算的话，计算当前步的奖励，还需要未来$T+1$的奖励，然后，计算$T+1$的奖励还需要$T+2$的奖励。</p>
+<p>所以，需要**从末尾开始计算。**因为，最后一步的下一步奖励是=0。</p>
+<h5 id="TD误差">TD误差</h5>
+<p>&lt;!–code￼12–&gt;</p>
+<p>$$<br>
+\delta_t = r_t - V_t + \gamma V_{t+1}<br>
+$$</p>
+<p>这是 实际得到奖励-原本的预期 算的是**相对奖励。**<strong>是当前这一步的奖励</strong>，如果只看这个Loss的话，模型会短视，所以还需要加上未来的奖励。<br>
+$$<br>
+\hat{A}<em>t = \delta_t + \gamma \lambda \hat{A}</em>{t+1}<br>
+$$<br>
+这就是不只是看了我们这一步的优势，还看了下一步的优势，并将后者打折之后加在我们身上。</p>
+<h5 id="优势白化">优势白化</h5>
+<p>&lt;!–code￼13–&gt;</p>
+<p>［原图未公开］</p>
+<h4 id="PPO-Loss">PPO Loss</h4>
+<p>这个PPO与GRPO除了 <strong>策略损失 + KL散度损失</strong>，还有<strong>一个价值模型Loss</strong>，这个模型也是跟着Actor模型同步训练的，因为价值模型的输出需要尽可能接近Actor的真实水平。</p>
+<p>&lt;!–code￼14–&gt;</p>
+<p>我们可以看到，这里<strong>对Actor 和 价值模型的Loss的梯度更新都做了限制的，防止更新过猛，破坏实验。</strong></p>
+<blockquote>
+<p>这里还有一个点，即是一个在真实的训练环境中，<strong>正在采样生成的模型，与训练的模型直接差了好几次更新。</strong></p>
+<p>因为，大模型的权重太大了的话，在推理端和训练端进行数据传输的话，耗费的时间太多了，会严重拖慢训练速度。所以 一般都是训练端更新10次之后，才会更新一次推理端的模型权重。</p>
+</blockquote>
+<hr>
+<h3 id="DPO算法">DPO算法</h3>
+<p><strong>跳过了奖励模型，直接将偏好数据训练进了训练模型中。</strong></p>
+<blockquote>
+<p>因为，没有奖励模型，就是没有在线生成的这么一个过程，就不存在奖励延迟的过程。</p>
+</blockquote>
+<p>具体的公式不太懂。意思就是RLHF的目标函数中，能将最优策略直接使用<strong>闭式最优解</strong>写出来。<br>
+$$<br>
+\pi^*(y|x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y|x) \exp\left( \frac{r(x,y)}{\beta} \right)<br>
+$$</p>
+<blockquote>
+<p>本质是 把式子凑成一个KL散度+一个常数的配置。最后根据KL的性质，求出最优策略的解。</p>
+</blockquote>
+<p>然后将<strong>隐式奖励</strong>从上面的式子提出来：<br>
+$$<br>
+r(x,y) = \beta \log \frac{\pi^*(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)<br>
+$$<br>
+人类选 $y_w$而不选$y_l$的概率，取决于它们<strong>奖励的差值</strong>:<br>
+$$<br>
+P(y_w \succ y_l \mid x) = \sigma\big(r(x,y_w) - r(x,y_l)\big)<br>
+$$</p>
+<blockquote>
+<p>其中，$\sigma$是非线性激活函数。<br>
+$$<br>
+z = r(x, y_w) - r(x, y_l)<br>
+$$<br>
+$z$：好回答与坏回答的奖励差值</p>
+<p><strong>如果好回答奖励 &gt; 坏回答奖励，$z &gt; 0,\ \sigma(z) &gt; 0.5$，模型预测“$y_w$更好”的概率大于 50%；</strong></p>
+<p>差值越大，输出概率越接近 1；差值越小，概率趋近 0.5。</p>
+</blockquote>
+<p>分别算出<strong>好的选择和坏的选择的概率</strong>：</p>
+<p>［原图未公开］</p>
+<h4 id="相关数据">相关数据</h4>
+<p>&lt;!–code￼15–&gt;</p>
+<p><strong>实测关键性质</strong>：抽样 86 条，<code>chosen[:-1] == rejected[:-1]</code>（<strong>前缀完全相同</strong>）的比例是 <strong>86/86</strong>。</p>
+<p>这条性质<strong>极其重要</strong>：<strong>DPO 的推导依赖&quot;两个回答共享同一个 prompt $x$&quot;（否则 $Z(x)$​抵消不掉）</strong>。</p>
+<p>如果数据里 chosen/rejected 的<strong>问题都不一样</strong>，DPO 就退化成&quot;学两个不同问题的回答&quot;，是错的。这样就无法绕过奖励模型了。</p>
+<h4 id="代码实现-2">代码实现</h4>
+<p>这个很重要的，也很简单的。</p>
+<p>这有个核心的概念：<strong>打分模式</strong>。</p>
+<p>之前的LLM我印象中都是自回归生成的，但是在DPO中不是这样的。</p>
+<p>在DPO中，你输入一整段的偏好文本进去，模型经过一次前向，会生成文本所有位置的token的概率分布图。</p>
+<p>然后在概率分布图中，按照这个位置的真实文本找到这个文本的概率。这就是打分。后续的DPO的概率就是这么来的。</p>
+<p>［原图未公开］</p>
+<hr>
+<p><strong>核心公式：</strong><br>
+$$<br>
+\mathcal{L}<em>{\text{DPO}} = -\mathbb{E}</em>{(x,y_w,y_l)}\left[\log\sigma\left(\beta \log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]<br>
+$$<br>
+这里的概率并不是softmax出来的概率，而是<strong>需要Log之后的概率</strong>。</p>
+<p>&lt;!–code￼16–&gt;</p>
+<blockquote>
+<p>模型输出的是 <code>logits</code>（原始得分），形状 <code>[B, S, V]</code>。我们需要把它变成<strong>模型生成实际标签（labels）的对数概率</strong>。</p>
+</blockquote>
+<p>然后，就是直接来实现<strong>DPO Loss</strong>了。</p>
+<p>&lt;!–code￼17–&gt;</p>
+<ul>
+<li>
+<p>序列级的概率，就是**组成序列的token的概率依次相乘。**但是这里，为了防止数值下溢，换到了对数空间进行，变成了相加。</p>
+<blockquote>
+<p>这里ABC 的概率 和 CBA 的概率不一样。因为这是 自回归生成的概率。前面token的顺序不同，每个token的条件概率都不一样的。</p>
+</blockquote>
+</li>
+<li>
+<p>在读取数据的时候，这个**前半部分都是 好的回答，后半部分都是 坏的回答。**这个划分必须注意。</p>
+</li>
+</ul>
+<p>&lt;!–code￼18–&gt;</p>
+<p><strong>再实例化一份相同的 SFT 权重并冻结</strong>。每步要跑两次前向（<strong>ref 在 <code>torch.no_grad()</code> 里</strong>）。</p>
+<blockquote>
+<p>整个模型只有两次前向 ，一次是 策略模型 一次是 参考模型。 然后就是还有一次反向。用于更新模型权重。</p>
+</blockquote>
+<p>DPO 的<strong>Loss 与序列长度呈线性相关</strong>（前面是.sum）,然后这个长度越长Loss越大，会造成梯度爆炸。</p>
+<p>然后，长回答的Loss会越大，等于是<strong>隐式偏好短回答</strong>。生产实现里常见做法是<strong>除以长度</strong>（归一化）。</p>
+<p>&lt;!–code￼19–&gt;</p>
+<p><strong>mask 的作用</strong> <code>(log_probs * mask).sum(dim=1)</code> 里的 mask 来自 <code>generate_loss_mask</code>， <strong>只保留 assistant 段</strong>（和 SFT 一样）。也就是说 DPO 只比较&quot;回答部分&quot;的似然比，不比较问题。</p>
+<hr>
+<h3 id="GRPO算法">GRPO算法</h3>
+<blockquote>
+<p>去除了PPO中的价值模型，只用自身的多次采样得来的均值来当作基线，数次采样的值与基线做差当作优势项或者劣势项。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<blockquote>
+<p>by deepseek。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p>［原图未公开］</p>
+<p>几个特点：不需要在显存中存储多个模型，但是通过多次采样的方法，会有<strong>更多的推理开销。</strong></p>
+<p>另外，会出现退化的情况，这个退化的情况就是 <strong>问题太简单或者太难，需要有的对有的错才会有梯度传播。</strong></p>
+<p>并且还有一个比较大的问题是，梯度截断。GRPO会限制每次更新的梯度大小，如果太大，<strong>会将这个幅度$r_t$截断为 常数，梯度为0。这个token就不能继续更新了。</strong></p>
+<blockquote>
+<p>为什么梯度变为0。梯度断裂。</p>
+<p>［原图未公开］</p>
+<p>为了应对这个问题，提出了GISOP算法。</p>
+</blockquote>
+<hr>
+<h4 id="代码实现-3">代码实现</h4>
+<blockquote>
+<p>具体看仓库代码吧，我在上面加了一些注释。</p>
+</blockquote>
+<p>在计算奖励的时候，不仅仅有模型奖励（<strong>Reward Model</strong>），还需要有规则启发式奖励（<strong>Heuristic Reward</strong>）。</p>
+<blockquote>
+<p>规则启发式奖励是为了**使模型的回答更加符合语法规则。**以及弥补一些reward model的知识盲区。</p>
+<p>［原图未公开］</p>
+</blockquote>
+<p>&lt;!–code￼20–&gt;</p>
+<p>训练函数的话，见训练脚本吧。</p>
+<h4 id="K3估计量">K3估计量</h4>
+<blockquote>
+<p>我们可以看到上的KL散度并不是传统意义上的形式。</p>
+</blockquote>
+<p>令：<br>
+$$<br>
+d = \log \pi_{ref} - \log \pi_\theta<br>
+$$</p>
+<blockquote>
+<p>这个就是传统意义上的<strong>KL散度</strong>。 可能会<strong>出现负数的。</strong></p>
+</blockquote>
+<p>那么：<br>
+$$<br>
+\exp(d) - d - 1 = \frac{\pi_{ref}}{\pi_\theta} - \log\frac{\pi_{ref}}{\pi_\theta} - 1<br>
+$$</p>
+<blockquote>
+<p>K3估计量有两大优势，通过对上面的进行求导，K3的值域一直大于0。<strong>任意一个样本，$x-log_x-1$永远大于等于0的。</strong></p>
+<ul>
+<li><strong>逐样本非负（Non-negative）</strong>：不会出现负的情况，使得模型反向跑偏。</li>
+<li><strong>方差更低（Lower Variance）</strong>：K3 估计量用$exp(d)$把极端大或者极端小的概率比给平滑了，使得单步梯度的更新非常平稳。</li>
+</ul>
+</blockquote>
+<p>在 $\pi_\theta$​ 下<strong>取期望</strong>：<br>
+$$<br>
+\mathbb{E}<em>{\pi</em>\theta}\left[ \frac{\pi_{ref}}{\pi_\theta} - \log\frac{\pi_{ref}}{\pi_\theta} - 1 \right] = \text{KL}(\pi_\theta \Vert \pi_{ref})<br>
+$$</p>
+<h4 id="CISPO">CISPO</h4>
+<p>［原图未公开］</p>
+<p>&lt;!–code￼21–&gt;</p>
+<p>我们可以看到<strong>GRPO会将小于阈值的梯度直接截断</strong>，这样会导致梯度死区，并且过于浪费（针对梯度而言。）</p>
+<p>截断之后的项是个常数，会导致梯度是零。</p>
+<p>但是，<strong>在复杂推理任务中，这个区别影响巨大。那些触发深度思考的关键token（如“However”、“Wait”、“Aha”）在旧策略下的初始概率很低。当新策略试图提升它们的概率时，<code>ratio</code> 会变得很大，从而触发GRPO的裁剪机制，导致这些关键token的梯度被完全丢弃，模型也因此难以学会这些重要的推理模式。</strong></p>
+<blockquote>
+<p>类似于顿悟时刻，突然出现一个能够得到很高分数但是出现概率很小的Token。</p>
+</blockquote>
+<p>所以GISPO就避免了这个问题，通过<strong>保留梯度软权重</strong>来确保了无论比率有多大，每个token都能为策略更新贡献力量。</p>
+<p>&lt;!–code￼22–&gt;</p>
+<p>［原图未公开］</p>
+<h4 id="实际训练">实际训练</h4>
+<p>［原图未公开］</p>
+<blockquote>
+<p>每个 step 从<strong>训练集（rlaif_mini_2000.jsonl）里随机抽 2 条 prompt</strong>（每 epoch 用 torch.randperm 打乱，每个 prompt 只出现一次）；<br>
+<strong>每条 prompt 生成 6 条回答 → 该 step 的 Reward = 这 12 条回答的总奖励均值；</strong><br>
+所以每一步的 prompt 都不同，曲线里同时混入**了&quot;策略变好&quot;和&quot;这批 prompt 本身难不难&quot;**两个因素——这就是它抖动很大的原因；</p>
+</blockquote>
+<p>我们可以看到随着训练的进展 Reawrd在上升，这是对的，同时KL在下降， 这也是正常的。</p>
+<p>同时，我们可以看到回答平均长度，这个长度意味着，回答没有过长，没有出现<strong>长度hacking</strong>。</p>
+<p>Actor Loss 只代表了学习方向，数值代表不了什么。</p>
+<blockquote>
+<p>主指标是 Reward + 固定验证集的 RM + KL/长度。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<blockquote>
+<p>在相同的验证集下，测试在强化学习前后 Reward model对于 模型的评分。可以看得出来强化学习是有用的。</p>
+</blockquote>
+<h4 id="CSIPO与GRPO-的Loss本质区别">CSIPO与GRPO 的Loss本质区别</h4>
+<p>［原图未公开］</p>
+<p>［原图未公开］</p>
+<hr>
+<h3 id="在线策略与离线策略">在线策略与离线策略</h3>
+<blockquote>
+<p>这两个词的核心区别在于：<strong>训练当前模型时，使用的数据是谁生成的？</strong></p>
+</blockquote>
+<p><strong>在线策略(On-policy)<strong>是指在训练的时候，<strong>数据是新产生的</strong>。这里典型就是</strong>PPO</strong>。</p>
+<ul>
+<li>PPO 必须进行 <strong>Rollout（采样）</strong>。</li>
+<li>每一次梯度更新前，都要用<strong>当前正在训练的模型</strong>去生成一批全新的回答。</li>
+<li>生成完之后，奖励模型给这批回答打分，算优势，然后更新模型参数。</li>
+</ul>
+<p>［原图未公开］</p>
+<p><strong>离线策略（off-policy）<strong>是指在训练的时候，使用的是</strong>预先收集好的静态偏好数据集</strong>，比如提前准备的<strong>人类偏好对</strong>。</p>
+<p><strong>典型的就是DPO</strong></p>
+<p>［原图未公开］</p>
+<p><strong>两者最本质的能力差异</strong>：</p>
+<ul>
+<li>
+<p><strong>PPO（在线策略）拥有探索能力</strong>：<br>
+因为它是闭卷考，<strong>模型会尝试生成新的、以前没见过的高分回答。<strong>如果模型在探索中偶然发现了一个</strong>比人类标注数据更好的解法</strong>，奖励模型会给它高分，PPO 就会把这个新解法学进去。</p>
+<p>能学习新的解法。</p>
+<blockquote>
+<p>这就是为什么 PPO 能提升推理能力、解决复杂数学题的原因。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>DPO（离线策略）没有探索能力</strong>：<br>
+DPO 是开卷看过去的真题。它只能**从已有数据中学习“什么是好的，什么是坏的”。**如果题库里没有某种新的解题思路，DPO 永远也学不会。</p>
+<p>只能模仿。</p>
+<blockquote>
+<p>所以 DPO 只在“价值观、安全性、风格、格式”这类不需要探索新知识，只需要调整偏好的任务上表现极好。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h2 id="Agentic-RL（智能体强化学习）">Agentic RL（智能体强化学习）</h2>
+<p>这个与传统的RLHF最大的区别在于**环境（environment）**的不同。传统的RLHF的环境是死的，是单步的，环境不能对LLM的输出做出回应。但是，在Agentic RL中，这个环境被LLM调用工具给改变，<strong>LLM能够在这个环境中不断试错，学会如何使用工具和规划未来。</strong></p>
+<p>同时，<strong>环境的可变化</strong>给训练带来了很大的问题。</p>
+<ul>
+<li>
+<p><strong>状态空间无限膨胀（Context 爆炸）</strong>：不同的调用都会返回不同的输入，这样会有极长的历史记忆。</p>
+</li>
+<li>
+<p><strong>信用分配（Credit Assignment）</strong>：<strong>奖励是延迟的</strong>，所以无法确定在途中那个动作正确带来了高奖励。</p>
+<blockquote>
+<p>这个奖励是延迟是指的是 例如，在GRPO中，必须所有的token都输出了，价值模型才能给这条回答进行评分。</p>
+<p>然后序列中的每个token才能根据概率分布*优势来进行更新。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>环境不稳定（Stochasticity）</strong>：外部环境的不稳定可能会导致模型的梯度震荡。</p>
+</li>
+</ul>
+<hr>
+<h3 id="公式定义">公式定义</h3>
+<p><strong>一条用于训练的样本</strong>可以被记作：<br>
+$$<br>
+(x, \mathcal{T}, gt)<br>
+$$</p>
+<ul>
+<li>
+<p>$x$：用户任务 / 初始对话。</p>
+<blockquote>
+<p>这是<strong>最开始的时候的提示词</strong>。比如帮我计算什么。</p>
+</blockquote>
+</li>
+<li>
+<p>$\mathcal{T}$：可用工具集合</p>
+</li>
+<li>
+<p>gt：最终校验目标（ground truth）</p>
+<blockquote>
+<p>一般都是用<strong>代码进行规则判断</strong>的。</p>
+</blockquote>
+</li>
+</ul>
+<p><strong>每个动作</strong>$a_t$进行采样的时候：<br>
+$$<br>
+a_t \sim \pi_\theta(\cdot \mid s_t, \mathcal{T})<br>
+$$</p>
+<ul>
+<li>
+<p>$\sim$ 的意思是 动作采样于/服从分布 策略 $\pi_\theta$。</p>
+</li>
+<li>
+<p>$s_t$：当前上下文（历史对话 + 工具返回结果）</p>
+</li>
+<li>
+<p>若 $a_t$ 包含工具调用，执行工具，得到观测 $o_t$；<strong>将 $o_t$ 拼入上下文，进入下一轮</strong>.</p>
+<blockquote>
+<p>这个将工具的输出拼入上下文就相当于 <strong>环境的反馈</strong>。</p>
+</blockquote>
+</li>
+</ul>
+<p>然后，<strong>每个任务的轨迹</strong>定义于：<br>
+$$<br>
+% 轨迹<br>
+\tau = (a_1,o_1,a_2,o_2,\dots,a_T)<br>
+$$</p>
+<blockquote>
+<p>可以看到一个动作都有一个输出，进入轨迹。</p>
+</blockquote>
+<p>整个任务的目标在于优化下面的目标：<br>
+$$<br>
+% 优化目标<br>
+J(\theta) = \mathbb{E}<em>{\tau \sim \pi</em>\theta}\big[R(\tau)\big]<br>
+$$<br>
+但实际训练不是直接最大化 R<em>R</em>，而是：</p>
+<ol>
+<li>同一道题<strong>采样多条轨迹；</strong></li>
+<li>组内标准化得到 <strong>advantage；</strong></li>
+<li>用 <strong>GRPO/CISPO</strong> 的 clip 目标更新；</li>
+<li>加 <strong>KL 约束</strong>，别偏离 reference 太远。</li>
+</ol>
+<p>所以它仍然是 policy optimization，只是：</p>
+<blockquote>
+<p><strong>一条轨迹只有最后一个标量奖励，但这条轨迹里每个模型 token 都会参与 loss。</strong></p>
+</blockquote>
+<hr>
+<h3 id="数据处理">数据处理</h3>
+<p>这个数据整理的话，就是需要将环境整理出来，在强化学习中，**提示词其实就是环境的一部分的。**让模型知道有哪些工具。</p>
+<blockquote>
+<p>那么说在Agentic RL的时候，基础设施很重要，沙箱之类的，能够让AI能够在这种封闭环境中肆无忌惮的试错。</p>
+</blockquote>
+<p>&lt;!–code￼23–&gt;</p>
+<ul>
+<li>
+<p>提取的工具集 并非是给LLM用的，LLM已经在提示词中看到了。<strong>这个是为了给 奖励函数判断调用是否正确以及 系统/执行器来使用的。</strong></p>
+</li>
+<li>
+<p>去掉了最后的助手输出，训练就是为在当前的上下文环境下，<strong>看看LLM会调用什么工具。</strong></p>
+<p>模型看到的是：</p>
+<p>&lt;!–code￼24–&gt;</p>
+<p>然后<strong>自己生成 assistant 动作。</strong></p>
+</li>
+</ul>
+<hr>
+<hr>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/deepseek-sparse-attention/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/notes/deepseek-sparse-attention/" class="post-title-link" itemprop="url">DeepSeek Sparse Attention（DSA）</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-08-13 18:31:46" itemprop="dateCreated datePublished" datetime="2026-08-13T18:31:46+08:00">2026-08-13</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">模型架构</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1>稀疏注意力</h1>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV17QSpBDEHG/">Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili</a></p>
+<p>[<a target="_blank" rel="noopener" href="https://arxiv.org/abs/1904.10509">1904.10509] Generating Long Sequences with Sparse Transformers</a></p>
+<p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/16730036197">(10 封私信 / 48 条消息) deepseek技术解读(1)-彻底理解MLA（Multi-Head Latent Attention） - 知乎</a></p>
+<p><a target="_blank" rel="noopener" href="https://ml.cs.tsinghua.edu.cn/~jianfei/static/12-sparse-linear-attn.pdf">12-sparse-linear-attn.pdf</a></p>
+</blockquote>
+<p>self attention的<strong>时间复杂度</strong>在$O(N^2D)$，<strong>空间复杂度</strong>在 $O(N^2)$。 （$N$是序列长度，$D$是隐藏层维度）</p>
+<p>对于显存和算力的需求大，无法<strong>满足长序列。</strong></p>
+<hr>
+<h3 id="Generating-Long-Sequences-with-Sparse-Transformers">Generating Long Sequences with Sparse Transformers</h3>
+<p>这是 openai在2019年提出的 <strong>组合窗口稀疏</strong> 以及 <strong>步幅注意力机制</strong>。</p>
+<p>［原图未公开］</p>
+<ul>
+<li>
+<p>a 是常规的transformer。 一个token做注意力的时候，看到<strong>包括自己以及过去全部所有的token。</strong></p>
+</li>
+<li>
+<p>b 是跳跃的注意力。 一个 token 做注意力的时候，会看到<strong>自己的附近的几个token（窗口）以及 隔步跳跃的 token（跨步）。</strong></p>
+<blockquote>
+<p>这个可以看看苏剑林的博客。</p>
+</blockquote>
+</li>
+<li>
+<p>c 是 固定的注意力机制。一个token做注意力的时候，是<strong>按照一块一块地看</strong>，同时，其认为所有块中<strong>最后一个token 是最重要的</strong>。后面的<strong>所有的token都会看。</strong></p>
+</li>
+</ul>
+<hr>
+<h3 id="Deepseek-Sparse-Attention">Deepseek Sparse Attention</h3>
+<blockquote>
+<p>DSA 在注意力层中采用**两阶段“索引器+$top-K$”流水线，**以基于内容的动态$top-K$选择取代了暴力的$O(L^2)$ 全对全交互。</p>
+</blockquote>
+<p>上面提到的<strong>稀疏注意力全部都是有规则性</strong>的，<strong>deepseek使用的是具有可学习性的稀疏注意力机制。</strong></p>
+<p>即在进行注意力之前，先<strong>快速计算一个重要性，然后top-K</strong>，最后进行计算注意力。</p>
+<p>核心架构由Lightning Indexer与Top-k选择器双组件构成。</p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>这个图看起来比openai画的图清晰易懂啊。</p>
+</blockquote>
+<p>DSA通过<strong>先筛选后计算</strong>来优化这个场景，扫描历史token，计算重要性分数，只有足够高的得分才进入注意力机制中的计算。<strong>核心架构由Lightning Indexer与Top-k选择器双组件构成。</strong></p>
+<p>［原图未公开］</p>
+<hr>
+<h4 id="Lightning-Indexer">Lightning Indexer</h4>
+<p>为每个Query Token快速扫描历史Token，计算&quot;重要性代理分数&quot;，<strong>它是一个轻量级的网络</strong>，使用一个远少于主模型的注意力头，<strong>以FP8低精度运行</strong>，快速扫描所有历史token，计算得分。<br>
+$$<br>
+I_{t,s} = \sum_{j=1}^{H^I} w_{t,j} \operatorname{ReLU}\big(q_{t,j}\cdot k_s\big)<br>
+$$</p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$I_{t,s}$</td>
+<td><strong>索引分数</strong>：Query 位置t，对 Key 位置s的粗筛相似度得分。分数越高，s越有可能被选进候选集合，后续做精细注意力计算。</td>
+</tr>
+<tr>
+<td>$H^I$</td>
+<td>索引头数量（Indexer heads），专门做<strong>粗筛的多头</strong>，不是主注意力头。</td>
+</tr>
+<tr>
+<td>$j$</td>
+<td>遍历每一个索引头，j=1…HI。</td>
+</tr>
+<tr>
+<td>$w_{t,j}$</td>
+<td><strong>可学习权重</strong>：位置t，第j个索引头的权重，学习每个索引头对最终得分的贡献。 由T个的token的 ht隐向量得到。</td>
+</tr>
+<tr>
+<td>$q_{t,j}$</td>
+<td>在 token 位置t，第j个索引头的查询向量。<strong>不同头不同Q向量。</strong></td>
+</tr>
+<tr>
+<td>$k_s$</td>
+<td>token 位置s的键向量。 由 第S个token的 ht 隐向量得到。</td>
+</tr>
+<tr>
+<td>$q_{t,j} \cdot k_s$</td>
+<td>向量点积，衡量两个向量相似度。</td>
+</tr>
+<tr>
+<td>$\text{ReLU}(\cdot)$</td>
+<td>把负的点积直接置 0。<strong>只有相似度 &gt; 0，才对总分数有贡献；负相似度直接抹掉</strong>。</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p>上面进行稀疏注意力的是多个头。多头可以并行吧。</p>
+</li>
+<li>
+<p>然后 可学习的权重 是根据 Query token的位置不一样 而不一样的。<strong>与 token的key值无关。</strong></p>
+<blockquote>
+<p>不同的索引头在不同位置下的token的 可学习权重不一样。</p>
+<p>w只看「我是谁（当前 query 位置t）、用哪个索引头j」，<strong>跟要匹配的 key tokens无关</strong>。</p>
+</blockquote>
+</li>
+<li>
+<p>可学习的权重来自于  <strong>该token的隐状态向量</strong>通过一个固定线性层。</p>
+</li>
+<li>
+<p>这一步的计算使用的是<strong>FP8的精度</strong>，计算效率高。</p>
+</li>
+</ul>
+<p>这一步其实就是很简单的，计算一个相似度。然后选择相似度比较高的进行注意力。这里有**多个索引头，不同的索引头从不同的特征子空间衡量当前 Token 与历史 Token 的相关性，让检索更加全面。**并且，不同的头还拥有不同的权重。</p>
+<h4 id="Top-K">Top-K</h4>
+<p>$$<br>
+u_t=\mathrm{Attn}\big(h_t,,{c_s \mid I_{t,s}\in \mathrm{Top\text{-}k}(I_{t,\cdot})}\big)<br>
+$$</p>
+<p>选出Top-K个之后，将选出来的<strong>候选集token</strong> 进行标准的多头注意力机制。</p>
+<p>这里的$C_s$是 历史位置s对应的<strong>完整 KV 缓存对（Key‑Value）</strong>。</p>
+<blockquote>
+<p>这里其实选取的 <strong>K对</strong> token。</p>
+</blockquote>
+<p>将 计算复杂度 从  $O(N^2)$到了 $O(N*K)$​了。</p>
+<h4 id="量化">量化</h4>
+<p>这个索引计算也是 <strong>计算的所有token之间</strong>的关系。</p>
+<p>这边是使用的<strong>量化加速。<strong>量化到</strong>FP8位。</strong></p>
+<blockquote>
+<p>量化是会损失精度，从而损失性能的，好的损失应该是量化前和量化后的MAE（平均绝对误差）相差不大。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p>上面的 direct-Q是直接进行量化的，rotated-R 则是将向量<strong>使用随机正交矩阵变换</strong>，rotated-H 则是<strong>使用哈达玛变换处理。</strong></p>
+<blockquote>
+<p>做什么：把向量各个维度的能量打散、混合，把<strong>异常大的离群通道 (outlier) 分散到全部维度上</strong>。</p>
+<p>为什么必须做：FP8 (E4M3) 动态范围有限，如果少数通道数值特别大，量化会带来巨大误差；</p>
+<p>经过 Hadamard 变换之后，数值分布更均匀，FP8 量化误差大幅降低，Top‑k 排序更准。</p>
+</blockquote>
+<p>哈达玛变换也是一个矩阵，但是可以使用<strong>FWHT快速迭代使用加减法来逼近。</strong><br>
+$$<br>
+W_4 = \frac{1}{\sqrt{4}}<br>
+\begin{bmatrix}<br>
+1 &amp; 1 &amp; 1 &amp; 1 \<br>
+1 &amp; -1 &amp; 1 &amp; -1 \<br>
+1 &amp; 1 &amp; -1 &amp; -1 \<br>
+1 &amp; -1 &amp; -1 &amp; 1<br>
+\end{bmatrix}<br>
+$$</p>
+<hr>
+<h4 id="位置编码">位置编码</h4>
+<p>使用与MLA同样的位置编码方式，<strong>索引 Q/K 做分段 RoPE</strong>，只旋转部分分量，用于算$I_{t,s}$​打分筛选 token。</p>
+<blockquote>
+<p>上面的方法叫做 部分ROPE。</p>
+</blockquote>
+<p>［原图未公开］</p>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/mla/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/notes/mla/" class="post-title-link" itemprop="url">MLA（多头潜在注意力机制）</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-08-12 18:57:03" itemprop="dateCreated datePublished" datetime="2026-08-12T18:57:03+08:00">2026-08-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">模型架构</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1>多头潜在注意力机制</h1>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1BYXRYWEMj/">DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili</a></p>
+<p><a target="_blank" rel="noopener" href="https://ml.cs.tsinghua.edu.cn/~jianfei/static/11-MLA.pdf">11-MLA.pdf</a>  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。</p>
+<p><a target="_blank" rel="noopener" href="https://arxiv.org/pdf/2405.04434">2405.04434</a></p>
+</blockquote>
+<p>Multi-Head Latent Attention，MLA。</p>
+<p>长上下文的话 传统的KVchache 会占好多多的显存。deepseek，对这个KVchache进行了压缩。</p>
+<h4 id="实验结果">实验结果</h4>
+<blockquote>
+<p>MLA会减少参数，因此，为了满足参数相等，会通过增加层数的方式增加参数量来保持参数量公平一致。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<hr>
+<h4 id="流程图">流程图</h4>
+<p>［原图未公开］</p>
+<ul>
+<li>上面的$W^{DKV}$​ 是压缩矩阵，D是压缩的意思。</li>
+<li>缓存的时候，只用缓存上面这个 <strong>中间橙色cache</strong>部分了。即是<strong>缓存X的压缩向量。</strong></li>
+<li>需要KV的时候，通过 $W^{UK} W^{UV}$​** 重新 拓展回 KV 。**</li>
+<li>同时，这个Q也进行了压缩，解压的这一过程。</li>
+</ul>
+<p><strong>总的来说</strong></p>
+<p>通过两个下采样矩阵（作为模型参数）将 tansfoermer的输入Token，进行了压缩，得到隐向量。</p>
+<p>然后，<strong>每个token只用存储这个隐 向量</strong>。因为，这个隐向量可以通过两个上采样矩阵（作为模型参数）得到KV。</p>
+<p>但是，Q的话，只能通过这个传统注意力的方式一样，通过一个矩阵从输入Token计算得到Q。</p>
+<p>然后，说回到注意力计算。可以通过这个矩阵乘法的交换律的方式，**将上采样矩阵与Q的变换矩阵乘在一起。**这样根本不用恢复出KV。</p>
+<p>然后，再到注意力加权的地方。也能通过乘法交换律，先在隐向量那里进行一个加权，然后再进行投影。</p>
+<h4 id="公式推导">公式推导</h4>
+<h5 id="1-KV-低维压缩">1. KV 低维压缩</h5>
+<p>将输入隐藏状态映射到低维 KV latent 空间：<br>
+$$<br>
+C=HW^{DKV}<br>
+$$</p>
+<h5 id="2-Query、Key、Value-映射">2. Query、Key、Value 映射</h5>
+<p>Query 由输入隐藏状态直接映射得到：<br>
+$$<br>
+Q=HW^Q<br>
+$$<br>
+Key 和 Value 则由低维 KV latent 上投影得到：<br>
+$$<br>
+K=CW^{UK}<br>
+$$</p>
+<p>$$<br>
+V=CW^{UV}<br>
+$$</p>
+<h5 id="3-传统注意力计算">3. 传统注意力计算</h5>
+<p>传统 Attention 的注意力分数为：<br>
+$$<br>
+S=QK^T<br>
+$$<br>
+代入 Query 和 Key 的表达式：<br>
+$$<br>
+S=HW^Q(CW^{UK})^T<br>
+$$</p>
+<blockquote>
+<p>这里认为这个Q是直接从H进行计算得来，但是下面的结构图表明也是从隐向量计算得来的。</p>
+<p>但是这个隐向量与KV的隐向量又不一样。</p>
+<p><strong>Query 压缩主要是为了减少大规模 Query 投影的参数量和计算开销，而不是为了减少 KV Cache。</strong></p>
+</blockquote>
+<p>展开转置：<br>
+$$<br>
+S=HW^Q(W^{UK})^TC^T<br>
+$$</p>
+<h5 id="4-Key-Absorption（矩阵吸收）">4. Key Absorption（矩阵吸收）</h5>
+<p>根据矩阵乘法结合律，将 Key 上投影矩阵吸收到 Query 侧。</p>
+<p>定义组合转换矩阵：<br>
+$$<br>
+W^{Abs}=W^Q(W^{UK})^T<br>
+$$<br>
+因此：<br>
+$$<br>
+\boxed{S=HW^{Abs}C^T}<br>
+$$</p>
+<blockquote>
+<p>如果这里Q也被压缩了的话，这里就不是H了，而是Q的隐向量，然后乘上Q的上采样矩阵。</p>
+<p>这个是通过H*Q的转换矩阵表示Q。如果Q压缩的话，就是Q的隐向量 乘于上采样矩阵表示Q。</p>
+</blockquote>
+<p>也可以定义：<br>
+$$<br>
+\widetilde Q=HW^{Abs}<br>
+$$<br>
+得到：<br>
+$$<br>
+\boxed{S=\widetilde Q C^T}<br>
+$$</p>
+<h5 id="5-Value-Absorption">5. Value Absorption</h5>
+<p>原始注意力输出为：<br>
+$$<br>
+O=AV<br>
+$$<br>
+代入 Value 的表达式：<br>
+$$<br>
+O=ACW^{UV}<br>
+$$<br>
+根据矩阵乘法结合律：<br>
+$$<br>
+\boxed{O=(AC)W^{UV}}<br>
+$$<br>
+其中注意力权重为：<br>
+$$<br>
+A=Softmax\left(\frac{S}{\sqrt{d_k}}\right)<br>
+$$</p>
+<h5 id="6-KV-Cache">6. KV Cache</h5>
+<p>传统 MHA 缓存完整的 Key 和 Value：<br>
+$$<br>
+KVCache=(K,V)<br>
+$$<br>
+MLA 缓存低维 KV latent，以及独立的 RoPE Key 分支：<br>
+$$<br>
+\boxed{KVCache=(C,k^R)}<br>
+$$</p>
+<h5 id="7-核心总结">7. 核心总结</h5>
+<p>Key Absorption：<br>
+$$<br>
+\boxed{<br>
+S=QK^T<br>
+=HW^Q(W^{UK})^TC^T<br>
+=HW^{Abs}C^T<br>
+}<br>
+$$<br>
+Value Absorption：<br>
+$$<br>
+\boxed{O=(AC)W^{UV}}<br>
+$$<br>
+MLA 的核心思想是：<strong>通过低维 KV latent 压缩，以及 Key、Value 上投影的矩阵吸收，改变注意力计算顺序，使推理阶段无需为历史 Token 缓存完整的 Key 和 Value，从而降低 KV Cache 的存储开销。</strong></p>
+<p><strong>注：</strong> 上述公式为便于理解的简化形式，暂未展开多头结构和 Decoupled RoPE。<strong>训练时保留原始可学习参数 $W^Q$、$W^{UK}$ 和 $W^{UV}$，推理部署时可以预先计算固定的组合矩阵 $W^{Abs}$。</strong></p>
+<hr>
+<h4 id="推理优化">推理优化</h4>
+<blockquote>
+<p>在训练的时候，这个矩阵合并是不能得。</p>
+</blockquote>
+<p>KVcache的设计就是为了在decode阶段进行计算的时候，少计算之前已经计算过的KV。</p>
+<p>但是MLA现在是**通过缓存X的压缩向量来达到这个目的的。**但是，相比于普通的KVcahche的直接读取，这里直接换成了矩阵计算。</p>
+<blockquote>
+<p>这个X就是transformer的输入。</p>
+</blockquote>
+<blockquote>
+<p>在自己写推理引擎的过程中，我也发现了这里attention的计算是带宽受限型。</p>
+<p>矩阵算的比这个读取的快，更别说还是小矩阵了。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p>从上面这个ppt我们可以看到，它将矩阵进行了合并。<strong>将X得到Q要乘的矩阵与X压缩向量得到K的那个矩阵（解压缩）进行了融合</strong>。这样就可以在推理阶段少计算这个解压缩的过程。（这个矩阵可以提前算出来）。</p>
+<p>同时，对于要<strong>解压缩的V向量，其矩阵也可以与$W^O$​​矩阵融合。</strong></p>
+<blockquote>
+<p>上面矩阵融合的<strong>没有考虑 旋转位置编码。</strong></p>
+</blockquote>
+<hr>
+<h4 id="旋转位置编码">旋转位置编码</h4>
+<p>RoPE 旋转操作不能和线性投影矩阵合并。</p>
+<blockquote>
+<p>旋转是线性变换，但是<strong>RoPE是与位置相关的线性变换的。</strong></p>
+</blockquote>
+<p>deepseek为了解决这个问题，专门使用一<strong>个向量来存储这个旋转位置编码，不通过压缩解压这个步骤。</strong></p>
+<p>［原图未公开］</p>
+<p>我们可以很清晰地看到，这个<strong>Q的旋转编码是从Q的压缩向量</strong>来的。并且<strong>每个Q头 是自己都有个 旋转编码向量</strong>。</p>
+<p>然后，<strong>K头的位置编码向量 是直接从 h（原始向量）出发的。是共享的。</strong></p>
+<p>但是，如果按照上面的方法，计算出KQ的位置编码与KQ解压之后的凭借在一起之后再来计算注意力分数的话，<strong>会出现上面提到的推理时矩阵无法融合计算的情况。</strong></p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>因为，这个rope是与token位置相关的。无法融合的。 可以 看到 i j 嘛。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<blockquote>
+<p>这个说的真好啊。</p>
+<p>简单问题让豆包小姐来帮帮忙~</p>
+</blockquote>
+<hr>
+<h4 id="压缩效果">压缩效果</h4>
+<p>［原图未公开］</p>
+<ul>
+<li>Q的压缩向量不用缓存的。</li>
+<li>这个K位置编码要缓存是因为需要共享。</li>
+</ul>
+<blockquote>
+<p>但是这个 为什么Q不从X算呢？以及整个K位置编码要共享呢？</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p>这个是个可能正确的回答吧。主要是权衡了<strong>表达能力以及计算效率。</strong></p>
+<p>这里提到了共享，这个共享是<strong>指多头共享同一份隐向量。</strong></p>
+<p>［原图未公开］</p>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/lora/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/notes/lora/" class="post-title-link" itemprop="url">LoRA</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-07-27 20:58:50" itemprop="dateCreated datePublished" datetime="2026-07-27T20:58:50+08:00">2026-07-27</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83/" itemprop="url" rel="index"><span itemprop="name">模型训练</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1>LoRa</h1>
+<p><a target="_blank" rel="noopener" href="https://thinkingmachines.ai/blog/lora/">LoRA 无悔 - Thinking Machines Lab — LoRA Without Regret - Thinking Machines Lab</a></p>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/modern-llm-architecture/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/notes/modern-llm-architecture/" class="post-title-link" itemprop="url">现代 LLM 架构</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-07-08 19:15:11" itemprop="dateCreated datePublished" datetime="2026-07-08T19:15:11+08:00">2026-07-08</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">模型架构</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1>NanoGPT</h1>
+<blockquote>
+<p>主要是学习教程，然后看看nanoGPT的源码，是为了了解LLM底层是怎么实现的。以及transformer是怎么工作的。</p>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1CP41147Cw">【珍藏】从头开始用代码构建GPT - 大神Andrej Karpathy 的“神经网络从Zero到Hero 系列”之七_哔哩哔哩_bilibili</a></p>
+<p>同时，还补充了点现代LLM的知识。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/wyann22/aios/tree/master">wyann22/aios</a></p>
+<p><a target="_blank" rel="noopener" href="https://datawhalechina.github.io/diy-llm/chapter4/chapter4_%E7%AC%AC%E5%9B%9B%E7%AB%A0%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84%E5%92%8C%E8%AE%AD%E7%BB%83%E7%9A%84%E6%8A%80%E6%9C%AF%E7%BB%86%E8%8A%82.html">第 4 章 语言模型架构和训练的技术细节 | Diy-LLM</a></p>
+</blockquote>
+<h3 id="字节到向量">字节到向量</h3>
+<p>这个是将文本变化为向量。分为了<strong>文本 ，ID，向量</strong>的阶段。分别经过了 <strong>tokennizer</strong>以及<strong>embedding</strong>模型。</p>
+<p>划分方式有2种，<strong>字符级划分，字符字词划分(BPE)方式。</strong></p>
+<blockquote>
+<p>这个教程使用的是 <strong>字符级划分</strong>。</p>
+<p>这样会导致一句话会用较长的序列来表示一段话，这样词表比较小。如果使用子词划分的话，会用较短的序列来表示一段话，但是词表会比较大。</p>
+</blockquote>
+<blockquote>
+<p>你关注的是序列长度和维度，但还有一个更本质的权衡：</p>
+<blockquote>
+<p><strong>小词表 + 长序列</strong> → 模型要把大部分算力花在&quot;把字符拼成词&quot;上（低层 Attention 做字符组合） <strong>大词表 + 短序列</strong> → token 自带语义，模型把算力花在&quot;理解句子&quot;上</p>
+</blockquote>
+<p>这就是为什么 BPE 在实践中更好——不是维度的问题，而是<strong>把&quot;组词&quot;这件事从模型里剥离出去了</strong>，让 Transformer 专心做高层语义理解。char-rnn 时代（2015 年）LSTM 要同时学会拼词和理解句子，100 万字符的 Shakespeare 就要训很久；GPT-2 用 BPE 后同样的架构能处理 90 亿 token 的 WebText。</p>
+</blockquote>
+<p>这里有几个<strong>开源教程</strong>。</p>
+<blockquote>
+<ol>
+<li>https://www.youtube.com/watch?v=zduSFxRajkE: 从零实现 BPE，亲眼看到词表怎么构建、怎么存储、怎么查</li>
+<li>https://github.com/openai/tiktoken/blob/main/tiktoken/_educational.py: tiktoken 仓库里有一个教学版实现，只有 ~200 行，把 BPE 编码/解码逻辑写得非常清楚，比读生产代码友好得多。</li>
+</ol>
+</blockquote>
+<p>上面就是得到了token ID。但是这个ID只是位置，并没有语义信息。<strong>我们使用训练好的embedding模型将这个token ID转为有语义的向量。</strong></p>
+<blockquote>
+<p><strong>Token ID 是&quot;地址&quot;，Embedding 是&quot;内容&quot;。ID 本身没有任何语义，它只是一个整数——语义全部存储在 Embedding 矩阵的那一行向量里。</strong></p>
+</blockquote>
+<p><strong>最后向量的维度多少就是取决于这个 Embedding模型的输出维度了。</strong></p>
+<hr>
+<h3 id="输入到transformer">输入到transformer</h3>
+<p>一个网络的输入的维度一般都是 <strong>[B,T,C]</strong>。 B是批次数，T是时间长度，C是特征维度</p>
+<h4 id="T-时间长度">T 时间长度</h4>
+<p>在训练的时候，并不是直接将所有的文本全部送入到transformer中。而是有一个<strong>最大的blocksize块的。</strong></p>
+<p><strong>训练时并不是把整个语料一次性送入 Transformer，而是每次随机取 <code>block_size</code> 长度的窗口（=1024 个 token），作为一次前向传播的输入。</strong></p>
+<p>&lt;!–code￼0–&gt;</p>
+<p>［原图未公开］</p>
+<p>我们可以发现，**这是根据前面的token来推断后面的这个token。**这个也是transformer乃至LLM的原理。</p>
+<p>同时，<strong>不同长度的输入会让transformer学会不同上下文预测一个字符。<strong>不同长度的上下文让 Transformer 学会</strong>在任意可用上下文中做预测</strong>——不一定要 1024 个 token，1 个也行，500 个也行。</p>
+<p><strong>当输入超出最大块大小的时候，transformer的输入就必须截断。</strong></p>
+<blockquote>
+<p>输入超出 <code>block_size</code> 时，首先<strong>位置编码表装不下</strong>会直接报错。即使绕过这个硬限制，模型也从未在训练中见过超长距离的 attention，输出不可靠。所以必须截断——这既是硬性约束也是安全措施。</p>
+</blockquote>
+<h4 id="B-批次数">B 批次数</h4>
+<p>**多个批次在训练的会一起挤在一个张量中。**这样是为了让GPU忙碌。同时，他们之间是高度并行且没有信息互通。</p>
+<p>&lt;!–code￼1–&gt;</p>
+<p>将上面随机提取到的token全部堆叠在一个张量中去。</p>
+<hr>
+<h3 id="结构进化">结构进化</h3>
+<p>这个教程或许会从下面的角度来说明GPT的优势。我们来看看。</p>
+<p>&lt;!–code￼2–&gt;</p>
+<p>我们<strong>一步一步</strong>来看。</p>
+<hr>
+<h4 id="bigram">bigram</h4>
+<p><strong>Bigram（二元语言模型）</strong> 是<strong>最简单的语言模型</strong>——它只根据 <strong>当前这一个 token</strong> 来预测下一个 token。<br>
+$$<br>
+P(\text{下一个词} \mid \text{全部历史}) \approx P(\text{下一个词} \mid \text{当前这一个词})<br>
+$$<br>
+“Bi-gram” = <strong>“两个词的组合”（当前词 + 下一个词）。</strong></p>
+<p>&lt;!–code￼3–&gt;</p>
+<p><strong>Bigram 没有 Transformer、没有 Attention、没有隐藏层。整个模型就是一个 <code>nn.Embedding</code> 查表操作。</strong></p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>每次只用序列<strong>最后一个 token 预测下一词（Bigram 二元语言模型特性）</strong>。</p>
+<p>不<strong>贪心取最大值，多项式采样保证生成多样性</strong>。</p>
+<p>**自回归生成：**生成的新 token 立刻拼回上下文，<strong>作为下一轮输入</strong>。</p>
+<hr>
+<h5 id="训练">训练</h5>
+<p>&lt;!–code￼5–&gt;</p>
+<p>上面这个模型的输出，<strong>只能是根据最后一个token来预测新的token。没有看到上下文的所有细节。</strong></p>
+<p>所以，我们可以添加其他的<strong>使其能够看到其他上下文token的东西。</strong></p>
+<hr>
+<h4 id="Attention">Attention</h4>
+<p>这里引入了注意力机制，使得这个token能够看见其他的token。<strong>但是当前时刻的toekn只能看见过去时刻的token，不能看见未来的。</strong></p>
+<h5 id="前置tricks">前置tricks</h5>
+<p>前 T个Token求平均。</p>
+<p>&lt;!–code￼6–&gt;</p>
+<p>这是<strong>简单的求前t个token平均值的代码</strong>，只是教学用的，在实际使用中这样速度很慢。实际中，都是<strong>使用的矩阵来进行计算。</strong></p>
+<p>这里<strong>使用下三角矩阵以及内积来使用矩阵并行计算前Ttoken的平均值</strong>。</p>
+<p>&lt;!–code￼7–&gt;</p>
+<p><code>weights.sum(1, keepdim=True)</code>  是在<strong>第 1 维（行内横向求和）</strong>，并且加上keepdim=True来保持整个维度不减。</p>
+<blockquote>
+<p>这里是<strong>固定均分权重</strong>做前文均值；</p>
+<p><strong>Transformer 自注意力中权重不是固定矩阵</strong>，而是由 <strong>token 相似度计算得到<code>attention_score</code></strong>，同样会做 <strong>softmax 归一化</strong>（和这里行归一化逻辑一致），再加权聚合上下文。</p>
+<p><strong>下三角掩码 + 行归一化</strong>，是因果语言模型（GPT 系列）最核心的基础操作。</p>
+</blockquote>
+<p>但是上面的代码只能进行均值聚合，**无法进行拓展。**因此采用下面的方式进行实现。</p>
+<p>&lt;!–code￼8–&gt;</p>
+<p><code>wei</code>中存的数值其实就是当前Token与这些位置的Token的相似度。未来的token存的<strong>负无穷</strong>代表当前时刻的token与未来时刻的token 是绝对<strong>没有关系的</strong>。</p>
+<hr>
+<h5 id="位置编码">位置编码</h5>
+<p>Self-Attention 是&quot;无序&quot;的——把它丢给一堆 token，它看不出谁在前谁在后。位置编码就是给每个 token 标上序号。</p>
+<blockquote>
+<p>由于 Transformer 的核心是自注意力机制，它<strong>本身不具备对输入顺序的感知能力</strong>，如果直接将词向量输入模型，那么“我爱你”和“你爱我”会被视为相同的集合。</p>
+</blockquote>
+<p><strong>每个 token 只有自己的语义信息，并没有自己的位置信息，位置编码就是告诉 attention token 的位置信息。</strong></p>
+<p>&lt;!–code￼9–&gt;</p>
+<ul>
+<li>
+<p><strong>为什么这里使用的是可以学习的位置编码</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Sinusoidal（原始论文）</th>
+<th>Learned（你的代码）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>生成方式</strong></td>
+<td>用 <strong>sin/cos 函数按固定公式算</strong></td>
+<td>当做<strong>可训练参数</strong>，随机初始化后梯度更新</td>
+</tr>
+<tr>
+<td><strong>参数数量</strong></td>
+<td>0（不增加参数）</td>
+<td><code>BLOCK_SIZE × n_embed</code>（256×32=8192 个参数）</td>
+</tr>
+<tr>
+<td><strong>是否需要训练</strong></td>
+<td>不需要</td>
+<td>需要</td>
+</tr>
+<tr>
+<td><strong>外推到更长序列</strong></td>
+<td>理论上可以（用公式算出训练时没见过的位置）</td>
+<td>不能——训练时最多 256，推理时超过 256 就查不到</td>
+</tr>
+<tr>
+<td><strong>实际效果</strong></td>
+<td>GPT-1 用 learned，效果和 sinusoidal 差不多</td>
+<td>GPT-2/GPT-3 都用 learned，<strong>在实践中成为主流</strong></td>
+</tr>
+</tbody>
+</table>
+<p>关键权衡：</p>
+<ul>
+<li><strong>Sinusoidal 的优势是外推能力</strong>——公式能算出任意位置的编码，理论上模型可以处理比训练时更长的序列（虽然实践中效果有限）</li>
+<li><strong>Learned 的优势是灵活性</strong>——模型自己学**“什么位置信息对任务有用”<strong>，而不是被 sin/cos 的</strong>固定模式限制**。但对你的训练窗口（256）来说，它不能处理第 257 个位置</li>
+</ul>
+<blockquote>
+<p><strong>GPT-2 和 GPT-3 都选择了 learned positional embedding。OpenAI 在实践中发现效果足够好，且实现更简单。</strong></p>
+</blockquote>
+</li>
+<li>
+<p><strong>为什么Token向量与位置嵌入向量是直接加在一起的</strong></p>
+<p><strong>相加 ≠ 混淆，而是&quot;叠加信号&quot;</strong>，前提条件是嵌入维度足够大，两个信号可以在不同的&quot;子空间&quot;里各自表达。</p>
+<p>直觉类比：<strong>就像两张半透明的图叠加在一起——总图里你能同时看清两张图的轮廓，因为它们利用了不同的&quot;频段&quot;</strong>。</p>
+<p>数学上：32 维空间很大。token 嵌入主要占据某些维度方向，位置嵌入占据另一些维度方向。训练过程中梯度会自然地让两者在不需要共享的维度上分离。</p>
+<p>这不是什么巧妙的工程技巧——<strong>网络自己会学会用不同维度表达不同信息</strong>，只要你给了足够大的嵌入空间。</p>
+<blockquote>
+<p>类比：FFT 可以把音频分解成不同频率成分——一个复杂信号在&quot;频域&quot;里是多个独立分量的叠加。相加在高维空间里并不会让信息丢失。</p>
+</blockquote>
+<p>但是还是有不足的，即attention无法区分 <strong>这两个token语义相近是因为 语义还是位置。</strong></p>
+</li>
+<li>
+<p><strong>位置编码矩阵的每一行在学什么？</strong></p>
+<p><strong>直觉</strong>：每个位置的编码向量，本质是<strong>网络为&quot;第 k 个位置&quot;学到的&quot;身份指纹&quot;。</strong></p>
+<ul>
+<li><strong>相邻位置（第 5 和第 6）的向量相似度远高于远距离位置（第 5 和第 200）</strong>——说明网络学到了&quot;距离信息&quot;。</li>
+<li>这个矩阵<strong>不是均匀的</strong>——开头几个位置的<strong>向量变化剧烈</strong>（因为序列起点的 token 分布特殊），中间趋于平滑。</li>
+<li>和 sinusoidal 不同，learned embedding 不受 sin/cos 周期约束，可以学到<strong>任务特有的位置模式</strong>。</li>
+</ul>
+<blockquote>
+<p>位置编码在整个嵌入空间中通常是一个<strong>低秩结构</strong>——256 个位置向量其实分布在远小于 32 维的子空间里。这暗示网络不需要为每个位置学完全独立的信息，而是学一个&quot;位置之间如何相对关联&quot;的模式。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h5 id="RoPE">RoPE</h5>
+<p>现代的LLM都使用的是<strong>RoPE编码</strong>方式了。</p>
+<p>上面的可学习位置编码，说到底都是<strong>绝对位置编码</strong>。有三个缺陷，长度限定了，学不到相对距离。</p>
+<blockquote>
+<p><strong>长度限定</strong>：位置 1025 的 token 没有对应行，直接越界。要扩到 4096 得重新训练整个 wpe 矩阵。</p>
+<p><strong>学不到相对位置</strong>：Attention 的 Q·K 内积里，<code>wpe[5]</code> 和 <code>wpe[100]</code> 只反映&quot;位置 5 的 token 喜欢关注位置 100 的 token&quot;——这是一个统计结论。&quot;距离 95 的依赖关系&quot;无法被表达，<strong>因为每个位置对 (5,100)、(10,105)、(200,295) 学到的东西无法共享。</strong></p>
+</blockquote>
+<p>RoPE 是根据不同的位置差给<strong>不同的token的Q，K进行旋转，使其能够看到相对位置。</strong></p>
+<p>并且，对于QK，<strong>不同维度用不同的频率旋转</strong>。低维度旋转慢。高维旋转快。</p>
+<blockquote>
+<p>是为了防止所有维度只用一个旋转角度，使得<strong>所有维度产生相同的相位差。</strong></p>
+<p>这些维度在训练地位是平等的，但是在训练之后，RoPE给其不同的旋转角度，使得其对不同的相对距离敏感。从而使其<strong>能够理解句子到全文的范围。</strong></p>
+</blockquote>
+<p>&lt;!–code￼10–&gt;</p>
+<p><strong>RoPE 的核心设定：不对整个 d 维向量做旋转，而是把 d 维拆成 d/2 个互不干扰的 2D 子空间，每个子空间单独转。</strong></p>
+<p>［原图未公开］</p>
+<h6 id="代码实现">代码实现</h6>
+<ol>
+<li>
+<p><strong>预计算</strong>所有位置所有维度对的cos与sin值</p>
+<p>&lt;!–code￼11–&gt;</p>
+<p>后面会大量使用这个，<strong>即提前预计算，使用空间换时间的方法。</strong></p>
+</li>
+<li>
+<p>对Q和K施加<strong>旋转</strong>。</p>
+<p>&lt;!–code￼12–&gt;</p>
+<p>这是**提前将所有的向量进行旋转。**然后再进行内积，不同的维度有不同的旋转角度。</p>
+</li>
+<li>
+<p>Attention中使用</p>
+<p>&lt;!–code￼13–&gt;</p>
+</li>
+</ol>
+<p><strong>先旋转，再内积</strong>的数学依据是什么呢？</p>
+<p>&lt;!–code￼14–&gt;</p>
+<p>这样就将绝对位置变换为了相对位置，<strong>attention能够注意到两个token的相对位置了。</strong></p>
+<p>同时RoPE具有<strong>外推性</strong>。</p>
+<p>之前的遇到比最大上下文长度的就不行了，但是使用RoPE可以通过位置缩放（位置插值）把位置索引缩回到训练范围内，让外推更稳。</p>
+<p>&lt;!–code￼15–&gt;</p>
+<p>这就是 <strong>LLaMA 能支持 128K 上下文的原理——不是重新训练，就是缩放一下位置索引。</strong></p>
+<blockquote>
+<p><strong>GPT-2 的 wpe 是在一张固定的表里查&quot;位置 5 是什么&quot;，RoPE 是在问&quot;距离 5 意味着什么&quot;。第二种问法的答案在任何长度下都成立。</strong></p>
+</blockquote>
+<h6 id="总结">总结</h6>
+<p><strong>为什么大家都喜欢用RoPE：</strong></p>
+<p>首先它是<strong>显式相对位置</strong>，<strong>内积仅依赖相对距离</strong>，符合注意力本质；而且它可以<strong>无限外推</strong>，正交旋转可无限延伸；还是<strong>无参高效</strong>的，零额外参数，计算开销可忽略。</p>
+<p>［原图未公开］</p>
+<hr>
+<h6 id="RoPE计算优化方法">RoPE计算优化方法</h6>
+<blockquote>
+<p>相比原始论文中的正弦余弦嵌入，这里的不同之处在于：RoPE会在实际的注意力层中运作，而非在底层添加位置嵌入。每当进行注意力计算时，都会在该层进行干预，从而获得位置信息。所以每次注意力都得计算这个，这个也是优化的方向。</p>
+</blockquote>
+<p>上面是显式的拆开计算。要<strong>拆成两个 64 维张量、分别算、再 cat 拼回——多一次 reshape/拼接和 kernel 启动。</strong></p>
+<p>但是还有一种<strong>一次性通过向量完成拼装</strong>的方法。</p>
+<p>每个token根据自己的位置都有不同地角度，然后每个token又有很多的维度，在维度中<strong>取两两一对</strong>。<strong>不同的对数的频率不一样。</strong><br>
+$$<br>
+\begin{cases}<br>
+x’ = x\cdot\cos\theta - y\cdot\sin\theta \quad (1)\<br>
+y’ = x\cdot\sin\theta + y\cdot\cos\theta \quad (2)<br>
+\end{cases}<br>
+$$<br>
+这是两对向量的核心公式。</p>
+<p>**之前的操作是将两个向量拆开分别计算，然后再cat在一起。**速度慢了。</p>
+<p>现在是使用向量，直接对拼在一起的（x,y）进行旋转。</p>
+<p>上面的公式整理一下就可以得到<br>
+$$<br>
+\begin{cases}<br>
+x’<em>{2i} = x</em>{2i}\cdot\cos(m\theta_i) - x_{2i+1}\cdot\sin(m\theta_i) \quad (3) \quad \text{偶数位}\[4pt]<br>
+x’<em>{2i+1} = x</em>{2i}\cdot\sin(m\theta_i) + x_{2i+1}\cdot\cos(m\theta_i) \quad (4) \quad \text{奇数位}<br>
+\end{cases}<br>
+$$<br>
+变换一下<br>
+$$<br>
+\begin{aligned}<br>
+x’<em>{2i} &amp;= \underbrace{x</em>{2i}\cdot\cos\theta}<em>{自己} + \underbrace{(-x</em>{2i+1})\cdot\sin\theta}<em>{变换项}\[6pt]<br>
+x’</em>{2i+1} &amp;= \underbrace{x_{2i+1}\cdot\cos\theta}<em>{自己} + \underbrace{x</em>{2i}\cdot\sin\theta}_{变换项}<br>
+\end{aligned}<br>
+$$<br>
+<strong>旋转后的分量 = 原分量 × cosθ + 变换后的分量 × sinθ</strong></p>
+<p>然后找到<strong>变换后的分量与原分量的区别。</strong></p>
+<blockquote>
+<p>(x,y)逆时针旋转90度 就变成了（-y，x）。刚好对应上了。</p>
+</blockquote>
+<p>平面直角坐标系中，点$(x,y)$逆时针旋转90°的坐标变换公式：<br>
+$$<br>
+\begin{cases} x’ = -y \ y’ = x \end{cases}<br>
+$$<br>
+将向量相邻维度$(x_{2i},,x_{2i+1})$当作二维坐标$(x,y)$，旋转输出$(-x_{2i+1},,x_{2i})$​​，和<strong>上述变换项完全吻合。</strong><br>
+$$<br>
+\boldsymbol{x’} = x\cos\theta + \mathrm{rot90}(x)\cdot\sin\theta<br>
+$$</p>
+<p>&lt;!–code￼16–&gt;</p>
+<hr>
+<h5 id="Self-Attention">Self-Attention</h5>
+<p><strong>Self-Attention 解决的就是这个：让序列中每两个 token 之间都能直接&quot;对话&quot;</strong>。“sat” 可以回头看到 “the cat”，从而知道主语是单数，下一个词可能是 “on” 而不是 “and”。<br>
+$$<br>
+\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{Q K^{T}}{\sqrt{d_{k}}}\right) V<br>
+$$<br>
+这里使用的是<strong>自注意力机制</strong>，即 <strong>QKV都是由 输入的Token得来的。</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>直觉</th>
+<th>形状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Q（Query，查询）</strong></td>
+<td>“我正在找什么？”——你脑子里的需求</td>
+<td><code>(T, head_dim)</code></td>
+</tr>
+<tr>
+<td><strong>K（Key，键）</strong></td>
+<td>“这本书讲什么？”——每本书的标签</td>
+<td><code>(T, head_dim)</code></td>
+</tr>
+<tr>
+<td><strong>V（Value，值）</strong></td>
+<td>“书里的实际内容”</td>
+<td><code>(T, head_dim)</code></td>
+</tr>
+</tbody>
+</table>
+<p>&lt;!–code￼17–&gt;</p>
+<p>&lt;!–code￼18–&gt;</p>
+<p>这里是用的<strong>自注意力机制</strong>。即每个Token都会<strong>通过同一个线形层扮演三种角色</strong>。</p>
+<p>&lt;!–code￼19–&gt;</p>
+<p>**同一个输入 x，用同一个 Linear 层投影出 Q/K/V 三个副本。**这意味着：</p>
+<ul>
+<li>“cat” 的 Q 在问：“序列里谁跟我有关系？”</li>
+<li>“cat” 的 K 在答：“我就是 cat，我的特征是这样的”</li>
+<li>其他 token 通过 <code>Q·K^T</code> 找到 “cat”，然后从它的 V 里提取信息</li>
+</ul>
+<p><strong>关键直觉</strong>：训练之后，<strong>不同 token 的 Q 和 K 会自然地&quot;对齐</strong>&quot;——<strong>语义相关的 token（比如 “cat” 和 “sat”）的 Q·K 内积很大</strong>，模型学会把<strong>信息从相关 token 的 V 汇总过来。</strong></p>
+<blockquote>
+<p>Attention 就是在一个有向完全图上做消息传递</p>
+<p>把序列中的 T 个 token 看作 T 个<strong>节点</strong>，attention 权重矩阵 <code>wei</code>（T×T）就是这个图的<strong>邻接矩阵</strong>：</p>
+<p>&lt;!–code￼20–&gt;</p>
+<p>每一步前向传播都在<strong>动态构造一张新图</strong>：</p>
+<p>&lt;!–code￼21–&gt;</p>
+</blockquote>
+<hr>
+<h6 id="QK-norm">QK-norm</h6>
+<p>当这个模型非常大了之后，Q 和 K 的数值范围会逐渐漂移。<code>Q·K^T</code> 产生巨大值 → softmax 变 one-hot → attention 只盯一个 token → <strong>训练崩溃。</strong></p>
+<p>QK-Norm 强制每次 attention 计算前把 <strong>Q、K 拉到统一尺度</strong>，<strong>防止深层 attention logits 爆炸</strong>。</p>
+<p>&lt;!–code￼22–&gt;</p>
+<hr>
+<h5 id="softmax">softmax</h5>
+<p>加上softmax主要是为了<strong>训练稳定</strong>以及<strong>放大差异</strong>。</p>
+<p>如果，没有softmax，那么一个特别大的分数会让<strong>输出被一个 token 主导</strong>；一正一负会<strong>互相抵消让信息丢失</strong>。而且<strong>不同 batch 里分数范围不一样</strong>，模型训练非常不稳定。</p>
+<p>加上softmax之后，会让每个token恰好有一份注意力预算。**必须分配给前面的 token。**你想多看 t0？那 t2 就得少分点。<strong>零和竞争</strong>迫使模型学会&quot;谁更重要&quot;。</p>
+<p>**指数函数的非线性让&quot;稍微相关&quot;和&quot;非常相关&quot;的差距被拉大。**模型可以做出&quot;我就是想从 t5 拿信息，其他人少来&quot;的干脆决策，而不是平均主义。</p>
+<hr>
+<h5 id="注意力缩放-√d">注意力缩放 √d</h5>
+<p>**Q 和 K 的每个元素均值 0、方差 1（假设初始化良好）。**两个向量做内积：16 个乘法结果加起来，<strong>方差会膨胀到 16</strong>。</p>
+<p>因此，需要除于就是把<strong>方差拉回 1</strong>，让 <strong>softmax 处在&quot;非饱和区&quot;。</strong></p>
+<p>&lt;!–code￼23–&gt;</p>
+<p><strong>防止点积过大导致 softmax 退化成 one-hot。</strong></p>
+<blockquote>
+<p>概率论中，d个独立项求和的话，方差会累加起来。因此需要将方差拉回到1来。</p>
+</blockquote>
+<p><strong>为什么是除于√d</strong><br>
+$$<br>
+\mathrm{Var}(bX)=\sum (bx - b\mu)^2 f(x)=b^2\mathrm{Var}(X)<br>
+$$<br>
+<strong>常数值变大 d倍，则方差 变大 d平方倍。</strong>，如果想让方差从 d倍变为1 ,那么X就要变为1/√d倍。</p>
+<hr>
+<h5 id="多头注意力">多头注意力</h5>
+<p>单头版本，每个 token 学出来的注意力分布是<strong>唯一的</strong>：</p>
+<p>&lt;!–code￼24–&gt;</p>
+<p>但是<strong>同一句话中的关联不止一种。</strong></p>
+<blockquote>
+<p>&lt;!–code￼25–&gt;</p>
+<p>一个注意力头要同时处理：</p>
+<ul>
+<li>&quot;猫&quot;和&quot;它&quot;的<strong>指代关系</strong>（共指消解）</li>
+<li>&quot;坐&quot;和&quot;在…上&quot;的<strong>句法搭配</strong></li>
+<li>&quot;舒服&quot;和&quot;猫&quot;的<strong>远距离语义关联</strong></li>
+</ul>
+</blockquote>
+<p>但是，<strong>单头注意力预算只有1份。<strong>因此使用</strong>多头进行并行</strong>。</p>
+<p>每个头有<strong>自己独立的 Q/K/V 投影</strong>，算出自己的一张注意力图：</p>
+<p>&lt;!–code￼26–&gt;</p>
+<p>四个头<strong>没有直接通信</strong>——每个头只在自己的 8 维子空间算 Q·K^T，互不干扰。单头内部的预算约束仍然存在，但<strong>不同的头可以有不同的&quot;预算分配方案&quot;</strong>。</p>
+<p>［原图未公开］</p>
+<p>最后将所有头的输出凭借起来，<strong>经过一层投影送回去。</strong></p>
+<p>&lt;!–code￼27–&gt;</p>
+<p><strong>4 个头各自在 8 维子空间独立算 Attention，算完在末尾拼成 32 维。</strong> 因此，每个注意力头的维度都是有讲究的。</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>你的值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_embed</code></td>
+<td>32</td>
+<td>嵌入总维度</td>
+</tr>
+<tr>
+<td><code>num_heads</code></td>
+<td>4</td>
+<td>头数</td>
+</tr>
+<tr>
+<td><code>head_size</code></td>
+<td>8</td>
+<td><strong>每个头的维度 = 32/4</strong></td>
+</tr>
+</tbody>
+</table>
+<p>约束：<code>head_size × num_heads = n_embed</code>。<strong>这样拼回去维度不变，可以直接喂给下游（lm_head）。</strong></p>
+<hr>
+<h6 id="GQA-分组注意力机制">GQA 分组注意力机制</h6>
+<p>上面我们使用的是<strong>多头注意力机制</strong>。多头注意力机制意味着 **每个 Q 分别对应着 自己的一个 K以及V。**不同Q的KV之间有大量的相同信息。</p>
+<p>因此，想到了这些KV之间是否能够共享？提出了<strong>分组注意力机制</strong>，即<strong>GQA</strong>。Q多组，KV少组。</p>
+<blockquote>
+<p>这里的图片有好几种注意力机制。</p>
+<p>左边的是传统的<strong>多头注意力机制</strong>，每个Q分配一个KV矩阵。</p>
+<p>右边的是<strong>多查询注意力机制</strong>，所有的Q共享一个KV矩阵。</p>
+<p>然后就是中间，<strong>分组注意力机制</strong>，站中间串两边。 每KV进行分组，然后Q对应一个KV组别。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<blockquote>
+<p>每组内 4 个 Q 头各从不同角度向同一组 K 发起查询——就像 4 个人看同一份资料，每个人发现不同的重点。</p>
+</blockquote>
+<p>&lt;!–code￼28–&gt;</p>
+<p>这个需要配合<strong>后面的KV-cache一起使用才更有效。</strong></p>
+<h6 id="算术强度提升">算术强度提升</h6>
+<p>模型的推理阶段是decode阶段，这是 带宽受限阶段，因为需要读取大量的KV cache，然后进行自回归生成。</p>
+<p>这有一个关键的指标  <strong>算术强度</strong>: 每读取 1 Byte 数据，能够执行多少次计算。</p>
+<p>GQA的明显是大于。因为在执行相同的计算的情况下，需要运行的数据更少。 但是之所以更喜欢GQA，而不是MQA，是因为，太少的KV也会损失一定的表达能力。</p>
+<p>［原图未公开］</p>
+<hr>
+<h5 id="残差">残差</h5>
+<p>&lt;!–code￼29–&gt;</p>
+<p>然后上面使用了大量的**残差连接。**因为，多个block会让网络深度变的足够多了。所以，<strong>加上残差连接防止 梯度消失和爆炸。</strong></p>
+<p>［原图未公开］</p>
+<hr>
+<h5 id="Layernorm">Layernorm</h5>
+<p><strong>LayerNorm 把每一层的输入&quot;压&quot;到统一的数值范围，让深层网络不跑偏。</strong></p>
+<p>现在的网络有 3 层 Block，每层里有 Attention + FFN，中间经过多次矩阵乘法。每次乘法都在<strong>改变数据的分布</strong>。</p>
+<p><strong>叠 3 层之后，前面层参数的微小变化被逐层放大</strong>，梯度要么消失要么爆炸。这叫做**“内部协变量偏移”**（internal covariate shift）。</p>
+<p>并且 Layernorm层具有可学习的变量 <strong>gamma 和 beta</strong>。直接归一化到标准正态分布太暴力——会丢掉有用信息。gamma 和 beta 让网络自己学&quot;哪些维度可以缩，哪些维度该放大&quot;。</p>
+<p>&lt;!–code￼30–&gt;</p>
+<blockquote>
+<p><strong>残差连接</strong>:  管 “梯度能不能传到底层”  → 让深层网络<strong>能训练</strong><br>
+<strong>LayerNorm</strong>: 管 “数值会不会跑偏”      → 让深层网络<strong>训练稳定</strong></p>
+</blockquote>
+<p><strong>与batchnorm区别</strong></p>
+<p>BatchNorm 沿<strong>纵向</strong>（同一个特征，跨样本）归一化；LayerNorm 沿<strong>横向</strong>（同一个样本，跨特征）归一化。</p>
+<p><strong>BatchNorm</strong>：揪出所有 token 的<strong>第 0 维</strong>，凑一起算均值/方差，归一化。然后第 1 维，以此类推。</p>
+<blockquote>
+<p>这个是一个batch中的所有token的第0维，进行计算一个均值/方差，进行batch级归一化。</p>
+</blockquote>
+<p><strong>LayerNorm</strong>：揪出<strong>一个 token 的 32 个数</strong>，凑一起算均值/方差。每个 token 独立归一化。</p>
+<blockquote>
+<p>这是一个token所有的维度进行归一化。</p>
+</blockquote>
+<h5 id="RMSnorm">RMSnorm</h5>
+<p>但是在<strong>现代的LLM</strong>中使用的是<strong>RMSnorm</strong>。</p>
+<blockquote>
+<p>只留了&quot;缩放到单位 RMS&quot;，把&quot;减均值&quot;和&quot;加偏置 β&quot;全扔了：</p>
+<p>直接计算输入特征的<strong>均方根</strong>（Root Mean Square）,所以这就是为什么叫 RMS。</p>
+<p>并且，注意LN是除于的标准差，是方差开方。这个是均方根。这两者不一样哈。</p>
+</blockquote>
+<p><strong>归一化的效能主要是来自于缩放，而不是中心化。</strong></p>
+<p>&lt;!–code￼31–&gt;</p>
+<p>$$<br>
+\begin{aligned}<br>
+\mathrm{RMS}(x) &amp;= \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2 + \epsilon} \<br>
+y_i &amp;= \gamma_i \frac{x_i}{\mathrm{RMS}(x)}<br>
+\end{aligned}<br>
+$$</p>
+<p>&lt;!–code￼32–&gt;</p>
+<ul>
+<li><code>dim=-1</code>：沿最后一个特征维度计算 RMS。</li>
+<li><code>keepdim=True</code>：保留维度，方便广播。</li>
+<li><code>torch.rsqrt()</code>：计算平方根的倒数。</li>
+<li><code>self.weight</code>：可学习的缩放参数 (\gamma)。</li>
+</ul>
+<blockquote>
+<p><strong>直觉1：残差连接让均值天然趋于零。</strong> 每个 Transformer 层的输出是 <code>x + f(x)</code>。由于 <code>f(x)</code> 是多层非线性变换（FFN）和 Attention 的产物，输出值围绕 <code>x</code> 波动——经过多层累积，<strong>激活值的均值为零是一个自然涌现的统计规律。</strong></p>
+<p><strong>直觉 2：p-norm 的好处。</strong> 论文证明了 LayerNorm 的成功主要来自 <strong>重新缩放不变性（re-scaling invariance）</strong>，而不是<strong>重新中心化不变性（re-centering invariance）</strong>。换句话说，让所有样本的激活值<strong>大小一致</strong>远比让它们<strong>对称地分布在零周围</strong>重要。</p>
+<p><strong>直觉 3：去掉 β 是独立决策。</strong> 很多模型中 bias 被证明贡献很小甚至有害（你 <code>model.py</code> 里的 <code>bias=False</code> 也是同样的思路）。去掉 β = 每个归一化层少 <code>n_embd</code> 个参数。</p>
+</blockquote>
+<p><strong>RMSNorm的效果与LayerNorm的效果一样，但是代码更加简洁，参数越少，速度更快。</strong></p>
+<p>RMSNorm能有效降低算术强度极低的操作负载，从而带来显著的加速效果。</p>
+<hr>
+<h5 id="预归一化和后归一化">预归一化和后归一化</h5>
+<p>关于<code>pre-norm</code>以及<code>post-norm</code>。</p>
+<p>［原图未公开］</p>
+<p><strong>位置上：Post-LN（原始论文设计，后归一化）</strong> 左边图</p>
+<p><strong>结构</strong>：子层 -&gt; 残差连接 -&gt; 层归一化<br>
+$$<br>
+X = \mathrm{LayerNorm}\big(X + \mathrm{Sublayer}(X)\big)<br>
+$$</p>
+<blockquote>
+<p>这是<strong>先进行了残差连接</strong>，然后再在两者的和得基础上进行的 <strong>层归一化。</strong></p>
+</blockquote>
+<p>更加的依赖于warm up。因为 Post-LN 的归一化位于残差相加之后，初始化阶段的梯度传播对网络各层的状态更加敏感。</p>
+<p><strong>较大的初始学习率可能引起较大的参数更新，进一步放大训练不稳定性。</strong></p>
+<hr>
+<p>**位置上：Pre-LN（现代主流，预归一化）**右边图</p>
+<p><strong>结构</strong>：层归一化 -&gt; 子层 -&gt; 残差连接<br>
+$$<br>
+X = X + \mathrm{Sublayer}\big(\mathrm{LayerNorm}(X)\big)<br>
+$$</p>
+<blockquote>
+<p>对进行残差分支的输入进行的归一化，然后再合并的。</p>
+</blockquote>
+<p>Pre-LN最大的优势就是：<strong>保留一条直接的残差通路</strong>。</p>
+<p><strong>最初的输入$x_0$​可以通过残差连接直接连接传递到最后一层，不需要经过中间每一层的Layernorm。</strong> 这就是干净的残差流**（Clean Residual Stream）**。</p>
+<p>反向梯度传播的时候也是。</p>
+<p>但是，前归一化也有缺陷，会出现<strong>激活值持续增长</strong>的问题。因为，没有将残差流进行归一化，可能被多个子模块输入给累加，尺度增长很快。</p>
+<p>［原图未公开］</p>
+<hr>
+<h5 id="前馈网络-Feed-Forward">前馈网络(Feed Forward)</h5>
+<p>［原图未公开］</p>
+<p>这个也是FFN，是由MLP组成的。</p>
+<p>［原图未公开］</p>
+<p>Attention是用来进行注意力，扮演的是到处看的角色。 然后FFN就是根据每个Token进行变换的，提高了特征表达空间的。<strong>存储更多的知识</strong>。</p>
+<p>我们可以看到一个上面的<strong>传统的FFN网络是具有偏置项的。</strong><br>
+$$<br>
+\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2<br>
+$$<br>
+但是现代的也<strong>将这个偏置给删除了</strong>，理由与RMS一样。<br>
+$$<br>
+\mathrm{FFN}(x) = \max(0, xW_1)W_2<br>
+$$</p>
+<hr>
+<h5 id="激活函数">激活函数</h5>
+<p><strong>MLP 的&quot;投影&quot;不是为了降低维度，而是为了在更高维度空间中做非线性变换，让每个 token 能基于 Attention 收集来的上下文信息进行独立推理。</strong></p>
+<p>&lt;!–code￼33–&gt;</p>
+<p>这是当前的，<strong>使用的激活函数是 ReLU</strong>。</p>
+<p><strong>ReLU 的问题</strong>：负值全部归零。有些负值是有信息的——比如&quot;<strong>这个特征不重要，但不是完全无关&quot;。</strong></p>
+<p>［原图未公开］</p>
+<ul>
+<li>计算简单，但是在负半轴梯度为0，可能出现<strong>神经元长期不激活的情况，出现dead ReLU的情况。</strong></li>
+<li>并且在0处不可导。但是可以<strong>采用次梯度进行训练。</strong></li>
+</ul>
+<p><strong>GELU 的改进</strong>：负值不全归零，而是按<strong>概率平滑衰减。</strong><br>
+$$<br>
+\mathrm{GeLU}(x) = x,\Phi(x)<br>
+$$</p>
+<ul>
+<li>$\Phi(x)$​是标准正态分布的<strong>累积分布函数（CDF)。</strong></li>
+</ul>
+<p>［原图未公开］</p>
+<p><strong>Swish / SiLU</strong><br>
+$$<br>
+\begin{aligned}<br>
+\mathrm{Swish}(x) &amp;= x\cdot \sigma(\beta x) \<br>
+\sigma(x) &amp;= \frac{1}{1+e^{-x}} \<br>
+\mathrm{SiLU}(x) &amp;= x\cdot \sigma(x) \quad(\beta=1)<br>
+\end{aligned}<br>
+$$<br>
+这是下文的<strong>SwiGLU的重要组成部分。</strong></p>
+<p>［原图未公开］</p>
+<p>但两者有一个共同缺陷：<strong>没有&quot;选择&quot;机制</strong>。输入一股脑全过激活函数，不能有选择地让某些信息通过、某些信息阻断。</p>
+<h5 id="SwiGLU">SwiGLU</h5>
+<blockquote>
+<p>GLU（Gated Linear Unit，<strong>门控线性单元</strong>）</p>
+</blockquote>
+<p>现代LLM使用带有<strong>门控机制</strong>的激活函数。</p>
+<p>之前的激活函数就只有一条路可走。正数保留，负数直接舍去。舍弃了很多信息。因此，现在提出的激活函数<strong>走了两条路线。</strong></p>
+<p>一条原样，<strong>表达当前token的信息。<strong>一条输出范围为(-0.28, ∞)，表示</strong>这个信息是否重要，是否需要削弱和加强。</strong><br>
+$$<br>
+a &amp;= xW + b \<br>
+g &amp;= xV + c \<br>
+\mathrm{GLU}(x) &amp;= a \odot \sigma(g)<br>
+$$<br>
+［原图未公开］</p>
+<p><strong>SwiGLU的公式</strong>就为这样的:<br>
+$$<br>
+\mathrm{SwiGLU}(x) = \mathrm{SiLU}(xW) \odot (xV)<br>
+$$</p>
+<ol>
+<li>SiLU 提供<strong>平滑的非线性变换。</strong></li>
+<li>逐元素乘法<strong>提供输入依赖的特征调节。</strong></li>
+</ol>
+<p>&lt;!–code￼34–&gt;</p>
+<p>核心操作是 <strong>门控*内容</strong>。</p>
+<blockquote>
+<p>阀门是<strong>动态的</strong>——同一个 token 不同特征维度门开度不同，不同 token 同一个维度门开度也不同。全部由 <code>gate_proj</code> 根据输入自己决定。</p>
+<p>阀门激活函数使用的是<strong>Swish激活函数</strong>。</p>
+<p>Swish 保留了 GELU 的平滑性，但给了 SwiGLU 额外的灵活性——门可以&quot;微开&quot;（x 略负时输出一个很小的负值），不是简单的开/关。</p>
+</blockquote>
+<hr>
+<h5 id="Dorpout">Dorpout</h5>
+<p>这是为了<strong>对抗过拟合</strong>。在训练的时候，将某些神经元的概率随机置0。是为了防止神经元在学习的时候依靠固定通路。</p>
+<blockquote>
+<p>当20%的神经元被置0的时候，剩下的神经元的权重是需要进行等比例缩放的。保证权重加起来为1。</p>
+</blockquote>
+<hr>
+<h3 id="Nano总结">Nano总结</h3>
+<p>这个教程只有相当于大模型的<strong>预训练</strong>。</p>
+<p>预训练就相当于让大模型学会token之间的语义信息。这样所需要的数据集是非常多的。</p>
+<p>&lt;!–code￼35–&gt;</p>
+<p>大模型从零开始训练一直到我们使用的。需要经过大致这三个阶段。<strong>预训练 微调 RLHF。</strong></p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>做什么</th>
+<th style="text-align:center">数据量</th>
+<th>数据形式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>预训练</strong></td>
+<td>让模型<strong>学会语言</strong>——语法、事实、推理</td>
+<td style="text-align:center">TB 级</td>
+<td>原始文本，“下一个 token 预测”</td>
+</tr>
+<tr>
+<td><strong>SFT 微调</strong></td>
+<td>让模型<strong>学会对话格式</strong>——“问什么答什么”</td>
+<td style="text-align:center">万 ~ 十万条</td>
+<td>问答对（prompt → 期望回答）</td>
+</tr>
+<tr>
+<td><strong>RLHF</strong></td>
+<td>让回答<strong>更符合人的偏好</strong>——安全、有帮助、拒绝有害请求</td>
+<td style="text-align:center">万条</td>
+<td>人工排序（回答 A 比 B 好）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这个主要是让我对整个大模型训练的流程有了一定的认知。</p>
+<p>以及对tansformer的认知加深了。</p>
+</blockquote>
+<hr>
+<h1>SFT</h1>
+<p>前面的naoGPT只能是训练出一个预测下一个token的模型。</p>
+<p>前面只是一个**预训练。**但是真正的大模型的训练阶段拥有的是 <strong>从预训练，SFT，到后面的强化学习。</strong></p>
+<p><strong>SFT的主要工作就是使其能够一问一答,而不是预测下一个token。</strong></p>
+<p>&lt;!–code￼36–&gt;</p>
+<p>不谈就内容质量，整体的效果很好。接下来我们来看看<strong>代码细节以及数据集细节。</strong></p>
+<hr>
+<h3 id="数据集">数据集</h3>
+<p>数据集是使用的<strong>Alpaca 数据集</strong>。**总共有 52K的指令与对话。**质量算是很高的了。</p>
+<blockquote>
+<p>覆盖了：<strong>写作、分类、解释、编程、菜谱设计、数据分析、头脑风暴、语法修改</strong>——几乎覆盖了日常对话的所有任务类型。</p>
+</blockquote>
+<p>Alpaca只有<strong>两种格式</strong></p>
+<p>&lt;!–code￼37–&gt;</p>
+<p>上面这个&quot;可选的输入（input）&quot;可有可无，</p>
+<p>但是目前主流的都是 **三轮对话格式。**分别是 <strong>system，user，assistant</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>含义</th>
+<th style="text-align:center">Alpaca 有吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>system</strong></td>
+<td>设定 AI 的行为边界、语气、角色</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><strong>user</strong></td>
+<td>用户的问题/指令</td>
+<td style="text-align:center"><code>instruction</code> + <code>input</code></td>
+</tr>
+<tr>
+<td><strong>assistant</strong></td>
+<td>AI 的回答</td>
+<td style="text-align:center"><code>output</code></td>
+</tr>
+</tbody>
+</table>
+<p>&lt;!–code￼38–&gt;</p>
+<p>还有一点很重要的没有说：<strong>关于prompt的。</strong></p>
+<p>&lt;!–code￼39–&gt;</p>
+<p>Alpaca中的所有对话都是上面这个架构 ，<code>### Instruction</code>后面是问题， <code>### Response</code>后面是答案。</p>
+<p><strong>如果在预测的时候，将这两个标记符去除了，那么LLM的预测会崩溃。</strong></p>
+<blockquote>
+<p>这也是为什么 LLM 领域有个研究叫&quot;Prompt Engineering&quot;——微调完的模型，你给它指令的方式（措辞、顺序、符号）都会影响输出质量。甚至加不加 <code>\n</code> 都有差异。</p>
+</blockquote>
+<h4 id="代码实现-2">代码实现</h4>
+<p>代码准备，在数据集尾部加上**休止符。**使得模型知道这里是结尾了。</p>
+<p>&lt;!–code￼40–&gt;</p>
+<p>将这些<strong>问答的末尾插上了一个休止符之后，拼成一个长链</strong>。然后，模型在上面进行窗口<strong>采样训练</strong>。</p>
+<blockquote>
+<p><strong>为什么拼成一条链表，不逐条训练?</strong></p>
+<p>逐条训练会导致<strong>每条指令只在开头被看到</strong>——模型的 BLOCK_SIZE=512，每次随机切一个窗口。52K 条全拼在一起，窗口可以跨越两条指令的边界，模型学会&quot;在 <code>### Response:</code> 之后接 <code>&lt;|endoftext|&gt;</code> 然后开始下一条指令&quot;，这和推理时的格式切换完全一致。</p>
+</blockquote>
+<p>模型不&quot;理解&quot;什么叫&quot;一个问题的答案&quot;——它只学会了<strong>在某个模式后面紧跟着 EOS 的概率接近 1</strong>。EOS 只是一个普通 token（50256），在模型眼里跟 “the” 一样，只是它出现在 <code>### Response: xxx</code> 之后的频率决定了&quot;这里该停了&quot;的行为。</p>
+<hr>
+<h3 id="训练细节">训练细节</h3>
+<p>这个SFT的与预训练的差别没有多少。<strong>主要是损失函数，以及学习率的区别。</strong></p>
+<h4 id="超参数">超参数</h4>
+<p>&lt;!–code￼41–&gt;</p>
+<p>微调 lr=3e-5 的原因：<strong>预训练模型已经 “懂语言” 了，大 lr 会把学到的知识冲掉。微调只需小幅挪动权重。</strong></p>
+<p>这里的学习率使用的是 <strong>余弦退火学习率</strong>。<br>
+$$<br>
+\eta_t = \eta_{\text{min}} + \frac{1}{2}\big(\eta_{\text{max}} - \eta_{\text{min}}\big)\left(1 + \cos\left(\frac{t}{T}\pi\right)\right)<br>
+$$</p>
+<ul>
+<li>$\eta_t$：第 $t$ 迭代步的当前学习率</li>
+<li>$\eta_{\text{max}}$：周期内最大学习率</li>
+<li>$\eta_{\text{min}}$：周期内最小学习率</li>
+<li>$T$：单次退火周期总迭代步数</li>
+<li>$t$：当前迭代步数</li>
+</ul>
+<p>这个学习率需要与<strong>warm up</strong>一起使用。<strong>学习率随迭代步数平滑从最大值下降至最小值。</strong></p>
+<p>比<strong>线性下降更加平滑一点</strong>的。</p>
+<blockquote>
+<p><strong>余弦退火重启</strong>（Cosine Annealing with Restarts，SGDR）,走完 T 步后，学习率重新回升到最大值，再次余弦下降。适合需要周期性跳出局部最优的场景</p>
+</blockquote>
+<hr>
+<h4 id="损失函数">损失函数</h4>
+<p>&lt;!–code￼42–&gt;</p>
+<p>上面因为数据集太大了。所以也需要使用<strong>随机采样组成测试集来计算Loss。</strong></p>
+<hr>
+<h4 id="自回归代码生成">自回归代码生成</h4>
+<p>&lt;!–code￼43–&gt;</p>
+<ul>
+<li>
+<p>上面这个prompt不能改变。关键的 <code>\### Instruction:</code>与  <code>\### Response:</code>不能改变。需要与AlPace一样的格式。</p>
+</li>
+<li>
+<p><strong>温度</strong>：是通过将<strong>所有预测的token的概率值</strong>来除于这个 temperature从而改变各个token之间的差距。</p>
+<p>&lt;!–code￼44–&gt;</p>
+</li>
+<li>
+<p><strong>按概率加权随机采样</strong></p>
+<p><strong>argmax（贪心）</strong>：<strong>永远选概率最高</strong>的 token</p>
+<p>优点：稳定；缺点：容易出现<strong>重复循环、句式单调</strong>（“重复陷阱”）</p>
+<p><strong>multinomial</strong>：每个 token 被抽中的机会 = 它的概率</p>
+<p>优点：<strong>带来随机性，句子更多变</strong>；缺点：有可能偶尔抽到低概率怪异 token</p>
+</li>
+</ul>
+<blockquote>
+<p>multinomial 本身<strong>不改变概率分布形态</strong>！</p>
+<p>它只是 “按照已经算好的 probs 抽签”。</p>
+<p><strong>温度是用来调整这个 probs 分布，multinomial 负责执行抽签。</strong></p>
+</blockquote>
+<p>工业界中还有两个举措： <strong>Top-p / Top-k</strong>。</p>
+<hr>
+<p>SFT也是微调。那么全量微调与LoRa的区别在什么呢？</p>
+<ul>
+<li>LoRA消费级显卡都能实现。并且需要的数据集规模不需要多大。只用指令对齐，垂直领域微调。</li>
+<li>全量适合大量充足算力，同时很多的数据集，可以深度改造模型行为，能产出全新的模型。</li>
+</ul>
+<hr>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/hello-langchain-graph/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/notes/hello-langchain-graph/" class="post-title-link" itemprop="url">Hello LangChain / LangGraph</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-07-07 19:52:50" itemprop="dateCreated datePublished" datetime="2026-07-07T19:52:50+08:00">2026-07-07</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Agent-%E4%B8%8E-RAG/" itemprop="url" rel="index"><span itemprop="name">Agent 与 RAG</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1>LangChain和LangGraph框架</h1>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://datawhalechina.github.io/easy-langent/guide/%E5%89%8D%E8%A8%80.html">前言 | Easy-langent</a></p>
+<p>配享太庙</p>
+</blockquote>
+<p>&lt;!–code￼0–&gt;</p>
+<h2 id="框架认知">框架认知</h2>
+<p>传统开发模式的<strong>三个核心痛点</strong>：<strong>重复造轮子</strong>（每次开发都要重写模型调用、对话管理这些通用代码）、<strong>流程管控复杂</strong>（多步骤任务容易出错）、<strong>状态维护困难</strong>（中间数据不好保存和传递）。</p>
+<p>LangChain和LangGraph，就是为了解决这些麻烦而生的工具。</p>
+<p>你可以把它们理解成**“开发大模型应用的工具箱”<strong>和</strong>“复杂应用的设计图”**——它们把那些通用的、繁琐的功能都封装好了，你不用再纠结底层实现，只要专注于自己的业务场景（比如“论文助手”的核心逻辑）就行。</p>
+<hr>
+<h3 id="LangChain：大模型应用的“基础设施工具箱”">LangChain：大模型应用的“基础设施工具箱”</h3>
+<p>LangChain的定位很明确：<strong>帮你快速搭建简单到中等复杂度的大模型应用。<strong>我更愿意把它比作</strong>“乐高积木”</strong>——里面有各种各样现成的“积木块”，比如调用大模型的组件、管理对话历史的组件、连接工具的组件等等。</p>
+<blockquote>
+<p>就是帮我们提前写好了很多的小组件，也就是积木。我们可以通过组装来搭建小agent。</p>
+</blockquote>
+<p>LangChain 从 1.0 之后被拆成了<strong>三层</strong>：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">模块</th>
+<th style="text-align:left">职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>langchain_core</code></td>
+<td style="text-align:left"><strong>核心抽象</strong>（Runnable、BaseParser 等）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>langchain</code></td>
+<td style="text-align:left">高级工程组件（Chains / Parsers / Memory）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>langchain_openai</code></td>
+<td style="text-align:left">第三方模型适配</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="LangGraph：复杂应用的“架构设计框架”">LangGraph：复杂应用的“架构设计框架”</h3>
+<p>LangGraph就是基于LangChain的这个“设计图”，专门处理<strong>那些多步骤、需要协作的复杂任务。</strong></p>
+<p>它的核心价值是<strong>支持状态管理、复杂流程管控和多智能体协作</strong>，正好弥补了LangChain处理复杂任务的短板。</p>
+<hr>
+<p>首先是<strong>从属关系</strong>，<strong>LangGraph不是独立于LangChain的，它是LangChain生态的进阶扩展，依赖LangChain的核心组件（比如模型调用、工具这些“积木”）</strong>，只是在流程管控、状态管理上做了增强；</p>
+<p>其次是<strong>互补关系</strong>，<strong>简单的任务用LangChain（快、简单），复杂的任务用LangGraph（稳、可控）</strong>，实际开发中我们经常会把它们融合起来用——用LangChain搭好基础组件，再用LangGraph设计复杂的流程。</p>
+<hr>
+<h2 id="Langchain">Langchain</h2>
+<h3 id="核心组件">核心组件</h3>
+<h4 id="统一接口适配不同大模型">统一接口适配不同大模型</h4>
+<p>不同厂商的大模型（比如OpenAI、Hugging Face），<strong>调用接口都不一样</strong>。</p>
+<p>LangChain的“模型抽象”组件就是为了解决这个问题——<strong>它给不同厂商的模型封装了统一的调用接口。</strong></p>
+<p>&lt;!–code￼1–&gt;</p>
+<p>上面我们可以看到<strong>LLM每次调用都有清晰的标识。</strong></p>
+<p><code>system</code> 负责<strong>约束整体行为</strong>，<code>user</code> 负责<strong>提出当前任务</strong>，而 <code>assistant</code> 则负责<strong>承接和延续已经生成的内容</strong>。</p>
+<blockquote>
+<p>LLM是无记忆的，所以这个system 提示词每次对话都会送入进去。<strong>即每轮对话LLM都看到了这个system。</strong></p>
+</blockquote>
+<h5 id="调用本地服务器">调用本地服务器</h5>
+<p>这个原理就是<strong>更换那个url</strong>，欺骗组件在访问openai。</p>
+<p>&lt;!–code￼2–&gt;</p>
+<hr>
+<h4 id="提示词模板">提示词模板</h4>
+<p>PromptTemplate就是帮我们<strong>把“固定的提示文本”和“动态的参数”分离开，让提示词更规范、可复用。</strong></p>
+<p>&lt;!–code￼3–&gt;</p>
+<p>这里最主要的就是<strong>两个字符串模板</strong>。先是设定了<strong>动态参数列表</strong>，这里指定了后续更换的动态参数。然后就是<strong>格式化模板</strong>，根据给定的参数来代替那些具体参数。</p>
+<hr>
+<h4 id="少样本提示模板">少样本提示模板</h4>
+<p>少样本提示”：**给模型看几个示例，让它照着示例的格式生成内容。**LangChain的FewShotPromptTemplate就是专门做这个的。</p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>这个过程很像将提示模板进行格式化之后，再拼到提示词上去，再对提示词进行格式化。</p>
+<p>记住这个核心逻辑：<strong>给模型看示例，它就会照着做。</strong></p>
+<hr>
+<h4 id="少样本提示词高效管理">少样本提示词高效管理</h4>
+<p>工程化中，这些示例会有很多的。如果像我们上面那种进行管理的话，<strong>会很复杂且杂乱的。</strong></p>
+<p>我们使用 使用<strong>ExampleSelector</strong>动态筛选相关示例，并且将 示例存储在 <strong>json文件</strong>中。</p>
+<p>&lt;!–code￼5–&gt;</p>
+<p>&lt;!–code￼6–&gt;</p>
+<p>工程化<strong>最佳实践报告</strong>：</p>
+<ul>
+<li>示例存储：<strong>优先使用JSON/CSV文件或数据库管理示例</strong>，避免代码冗余</li>
+<li>动态筛选：必用<strong>ExampleSelector</strong>组件，按<strong>输入特征（长度、难度、类型）匹配示例</strong></li>
+<li>性能优化：控制示例总长度，结合模型token限制设计max_length参数</li>
+<li>版本控制：对示例文件进行版本管理，便于<strong>回溯与迭代</strong>。</li>
+</ul>
+<hr>
+<h4 id="输出解析">输出解析</h4>
+<p>输出解析（Output Parsing / Output Control）要解决的是：<strong>将大模型返回的非结构化自然语言，转化为程序可直接处理的结构化数据</strong>。</p>
+<p>在工程实践中，大模型天然倾向于输出<strong>自由文本</strong>，而业务系统需要的是<strong>结构化数据</strong>（列表、字典、对象）。 输出解析层，正是连接这两者的关键桥梁。</p>
+<blockquote>
+<p>这个问题很重要，在tekina的开发过程中确实会遇到这种问题。<strong>目前tekina使用的是 tool calling方式。</strong></p>
+</blockquote>
+<h5 id="StrOutputParser">StrOutputParser</h5>
+<p>仅需要<strong>纯文本输出</strong>，不要求结构化数据，但希望将大模型输出<strong>统一为标准字符串类型（str）</strong>，以便在 LangChain / LangGraph 中作为稳定的数据节点继续流转。</p>
+<blockquote>
+<p>这个将LLM的输出，全部转为 字符串。后续再进行其他操作。</p>
+<p><strong>将 LLM 返回的 <code>AIMessage</code> 对象，统一转换为纯字符串（str）</strong></p>
+</blockquote>
+<p>&lt;!–code￼7–&gt;</p>
+<blockquote>
+<p>llm | parser 是 LangChain 1.0 + 的<strong>链式调用语法</strong>，等价于 “先调用 llm 生成结果，再将结果传入 parser 解析”</p>
+</blockquote>
+<hr>
+<h5 id="JsonOutputParser">JsonOutputParser</h5>
+<p>快速搭建 Demo，需要简单的键值对结构（无需复杂类型校验），配置简单，无需定义数据模型。</p>
+<p><strong>核心是自动引导模型输出 JSON 格式，并转化为 Python 字典。</strong></p>
+<p>&lt;!–code￼8–&gt;</p>
+<p>这个问题就是，也只是<strong>语言引导</strong>，还是会出现那种LLM胡乱输出格式的问题。</p>
+<p>输出之后，会交由 <strong>JsonOutputParser</strong>来进行解析。最后输出的是字典。</p>
+<hr>
+<h5 id="PydanticOutputParser">PydanticOutputParser</h5>
+<p>工程化系统、教学场景，需要<strong>强类型校验</strong>、清晰的字段描述（便于团队协作和维护）。</p>
+<p>这是 LangChain工程的<strong>默认主线方案</strong>。</p>
+<p><strong>核心是通过 Pydantic 定义数据模型，解析器自动校验输出格式，不符合模型的输出会直接报错，提前规避风险。</strong></p>
+<p>&lt;!–code￼9–&gt;</p>
+<hr>
+<h5 id="BaseOutputParser-核心抽象接口">BaseOutputParser 核心抽象接口</h5>
+<p>上面介绍的所有类别都是<strong>这个抽象类的子类。</strong></p>
+<p>因此，<strong>假如我们要自己实现一个自己的LLM回答解析器，需要继承这个类。</strong></p>
+<hr>
+<p>但是，说到底了。前面这些都是**通过提示词来引导LLM进行格式化输出。**不同的就是后面回复的解析方式了。<strong>后面解析方式的鲁棒性决定了整个系统的稳定性。</strong></p>
+<hr>
+<h3 id="进阶组件">进阶组件</h3>
+<p>这个主要设计到的是LangChain生态中的核心进阶组件，从<strong>状态管理、外部行动</strong>两个核心维度拆解组件原理。</p>
+<h4 id="Memory">Memory</h4>
+<blockquote>
+<p><strong>大语言模型（LLM）的原生调用是无状态的</strong>，即每次对话都是独立的请求，无法主动记住上下文信息。</p>
+</blockquote>
+<p>从技术实现上，<strong>Memory组件通过两个核心动作</strong>完成工作：</p>
+<ul>
+<li><strong>存储（Save）</strong>：将每一轮的<strong>用户输入</strong>（HumanMessage）和<strong>AI输出</strong>（AIMessage）保存到<strong>指定存储介质</strong>（内存、数据库等）；</li>
+<li><strong>提取（Load）</strong>：新一轮对话时，从存储介质中提取历史对话，<strong>注入到Prompt中</strong>供LLM参考。</li>
+</ul>
+<p>LangChain提供了<strong>全量记忆、窗口记忆、摘要记忆</strong>。</p>
+<ul>
+<li><strong>全量记忆</strong>：<strong>完整保存</strong>所有对话历史，适用于短对话场景</li>
+<li><strong>窗口记忆</strong>：仅保留<strong>最近N轮对话</strong>，控制Token消耗</li>
+<li><strong>摘要记忆</strong>：通过<strong>LLM生成对话摘要替代完整历史</strong>，平衡上下文连贯性与效率</li>
+</ul>
+<blockquote>
+<p>LCEL（LangChain Expression Language）是 LangChain 的核心表达式语言，用管道符 <code>|</code> 把组件串成流水线，前一个组件的输出自动作为后一个的输入，就像工厂的生产线。</p>
+</blockquote>
+<hr>
+<h5 id="全量记忆">全量记忆</h5>
+<p>使用<code>InMemoryChatMessageHistory</code> 存储完整对话历史，每次调用时自动注入所有历史消息到提示词中，适用于对话轮数少、<strong>需要完整上下文的场景。</strong></p>
+<blockquote>
+<p>这个当对话轮数上去之后，就<strong>必须进行对话压缩。</strong></p>
+</blockquote>
+<p>&lt;!–code￼10–&gt;</p>
+<p><strong>ChatPromptTemplate.from_messages</strong> 创建了一个对话提示模板，它就像是给AI设定了一个“剧本”，规定了对话的结构和角色。</p>
+<p><strong>MessagesPlaceholder(variable_name=“chat_history”)</strong> 这是一个历史消息占位符。这是实现对话记忆（记忆功能）的关键。它不在模板中写死任何内容，而是在程序运行时，动态地将之前的对话记录（比如用户之前问了什么，AI回答了什么）插入到这个位置。这样，AI在回答新问题时就能参考上下文，实现连贯的多轮对话。</p>
+<p><strong>base_chain = full_memory_prompt | llm</strong> 这行代码使用管道操作符 <code>|</code>将两个组件连接起来，形成了一个简单的处理链，其含义是<strong>将前一个组件的输出，作为后一个组件的输入</strong>。</p>
+<p>&lt;!–code￼11–&gt;</p>
+<p>在Lanchain中，通过**对话 session_id 来区分对话。**实现不同对话的分开存储。</p>
+<hr>
+<h5 id="窗口记忆">窗口记忆</h5>
+<p>窗口记忆”——<strong>它只保留最近的N轮对话（N用k参数控制）</strong>，早期的对话会<strong>自动丢弃</strong>。这样能有效控制文字量，适合客服、长期陪伴等长对话场景。</p>
+<blockquote>
+<p>早期的对话进行自动丢弃，这种也是信息损失。</p>
+</blockquote>
+<p>&lt;!–code￼12–&gt;</p>
+<p>上面这个截断注意是**依靠函数来实现的欸。**那么这个函数不也是得我们自己来实现吗？为什么都封装到这一步了，不能再封装一层呢。</p>
+<blockquote>
+<p>防止对话次数过多，导致LLM的上下文窗口不够。并且当上下文窗口变多了，<strong>LLM对于每个token的注意力会变低。</strong></p>
+</blockquote>
+<hr>
+<h5 id="摘要记忆">摘要记忆</h5>
+<p>摘要记忆”——它不保存对话原文，而是用LLM把历史对话总结成一段简洁的摘要。<strong>既能保留核心信息，又能最大程度节省文字量</strong>，缺点是可能会丢失一些细节（比如具体的数字、名字）。</p>
+<blockquote>
+<p>确实，在tekina也会出现 摘要之后丢失细节的问题。我的想法是在提示词中加上让LLM不要丢失掉具体的细节。比如名字，日期之类的。</p>
+</blockquote>
+<p>&lt;!–code￼13–&gt;</p>
+<p>ChatMessageHistory：相当于“记忆笔记本”，负责具体的存和取操作；</p>
+<p>RunnableWithMessageHistory：相当于“记忆调度员”，负责协调整个流程——在调用LLM前自动取历史，调用后自动存新对话。</p>
+<hr>
+<p>**这些记忆太简单了。**在记忆条数很多的时候，必须加入检索，<strong>使得agent具有联想的能力。<strong>这些就可以去</strong>看看RAG是怎么进行联想的。</strong></p>
+<p>如果tekina用这些记忆的话，会发生<strong>记忆退化现象的。</strong></p>
+<hr>
+<h4 id="Tool">Tool</h4>
+<p>前面的部分只是让AI有了很好的“记忆”。只能算是拥有一个功能完善的大脑。</p>
+<p><strong>Tool就是给其加上手脚，使其能够对外界的反应作出感受和响应。</strong></p>
+<blockquote>
+<p>工具调用就是让AI学会**“思考→行动→反馈”**的循环。</p>
+</blockquote>
+<h5 id="三个关键组件">三个关键组件</h5>
+<ul>
+<li><strong>Tool（工具）</strong>：具体的“干活工具”，比如查询天气的工具、读文件的工具。每个工具都有明确的名称和描述（AI就是通过描述知道该用哪个工具的）；</li>
+<li><strong>Toolkit（工具包）</strong>：把相关的工具打包在一起，比如“文件操作工具包”里包含读文件、写文件、列目录三个工具；</li>
+<li><strong>Agent（智能体）</strong>：团队的“指挥官”，负责协调LLM和工具——判断要不要调用工具、用哪个工具、怎么处理工具返回的结果。</li>
+</ul>
+<blockquote>
+<p>这里还有一个工具包的概念。</p>
+</blockquote>
+<p>&lt;!–code￼14–&gt;</p>
+<p>大模型调用工具，<strong>本质是思考→行动→反馈</strong>，在回答过程中调用工具获得结果后再返回。</p>
+<blockquote>
+<p>langchain中将agent的生成以及工具的调用全部进行黑盒封装处理欸。这样真的可以吗？</p>
+</blockquote>
+<h5 id="自定义工具">自定义工具</h5>
+<ul>
+<li>写清楚<strong>文档字符串（docstring）</strong>：告诉AI这个工具能做什么、需要什么参数；</li>
+<li>明确<strong>参数类型</strong>：用类型注解（比如int、str）指定参数类型，AI才知道该传什么类型的值；</li>
+<li>返回<strong>结果清晰</strong>：工具执行后的返回值要简洁明了，方便AI整理成回答。</li>
+</ul>
+<p>说白了就是 描述清楚工具，使得AI指定整个工具是干嘛的，怎么用。然后，返回的结果必须方便解析。</p>
+<blockquote>
+<p>为什么不使用<strong>MCP服务协议</strong>呢？</p>
+</blockquote>
+<p>&lt;!–code￼15–&gt;</p>
+<p>上面使用了<strong>装饰器语法</strong>。这个@tool是一个函数，接受了参数 <code>TemperatureConvertInput</code>。</p>
+<p>Python 解释器会将其<strong>等价转换</strong>为如下两步操作：</p>
+<ol>
+<li><strong>先调用</strong>：执行 <code>tool(args_schema=TemperatureConvertInput)</code>。因为带了括号和参数，所以 <code>tool</code> 本身被当作一个<strong>普通函数</strong>被调用，这个调用会返回一个<strong>真正的装饰器函数</strong>。</li>
+<li><strong>再装饰</strong>：将上一步返回的装饰器，作用于下面的 <code>temperature_converter</code> 函数上。</li>
+</ol>
+<p>&lt;!–code￼16–&gt;</p>
+<h5 id="内置工具">内置工具</h5>
+<p>除了自定义工具，LangChain 提供了很多<strong>内置工具</strong>，可直接用于 Agent，无需重复设计。</p>
+<p><strong>文件操作工具（FileManagementToolkit）</strong></p>
+<ul>
+<li><code>ReadFile</code>：读取本地文件（txt、docx 等）</li>
+<li><code>WriteFile</code>：写入本地文件</li>
+<li><code>ListDirectory</code>：查看文件夹内容</li>
+<li><code>DeleteFile</code>（部分版本）：删除文件</li>
+</ul>
+<hr>
+<p>核心重点是两个：<strong>链式工作流</strong>（把复杂任务拆成流水线）和<strong>RAG</strong>（给大模型装一个“实时知识库”）。</p>
+<h4 id="链式工作流">链式工作流</h4>
+<p>当大模型面对复杂任务，会有<strong>以下的缺点</strong>。</p>
+<ul>
+<li><strong>复杂任务hold不住</strong>：大模型对多步骤任务的<strong>逻辑连贯性</strong>处理得不好，比如让它同时做“数据分析+结论生成+报告撰写”，很容易遗漏关键步骤；</li>
+<li><strong>调试和优化难</strong>：如果直接出问题了，你根本<strong>不知道是哪个环节错</strong>了，就像拆盲盒一样；</li>
+<li><strong>灵活性差</strong>：<strong>不同步骤可能需要不同的模型或工具（比如提取信息用轻量模型，写文案用创意模型）</strong>，直接调用无法实现“混搭”。</li>
+</ul>
+<blockquote>
+<p>这个确实，在使用agent的时候，不同的环节应该使用不同的模型。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">组件</th>
+<th style="text-align:left">核心逻辑</th>
+<th style="text-align:left">适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">RunnableSequence / `</td>
+<td style="text-align:left">`</td>
+<td style="text-align:left"><strong>多个组件按固定顺序执行，前一个组件的输出作为后一个组件的输入</strong>；支持 `</td>
+</tr>
+<tr>
+<td style="text-align:left">RunnableBranch</td>
+<td style="text-align:left">根据<strong>输入内容或条件进行判断</strong>，将请求动态分发到<strong>不同处理分支</strong></td>
+<td style="text-align:left"><strong>多场景路由任务</strong>，如智能客服（订单问题 / 售后问题）、<strong>多主题问答</strong>（历史 / 科技 / 医疗）</td>
+</tr>
+<tr>
+<td style="text-align:left">RunnableParallel / RunnableMap</td>
+<td style="text-align:left">对同一输入<strong>并行执行多个子组件</strong>，最终返回<strong>结构化结果（dict）</strong></td>
+<td style="text-align:left"><strong>多维度分析</strong>任务，如从“情感、逻辑、文采”等多个角度评价同一文本</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h5 id="RunnableSequence">RunnableSequence</h5>
+<p>上一个组件的输出可以作为下一个组件的输入，两者呈现<strong>接力棒</strong>的形式。</p>
+<p>&lt;!–code￼17–&gt;</p>
+<p>上面这是流水线式的流程。下面还有<strong>多分支并行</strong>的东西。</p>
+<hr>
+<h5 id="多分支并行">多分支并行</h5>
+<p>这个功能主要需要几个<strong>组件</strong>。</p>
+<ul>
+<li><code>RunnablePassthrough</code> 是一个「<strong>透传组件</strong>」，它的核心作用是<strong>原样传递输入数据</strong>（或基于输入生成新数据后透传），常用来在链式调用中<strong>保留原始输入、补充数据或调整数据结构。</strong></li>
+<li><code>RunnableMap</code> 是用于<strong>并行执行多个 Runnable 组件</strong>的容器，它接收一个字典（key 为自定义名称，value 为 Runnable 组件），执行时会并行调用所有子组件，并将每个组件的输出以「key: 输出结果」的形式汇总返回。</li>
+</ul>
+<p>这有个简单的示例代码。教程的过于复杂了。</p>
+<p>&lt;!–code￼18–&gt;</p>
+<hr>
+<h5 id="路由链设计">路由链设计</h5>
+<p>路由链说到底其实就是 **基于条件判断的动态任务分发机制。**根据不同的条件使用不同的任务链来完成这个任务。</p>
+<p>在新版LangChain中，<strong>路由链基于Runnable范式实现</strong>，核心组成仍为三部分：</p>
+<ol>
+<li><strong>目标链</strong>：多个处理不同场景的Runnable（如查订单链、退货款链）；</li>
+<li><strong>路由选择器</strong>：通过条件判断或大模型理解，匹配输入对应的目标链；</li>
+<li><strong>默认链</strong>：输入无法匹配任何目标链时，用于兜底处理的Runnable。</li>
+</ol>
+<p>相关组件为 <strong>RunnableBranch</strong>。</p>
+<p>&lt;!–code￼19–&gt;</p>
+<p>这个示例很简单。</p>
+<p>相同的输入首先会走<strong>两条不同的线路</strong>。一条去判断属于何种类型，一条原封不动传给下一个组件。</p>
+<p>然后 <code>RunnableBranch</code>根据LLM判断的不同类型，将问题路由给不同的处理链。遇到无法识别的就走<strong>默认链。</strong></p>
+<hr>
+<h5 id="异常处理">异常处理</h5>
+<p>无论是线性链和路由链都会有异常的情况。这种异常情况发生的时候怎么办呢？ 提供了几种异常处理机制：<strong>重试，捕获，降级</strong>。</p>
+<ul>
+<li>
+<p><strong>重试机制</strong></p>
+<p>&lt;!–code￼20–&gt;</p>
+<p>上面这个重试能力还能添加要重试的<strong>错误类型</strong>。同时，在重视的时候，<strong>必须精确指定重试错误类型。防止对逻辑错误进行重试。</strong></p>
+<blockquote>
+<p>上面提到了一个<strong>指数退避</strong>和**随机抖动。**这是在后端中的概念。</p>
+<p><strong>指数退避是“重试间隔翻倍增长”，用来给服务器留出喘息时间；随机抖动是“在间隔里加随机数”，用来打散群体性的重试洪峰。两者合体，就是最稳健的“避震系统”。</strong></p>
+</blockquote>
+</li>
+<li>
+<p><strong>异常捕获</strong></p>
+<p>这是为了<strong>解决可预知的错误</strong>。即用户有什么不填以及什么填错了。</p>
+<p>&lt;!–code￼21–&gt;</p>
+<ul>
+<li><code>ChatPromptTemplate</code> 在<strong>缺少变量</strong>时抛出 <code>KeyError</code>，而不是 <code>ValueError</code>，<strong>捕获时需优先处理 <code>KeyError</code>。</strong></li>
+<li>先捕获具体异常，在使用 Exception 进行兜底。</li>
+</ul>
+</li>
+<li>
+<p><strong>分支降级</strong></p>
+<p>就是当前这个错误在当前分支已经走不通了。<strong>就进行降级，切换到备用方案。</strong></p>
+<p>&lt;!–code￼22–&gt;</p>
+<p>上面在构建的时候，<strong>就提前构建一定数目的链。主力链使用精准昂贵模型，备用链使用稳定简化模型。</strong></p>
+<blockquote>
+<p><code>core_chain.with_retry(...).with_fallbacks(...)</code>，实现 <strong>“重试 + 降级”</strong> 双层保障。</p>
+</blockquote>
+<blockquote>
+<p>在tekina的运行中，这个异常处理机制很重要的。</p>
+<p>主力链使用deepseek，然后备用链使用现有的llam.cpp。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h4 id="RAG">RAG</h4>
+<p>一个标准的RAG系统，从数据准备到最终问答，需要经过4个核心步骤：<strong>文档加载→文本分割→向量存储→检索与生成。</strong></p>
+<h5 id="文档加载">文档加载</h5>
+<blockquote>
+<p>tekina需要有一个自主阅读功能的话，这些文档解析功能是必须的。</p>
+</blockquote>
+<p>LangChain 新版已将所有**第三方文档加载器迁移至 <code>langchain-community</code> 库（**核心库仅保留基础接口），因此先确保安装必备依赖： <code>pip install langchain-core langchain-community</code>。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">文档格式</th>
+<th style="text-align:center">官方推荐加载器</th>
+<th style="text-align:center">需要安装的依赖包</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">TXT</td>
+<td style="text-align:center">TextLoad</td>
+<td style="text-align:center">无需额外安装（langchain-community 内置）</td>
+</tr>
+<tr>
+<td style="text-align:center">PDF</td>
+<td style="text-align:center">PyPDFLoader（基础款）/ PDFPlumberLoader（复杂款）</td>
+<td style="text-align:center">基础款：<code>pip install pypdf</code>；复杂款：<code>pip install pdfplumber</code></td>
+</tr>
+<tr>
+<td style="text-align:center">Word（.docx）</td>
+<td style="text-align:center">Docx2txtLoader</td>
+<td style="text-align:center"><code>pip install docx2txt</code></td>
+</tr>
+<tr>
+<td style="text-align:center">Markdown（.md）</td>
+<td style="text-align:center">MarkdownLoader（轻量款）/ UnstructuredFileLoader（通用款）</td>
+<td style="text-align:center">轻量款：<code>pip install python-markdown</code>；通用款：<code>pip install unstructured</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这些工具是否需要自己写呢？或者使用现成MCP服务。</p>
+<p>自己搭建MCP服务器的时候，是不是需要自己来写这些呢？</p>
+</blockquote>
+<hr>
+<blockquote>
+<p>文本分割没什么好讲的。看之前的RAG教程就好了。</p>
+<p>文本检索的时候，有一个有意思的：<strong>MMR检索。</strong></p>
+<p>之前采用的都是相似性检索，会检索到大量的重复的结果。缺乏多样性。但是 <strong>MMR检索会在确保相似度的基础上添加多样性。</strong></p>
+</blockquote>
+<hr>
+<h2 id="LangGraph">LangGraph</h2>
+<p>LangGraph通过对智能体工作流进行<strong>图结构建模</strong>，它具有以下几个核心价值：</p>
+<ul>
+<li><strong>显式控制：</strong> 通过<strong>流程图明确指定执行路径</strong>，避免智能体在复杂任务中&quot;乱跑&quot;</li>
+<li><strong>可预测性：</strong> 结果更稳定，行为更可预测</li>
+<li><strong>精细调控：</strong> 明确规定下一步走哪个节点、何时调用工具、何时循环或终止</li>
+</ul>
+<p>实际开发中，我们可以这样<strong>选择</strong>：</p>
+<p>快速<strong>搭建原型、任务流程固定</strong>（如“文本生成→格式转换”），选LangChain链式流，效率更高；</p>
+<p>任务<strong>流程复杂</strong>（有分支、循环、并行）、需要状态追溯、追求生产级稳定性（如多Agent协作、长时任务），选LangGraph图结构流。</p>
+<p>［原图未公开］</p>
+<h3 id="核心概念">核心概念</h3>
+<p>LangGraph的核心是“<strong>图（Graph）</strong>”，而构成图的三大组件是：<strong>状态（State）、节点（Nodes）、边（Edges）</strong>。</p>
+<ul>
+<li><strong>状态（State）</strong>：存数据、做共享，是工作流的“中枢”，<strong>用Pydantic定义更清晰</strong>。</li>
+<li><strong>节点（Nodes）</strong>：做执行、处理逻辑，是“功能单元”，<strong>必须是纯函数。</strong></li>
+<li>边（Edges）：定路线、控顺序，分固定边（线性）和条件边（分支/循环）。</li>
+</ul>
+<p>三者组合的核心逻辑：状态贯穿全程，节点处理逻辑，边控制流向，这也是LangGraph能实现复杂工作流的根本。</p>
+<h4 id="状态">状态</h4>
+<p>状态是LangGraph工作流的“数据中枢”，所有节点的输入、输出都围绕它展开。</p>
+<p><strong>核心本质：共享数据载体+状态快照</strong></p>
+<ul>
+<li><strong>共享数据载体</strong>：所有节点都能<strong>读取、修改</strong>状态中的数据（比如字段、列表、字典），确保数据一致性。</li>
+<li><strong>状态快照</strong>：配合工具，<strong>每一步状态变化都会被记录</strong>，支持回溯和断点续跑（比如长任务中途服务器重启，恢复后从上次状态继续，不用重做）。</li>
+</ul>
+<p>使用 <strong>TypedDict类型定义</strong></p>
+<p>&lt;!–code￼23–&gt;</p>
+<p><strong>设定原则</strong>： 这个节点只装必要的数据；只装需要跨节点传递，修改的数据设为状态字段，固定不变的配置无需放入；字段名清晰明白。</p>
+<p>也有<strong>Pydantic格式</strong></p>
+<p>&lt;!–code￼24–&gt;</p>
+<blockquote>
+<p>pydantic工业界常用的多很多。</p>
+</blockquote>
+<hr>
+<p>会**设定一个初始的状态。**每个节点都能去修改这个状态（可以只修改自己需要修改的，然后返回即可）。**这个状态使用 TypedDict进行定义。**具体详情可以见这个代码。</p>
+<p>&lt;!–code￼25–&gt;</p>
+<ul>
+<li>
+<p><strong>状态</strong></p>
+<p>State 是整张图共享的字典，<strong>每个节点只读自己需要的、只写自己负责的字段。</strong><code>NotRequired</code> 表示该字段最初可以不存在，后续节点再填充。</p>
+</li>
+<li>
+<p><strong>节点</strong></p>
+<p>每个节点都是一个统一的函数，签名统一：<strong>接收 State，返回部分更新</strong>。</p>
+</li>
+<li>
+<p><strong>边</strong></p>
+<p>这个边就是执行顺序，<strong>边定义了固定的顺序流转</strong>。可以有非线性的以及线性的。</p>
+<p>&lt;!–code￼26–&gt;</p>
+</li>
+<li>
+<p><strong>图</strong></p>
+<p><strong>组装</strong>或者<strong>编译</strong>，这一步相当于校验（链条是否完整），生成可 <code>invoke</code> 的运行时对象。</p>
+</li>
+</ul>
+<hr>
+<h4 id="节点">节点</h4>
+<p>我们刚才知道了节点能改变流动数据的状态。</p>
+<p>每个节点<strong>封装一段具体逻辑</strong>（比如调用LLM、查数据库、处理数据），本质是**“输入状态→处理→返回更新状态”<strong>的纯函数。这是</strong>最小的可执行单元。**</p>
+<p>节点的核心功能就是： <strong>接收状态、执行逻辑、输出新状态</strong>。</p>
+<p>总共有三种类型：LLM调用节点，工具调用节点，数据处理节点。</p>
+<blockquote>
+<p>我认为这个比langchain清晰多了。</p>
+</blockquote>
+<p>&lt;!–code￼27–&gt;</p>
+<p>注意，上面的节点就是分成了三类。每个节点都只干一自己这个节点该干的事情，不会去干其他的事情。<strong>这样职责就分的很清了。</strong></p>
+<p>LangGraph 1.0+对节点函数有明确的<strong>规范要求</strong>，确保框架能正确解析和执行：</p>
+<ol>
+<li><strong>输入参数</strong>：必须包含<strong>状态参数</strong>（通常命名为state），类型需与定义的状态结构一致（如ConversationState）；可选包含config参数，用于接收工作流配置。</li>
+<li><strong>输出格式</strong>：支持三种形式——<strong>返回状态片段</strong>（字典或TypedDict实例）、<strong>返回None</strong>（无状态更新）、<strong>返回多个状态片段</strong>（通过元组）。</li>
+<li><strong>交互原则</strong>：节点只能通过<strong>状态与其他节点交互</strong>，禁止<strong>直接调用其他节点函数</strong>，确保流程的可追溯性。</li>
+</ol>
+<hr>
+<h4 id="边">边</h4>
+<p>边是连接节点的“路径”，**定义了节点间的跳转规则，决定了工作流的执行顺序。**总共有三种类型 <strong>条件边，固定边，循环边</strong></p>
+<ul>
+<li>
+<p><strong>固定边</strong></p>
+<p><strong>即无论节点是什么状态，这个边都会进行执行下去的。</strong></p>
+<p>&lt;!–code￼28–&gt;</p>
+<hr>
+</li>
+<li>
+<p><strong>条件边</strong></p>
+<p>会根据当前状态动态地决定跳转路径，<strong>适用于分支流程</strong>。</p>
+<p>&lt;!–code￼29–&gt;</p>
+<p>上面地条件边需要设定一个<strong>选择函数</strong>，根据不同的状态来进行<strong>路由到不同的节点。</strong></p>
+<ul>
+<li>
+<p><strong>默认兜底</strong></p>
+<p>上面这个分支写了<strong>else</strong>，只要出错了，<strong>都会强制走else的分支</strong>。这在业务上相当于“改写”当作了默认后备方案。</p>
+</li>
+<li>
+<p><strong>标签全覆盖</strong></p>
+<p>映射表中必须给出所有可能的标签对应。</p>
+</li>
+</ul>
+<hr>
+<ul>
+<li>
+<p><strong>循环边</strong></p>
+<p>&lt;!–code￼30–&gt;</p>
+<p>这个实现就是通过 <strong>路由函数将下一个函数路由到自己</strong>身上实现的。</p>
+<p>除此之外还有一种方式，即A路由到B，B在路由到A。<strong>这种循环会大一点的。</strong></p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="运行机制">运行机制</h3>
+<p>LangGraph采用“<strong>超步骤（super-step）</strong>”机制管理执行流程，确保节点执行的<strong>有序性和状态的一致性</strong>。</p>
+<h4 id="超步骤">超步骤</h4>
+<p>超步骤是LangGraph<strong>执行工作流的基本单位</strong>，可理解为“一轮并行任务执行周期”。一个周期内要完成三件事儿：<strong>激活节点，执行节点，传递消息</strong>。</p>
+<p>这种机制让LangGraph天然支持并行执行——<strong>同一超步骤内的活跃节点可同时运行</strong>，提升流程效率；同时通过消息传递实现节点间的协同，确保<strong>状态一致性。</strong></p>
+<blockquote>
+<p>我认为很像神经冲动的传导。</p>
+</blockquote>
+<h4 id="串行和并行">串行和并行</h4>
+<p>这个Langgraph通过点边可以非常清晰地实现Agent地业务逻辑。同时具有<strong>并行与串行的解决方式。</strong></p>
+<p>&lt;!–code￼31–&gt;</p>
+<p>这里只是演示了一下这个节点的添加，注册，和编译。<strong>主要是展示如何进行并行和串行的。</strong></p>
+<p>另外还有一个东西很好用。既然是节点那么就可以画出来。画出来能够直观地了解到整个agent的任务逻辑是怎么样的。</p>
+<p>&lt;!–code￼32–&gt;</p>
+<p>最后得出的是，<strong>使用mermaid绘制的PNG图</strong>。如下：</p>
+<p>［原图未公开］</p>
+<hr>
+<h3 id="多智能体系统（Multi-Agent-Systems）核心设计">多智能体系统（Multi-Agent Systems）核心设计</h3>
+<blockquote>
+<p>使用langchain 管道组成 小智能体。只是一个输入输出的管道。<strong>可被称为智能体</strong></p>
+</blockquote>
+<p>&lt;!–code￼33–&gt;</p>
+<p>使用<strong>多次LLM调用</strong>来解决复杂任务的<strong>指令疲劳问题</strong>。</p>
+<p>同时，上面这个<strong>智能体的组成</strong>也很简单。</p>
+<p>&lt;!–code￼34–&gt;</p>
+<p>仅仅只是<strong>一段提示词</strong>以及一个<strong>LLM调用端口</strong>。</p>
+<hr>
+<h4 id="多智能体常见架构模式">多智能体常见架构模式</h4>
+<p><strong>多智能体的协作结构</strong>很重要。主要有三种。链式调用，中心化协作，</p>
+<blockquote>
+<p>这个我认为是核心能力，能够写出智能体协作的系统才有意思。</p>
+</blockquote>
+<h5 id="中心化">中心化</h5>
+<p>有一个核心逻辑，就是**一个Agent来管理一堆的Agent。**由这个中央agent来负责干嘛干嘛的，中心agent负责进行任务分发，路由之类的。边缘agent负责执行。</p>
+<p>&lt;!–code￼35–&gt;</p>
+<p>详细情况就看代码注释吧。</p>
+<p>整体来说，就是主管拿到一个复杂任务，然后他会分解成多个简单步骤。然后主管会按照这个简单步骤进行agent路由，最后子agent会将结果再返回给主管。进行下一步行动。</p>
+<p>值得注意的是，<strong>这里的任务是原子性的，并且默认一次调用就能够完成子任务。</strong></p>
+<p>同时，还有一个最大循环次数，这样是防止陷入死循环。</p>
+<p><strong>子Agent的返回结果会更新到全局状态中；主管只是决定“下一个跑谁”，而“跑的时候带什么数据”是由 LangGraph 自动把当前完整的全局状态传给下一个子Agent的。</strong></p>
+<h6 id="条件选择边">条件选择边</h6>
+<p>&lt;!–code￼36–&gt;</p>
+<ul>
+<li><strong><code>source</code></strong>：起始节点名称（这里是 <code>&quot;supervisor&quot;</code>）。</li>
+<li><strong><code>condition</code></strong>：<strong>一个函数</strong>，参数为当前状态（类型为 <code>State</code>），返回值为字符串。LangGraph 在运行时调用该函数，并<strong>根据返回值决定下一步跳转。</strong></li>
+<li><strong><code>path_map</code></strong>：<strong>字典，将 <code>condition</code> 返回的字符串映射到目标节点名称（或 <code>END</code>）。</strong></li>
+</ul>
+<p>所以，<code>lambda state: state[&quot;next_agent&quot;]</code> <strong>就是这个 <code>condition</code> 函数</strong>。它不是直接接受一个值，而是 <strong>根据状态动态计算</strong> 出一个值，<strong>供路由使用。</strong></p>
+<hr>
+<h5 id="链式协作">链式协作</h5>
+<p>多个智能体按**“固定顺序”**接力完成任务，每个智能体的输出，作为下一个智能体的输入——<strong>就像“流水线生产”</strong>。</p>
+<p>&lt;!–code￼37–&gt;</p>
+<p>我这里就只是展示了一下节点顺序。</p>
+<p>另外，<strong>一个节点怎么写呢？</strong></p>
+<p>一个节点由<strong>一条执行链以及一个提示词</strong>组成。如下：</p>
+<p>&lt;!–code￼38–&gt;</p>
+<p>节点函数只是<strong>拿到了状态中的数据</strong>，然后<strong>激活这个执行链</strong>而已。</p>
+<hr>
+<h5 id="去中心化">去中心化</h5>
+<p>没有主管，每个智能体都是“平等的”，<strong>根据全局状态的变化，自主决定是否执行任务</strong>。</p>
+<p>&lt;!–code￼39–&gt;</p>
+<p>上面的每个节点其实就是一个智能体，<strong>每个智能体自己决定是否来响应对这个状态进行修改。</strong></p>
+<p>然后，每个智能体之间通过<strong>共享状态来进行信息交流</strong>。</p>
+<blockquote>
+<p>多智能体协作，最重要的是<strong>智能体之间是如何沟通的。</strong></p>
+<p>这边主要是通过 <strong>全局状态（State）</strong>。或者，所有的Agent都对多个md文件进行修改？</p>
+</blockquote>
+<p>本质都是<strong>链式流水线上的节点能够自主决定是否工作。</strong></p>
+<p>&lt;!–code￼40–&gt;</p>
+<p><strong>共享的状态字典</strong>。</p>
+<hr>
+<h3 id="复杂结构">复杂结构</h3>
+<p>这里复杂架构主要有两种 <strong>子图（Subgraphs）和并行任务处理（Parallelization）</strong>。</p>
+<h4 id="子图">子图</h4>
+<p>子图，顾名思义，就是“图中的图”——<strong>把一个复杂的流程，拆成多个独立的“子流程”</strong>（每个子流程就是一个子图），主图负责调用子图，子图负责处理具体的子任务。</p>
+<p>&lt;!–code￼41–&gt;</p>
+<p>上面的这种链接方式，是通过将<strong>子图进行编译</strong>之后，变为<strong>一个对象</strong>，放入到一个节点函数中进行使用。这样的话，子图拥有的状态是与主图不一样的。</p>
+<p>还有另外一种方式，是主图将<strong>边链接到子图的开始节点上</strong>。然后主图与子图是<strong>共享状态节点</strong>的。</p>
+<p>&lt;!–code￼42–&gt;</p>
+<p><strong>关键优势</strong></p>
+<ol>
+<li>子图必须<strong>独立定义、独立编译</strong>，编译后的子图可作为“节点”，直接添加到主图中；</li>
+<li>主图和子图的<strong>状态可以互通</strong>：主图可将数据传递给子图（通过子图的初始状态），子图的输出可作为主图的状态（通过调用子图后的返回值）；</li>
+<li>子图的优势：<strong>可复用</strong>——如果其他主流程也需要“文档校验”，直接调用这个子图即可，<strong>不用重复开发格式校验、内容校验的逻辑。</strong></li>
+</ol>
+<blockquote>
+<p>这个在tekina的开发过程中也是很重要的。</p>
+</blockquote>
+<hr>
+<h4 id="并行架构">并行架构</h4>
+<p>核心是<strong>同时调用多个智能体执行独立任务，最后汇总结果</strong>，对应LangGraph里的“扇出（Fan-out）与扇入（Fan-in）”。</p>
+<blockquote>
+<p>这个也很重要的。在tekina中，有很多是可以并行执行的。例如记忆分成了很多层级。目前的层级是串行搜索。但是正确的应该是并行搜索。</p>
+</blockquote>
+<ul>
+<li>
+<p>扇出（Fan-out）：<strong>一个“总指挥”节点</strong>，同时派出多个智能体去执行不同的子任务（比如上面说的“查美食、查景点、查交通”）；</p>
+<p>&lt;!–code￼43–&gt;</p>
+<p>一个出发点，**将一个状态 分散到了很多节点中去。**这些节点并行执行。</p>
+</li>
+<li>
+<p>扇入（Fan-in）：多个智能体的任务完成后，把它们的结果<strong>统一汇总到一个“汇总节点”</strong>，进行整合输出。</p>
+<p>&lt;!–code￼44–&gt;</p>
+<p><strong>多个节点等到全部执行完之后</strong>，汇总到一个节点来。</p>
+<blockquote>
+<p>这种带<strong>列表</strong>的 <code>add_edge</code> 时，LangGraph 会在内部创建一个<strong>隐式的同步屏障</strong>。它只会当列表中的所有节点<strong>全部执行完毕且成功</strong>后，才会触发目标节点 <code>summary</code> 的执行。</p>
+</blockquote>
+</li>
+</ul>
+<h5 id="处理并行冲突">处理并行冲突</h5>
+<p>当多个节点进行并行的时候，非常有可能会发生多个节点都对同一个信息段进行修改，从而发生修改冲突。</p>
+<p>这里有两种技巧：<strong>给每个节点单独设置的状态键</strong> 以及 <strong>状态合并函数。</strong></p>
+<ul>
+<li>
+<p><strong>单独的状态键</strong></p>
+<p>每个并行节点都有自己对应的状态键。直接从根源上避免了多个节点修改同一个状态字段的情况。</p>
+</li>
+<li>
+<p><strong>状态合并函数</strong></p>
+<p>如果，确实需要对一个状态字段进行修改，则可以<strong>自定义合并函数。</strong></p>
+<p>&lt;!–code￼45–&gt;</p>
+<p>这样一个字段就包括了所有的并行节点的结果。而不是直接覆盖。</p>
+</li>
+</ul>
+<hr>
+<h5 id="循环逻辑以及最大迭代次数">循环逻辑以及最大迭代次数</h5>
+<p>循环逻辑的实现是通过条件边与状态实现的，然后迭代次数则是在状态中添加一个字段实现的。</p>
+<p>&lt;!–code￼46–&gt;</p>
+<hr>
+<h3 id="人机协作（Human-in-the-loop）">人机协作（Human-in-the-loop）</h3>
+<p>重点学3个核心功能：<strong>检查点与状态持久化</strong>（保存进度，防止白干活）、<strong>中断机制</strong>（关键操作人工授权）、<strong>动态状态编辑</strong>（人工干预修改）。</p>
+<h4 id="检查点与状态持久化：">检查点与状态持久化：</h4>
+<p>多智能体工作流运行过程中，保存每一步的状态（比如每个节点的输出、当前进度），<strong>如果程序崩溃、中断，下次可以直接从保存的进度继续运行</strong></p>
+<p>&lt;!–code￼47–&gt;</p>
+<p><strong>核心步骤</strong>： 初始化 <code>MemorySaver</code> 作为<strong>检查点存储</strong>；在编译图时通过<code>graph.compile(checkpointer=memory)</code> <strong>启用 checkpoint</strong>； 运行时在 <code>config</code> 中传入同一个 <strong><code>thread_id</code></strong> 用于关联会话存档；当任务中断后，再次运行时<strong>只需传入相同的 <code>thread_id</code></strong>，即可从上一次保存的节点<strong>继续执行</strong>。</p>
+<p>这里我们使用的是 <code>MemorySaver</code>是将检查点存入内存中，程序重启就会清除。在生产级应用中，如<strong>需跨进程或长期保存执行进度</strong>，可将 <code>MemorySaver</code> 替换为 LangGraph 支持的<strong>持久化 checkpointer</strong>（如 SQLite、Redis 等），仅需<code>checkpointer</code> 的实现即可。</p>
+<hr>
+<h4 id="中断机制（Interrupts）">中断机制（Interrupts）</h4>
+<p>工作流运行到<strong>某个关键节点（比如转账、发邮件、发布内容）时，自动中断，<strong>等待人工授权/确认后，再继续执行—</strong>—防止智能体误操作，保障流程安全。<strong>LangGraph提供了</strong>interrupt_before</strong>和<strong>interrupt_after</strong>参数，专门实现中断机制。</p>
+<ul>
+<li>interrupt_before：在节点执行<strong>之前</strong>中断，等待人工授权后，再执行该节点（适合关键操作，比如“发邮件”节点，先授权再发邮件）；</li>
+<li>interrupt_after：在节点执行<strong>之后</strong>中断，等待人工确认结果后，再进入下一个节点（适合需要人工检查结果的场景）。</li>
+</ul>
+<p>&lt;!–code￼48–&gt;</p>
+<p>中断的方式是在<strong>进行图编译的时候进行指定的。</strong></p>
+<p>同时，这类图结构的调用可以使用 <code>app.stream</code>，这个与<code>app.invoke</code>的全部执行完了才输出不一样。**他会一个节点一个节点的状态进行输出。**执行一个节点返回一个节点的状态。</p>
+<hr>
+<h4 id="动态状态编辑">动态状态编辑</h4>
+<p>工作流运行过程中，<strong>人工可以干预并修改智能体的中间输出</strong>（比如情节设计Agent写的情节有错误，人工直接修改），或者将<strong>工作流回退到之前的某个节点</strong>（比如审批驳回后，回退到任务执行节点重新执行）——这就是<strong>动态状态编辑，<strong>LangGraph 可以通过</strong>修改checkpoint的state实现。</strong></p>
+<p>&lt;!–code￼49–&gt;</p>
+<p>这个的关键就是当这个流程停止之后，我们修改checkpoint的state。</p>
+<blockquote>
+<p>就是手动修改这个state，然后传回节点中去。</p>
+</blockquote>
+<p>关键点就是两个： <strong>暂停流程</strong> 和 <strong>更新状态</strong>。</p>
+<hr>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/neo4j/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/notes/neo4j/" class="post-title-link" itemprop="url">Neo4j 简单应用</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-06-11 20:55:35" itemprop="dateCreated datePublished" datetime="2026-06-11T20:55:35+08:00">2026-06-11</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Agent-%E4%B8%8E-RAG/" itemprop="url" rel="index"><span itemprop="name">Agent 与 RAG</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1>Neo4J</h1>
+<blockquote>
+<p>这个主要是用于进行Graph RAG的构建，是将现实中的实体以及相互之间的实体进行可视化的重要工具。</p>
+<p>知识图谱的技术支持，图数据库。</p>
+</blockquote>
+<p><strong>知识图谱（Knowledge Graph, KG）</strong> 源于自然语言理解，其目标是用<strong>一种结构化</strong>的方式，来描述<strong>现实世界中的实体及其相互关系</strong>。</p>
+<ul>
+<li>
+<p><strong>节点（Nodes）</strong>：代表现实世界中的**“实体”（Entities）**，例如一个人、一部电影、一家公司或一个具体概念。</p>
+</li>
+<li>
+<p><strong>边（Edges）</strong>：代表实体与实体之间的**“关系”（Relations）**。</p>
+</li>
+</ul>
+<p>这些元素共同构成了一个庞大的语义网络，其基本结构可以表示为 <strong>（实体）- [关系] -&gt; （实体）</strong> 的三元组（Triples）。</p>
+<hr>
+<p>知识图谱并非是一个孤立的学术概念。它在需要<strong>深度结合领域知识的场景中</strong>有广泛且深入的应用。</p>
+<ul>
+<li>
+<p><strong>智能诊断以及运维</strong></p>
+<p>将设备的各种“故障现象”、“故障原因”、“解决方案”和“所需零件”构建成知识图谱。一个故障现象可以直接根据关系找到故障原因。</p>
+</li>
+<li>
+<p><strong>医疗辅助诊断</strong></p>
+<p>医疗领域知识繁杂，可以通过构建“病症”、“疾病”、“检查项目”、“治疗方案”、“药品”之间的关系图谱。</p>
+</li>
+</ul>
+<blockquote>
+<p>这个在极其垂直领域内比传统RAG好用。比泛用的语言大模型好用。因为外加了一个知识库。</p>
+</blockquote>
+<hr>
+<p>传统的知识图谱构建过程主要依赖于<strong>两项关键的 NLP 技术：</strong></p>
+<ol>
+<li><strong>命名实体识别 (Named Entity Recognition, NER)</strong>：从文本中识别并抽取出<strong>特定类别的实体</strong>。这些被抽取的实体将成为知识图谱中的 <strong>节点</strong>。</li>
+<li><strong>关系抽取 (Relation Extraction, RE)</strong>：在识别出实体的基础上，进一步判断实体与实体之间存在何种<strong>语义关系</strong>。这个关系将成为连接两个节点的 <strong>边</strong>。</li>
+</ol>
+<blockquote>
+<p>LLM是NLP的一个子集。</p>
+<p>NLP可解释，能针对特定的任务使用特定的算法。LLM属于通用模型，但是其知识是无法进行实时更新的。</p>
+</blockquote>
+<blockquote>
+<p>使用LLM进行提取的话，这两步极其耗费Token。</p>
+</blockquote>
+<hr>
+<p><strong>知识图谱需要专门的数据库进行存储和查询</strong>，这类数据库被称为 <strong>图数据库 (Graph Database)</strong>。其中，与传统的关系型数据库（如 MySQL）相比，图数据库的优势在于其对**“关系”的查询性能**。对于需要进行多层关系遍历的复杂查询（例如，查询“我朋友的朋友”），图数据库的效果远超关系型数据库。</p>
+<p><strong>Neo4j</strong> 就是目前比较流行的一款开源图数据库。</p>
+<h3 id="核心概念">核心概念</h3>
+<ul>
+<li>
+<p><strong>节点 (Node)</strong>：节点是图中的基本数据单元，用于表示现实世界中的实体</p>
+</li>
+<li>
+<p><strong>标签 (Label)</strong>：用于为节点分类或打上“类型”标记。一个节点可以拥有一个或多个标签。</p>
+</li>
+<li>
+<p><strong>关系 (Relationship)</strong>：它以一种<strong>富有表现力的方式</strong>连接两个节点。</p>
+<p>关系还有三个属性。</p>
+<ul>
+<li><strong>有方向</strong>：关系总是从一个“起始节点”指向一个“结束节点”。</li>
+<li><strong>有类型</strong>：每个关系都是有<strong>类型</strong>的。是用来描述连接的性质的。</li>
+<li><strong>有属性</strong>：这是指的是这个关系的相关信息。这个信息可以是这个关系的<strong>建立时间</strong>以及<strong>结束时间</strong>之类的。</li>
+</ul>
+</li>
+<li>
+<p><strong>属性 (Property)</strong>：属性是以键值对（Key-Value）形式存储在节点和关系上的详细信息。</p>
+</li>
+</ul>
+<p>&lt;!–code￼0–&gt;</p>
+<blockquote>
+<p>在上图中，<code>Alice</code> 和 <code>Bob</code> 是 <strong>节点</strong>，<code>:Person</code> 是 <strong>标签</strong>，<code>{name: 'Alice'}</code> 是 <strong>属性</strong>，<code>KNOWS</code> 则是连接它们的 <strong>关系</strong> 类型，而 <code>{since: 2020}</code> 是这段关系上的 <strong>属性</strong>。</p>
+</blockquote>
+<h3 id="增删改查">增删改查</h3>
+<p>数据库操作的核心无外乎<strong>增删查改（CRUD）</strong>，这个数据库的操作语言是<strong>Cypher</strong>。</p>
+<blockquote>
+<p>Cypher 是 Neo4j 的声明式图形查询语言，它的语法灵感来源于 SQL，但针对图的特性进行了优化。</p>
+</blockquote>
+<h4 id="创建节点">创建节点</h4>
+<p>创建节点的<strong>基本语法</strong>是 <strong><code>CREATE (变量:标签 {属性: 值})</code></strong>。</p>
+<ul>
+<li><strong>变量 (Variable)</strong>: 如 <code>pork</code>，是一个临时名称，用于在同一条语句中引用该节点。如果后续不需要引用，可以省略。</li>
+<li><strong>标签 (Label)</strong>: 如 <code>Ingredient</code>，用于对节点进行<strong>分类</strong>。</li>
+<li><strong>属性 (Properties)</strong>: 一个包含键值对的 map/字典，用于<strong>描述节点的具体信息</strong>。</li>
+</ul>
+<p>&lt;!–code￼1–&gt;</p>
+<p>创建一个变量名为 pork ，类别是Ingredient ，属性 name:‘猪肉’, category:‘肉类’, origin:‘杭州’ 的节点。</p>
+<p>&lt;!–code￼2–&gt;</p>
+<p>在创建节点后，使用 <code>RETURN</code> 子句立即<strong>将其返回。<strong>这对于</strong>调试或确认节点是否按预期创建非常有用。</strong></p>
+<p>［原图未公开］</p>
+<p>我们可以看见<strong>每个节点在Neo4J内部存储的结构以及信息。</strong></p>
+<ul>
+<li><strong>&lt;id&gt;</strong>:在内部独一无二的标识符。</li>
+<li><strong>Key-Value 结构</strong>：右侧的 “Key” 和 “Value” 两列展示了节点属性是以键值对的形式存储的。</li>
+<li><strong>自定义属性</strong>：<code>name</code>、<code>category</code>、<code>origin</code> 三个字段的值与前面 <code>CREATE</code> 语句中设定的值完全一致。</li>
+</ul>
+<hr>
+<h4 id="创建关系">创建关系</h4>
+<p>基本语法是： <code>(节点A)-[关系变量:关系类型 {属性}]-&gt;(节点B)</code></p>
+<p>&lt;!–code￼3–&gt;</p>
+<ul>
+<li>起点：<code>d1</code> (鱼香肉丝)</li>
+<li>终点：<code>rousi</code> (猪里脊)</li>
+<li>关系类型：<code>包含</code></li>
+<li>方向：从菜品指向食材</li>
+<li>属性：<code>amount: '250g'</code>，表示该菜品使用了 250 克该食材</li>
+</ul>
+<hr>
+<p>同时还能全部组合在一条语句中实现<strong>批量执行语句。</strong></p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>上面的还同时包含了<strong>正向与反向</strong>关系，同时，<strong>关系的变量名以及属性都可以不用写的。</strong></p>
+<p>对于<strong>这种多批次执行所有操作在一个事务中完成，要么全部成功，要么全部失败，保证了数据一致性。</strong></p>
+<hr>
+<h4 id="节点查找">节点查找</h4>
+<p>查询<strong>任意节点</strong></p>
+<p>&lt;!–code￼5–&gt;</p>
+<p>之所以要加LIMIT 25 限制数据量是因为 Neo4j是生产环境中的数据库。可能有数万条或者几十万条数据。需要限制。</p>
+<p>&lt;!–code￼6–&gt;</p>
+<h4 id="条件查询">条件查询</h4>
+<p><code>WHERE</code> 子句对 <code>MATCH</code> 找到的节点/关系进一步过滤，支持比标签+属性简写<strong>更丰富的逻辑判断。</strong></p>
+<p>&lt;!–code￼7–&gt;</p>
+<ul>
+<li><code>MATCH (n:Ingredient)</code> 先找出<strong>所有标签为 <code>Ingredient</code> 的节点。</strong></li>
+<li><code>WHERE n.name IN ['猪里脊','鸡蛋']</code> 进一步筛选，<strong>要求 <code>n.name</code> 属性的值必须在给定的列表中。</strong></li>
+</ul>
+<p>还能通过<strong>逻辑符号（AND OR）实现符合条件查询。</strong></p>
+<p>&lt;!–code￼8–&gt;</p>
+<ul>
+<li><code>AND</code> 要求两个条件<strong>同时满足</strong>。<code>OR</code>只用满足一个。</li>
+</ul>
+<p>前面的 <code>RETURN n；</code>会返回整个节点对象，但是。平常使用并不需要这么多的信息。</p>
+<p><strong>我们可以只返回节点的特定属性，并使用AS作为返回的列起别名。</strong></p>
+<p>&lt;!–code￼9–&gt;</p>
+<h4 id="关联查询">关联查询</h4>
+<p>图数据库最强大的地方是<strong>节点的关系的查询。</strong></p>
+<p>&lt;!–code￼10–&gt;</p>
+<blockquote>
+<p><code>collect()</code> 是一个聚合函数，可以将匹配到的多个同类结果（这里是食材名称 <code>i.name</code>）收集到一个列表中。</p>
+</blockquote>
+<h4 id="查询并创建">查询并创建</h4>
+<p>在实际应用中，<strong>一个常见的操作是先找到图中已经存在的节点，然后为它们添加新的关系。<strong>这可以通过组合</strong>使用 <code>MATCH</code> 和 <code>CREATE</code> 来实现。</strong></p>
+<p>&lt;!–code￼11–&gt;</p>
+<blockquote>
+<p>上面的操作 我们可以注意到 起的变量名非常随意。</p>
+<p>事实上这个 变量名是临时的、自定义的，<strong>只在当前查询中有效</strong>，作用是让你能引用匹配到的图元素进行后续操作（如创建关系、返回、过滤等）。</p>
+<p>只要在一个语句里前后一致即可，<strong>无需与数据库里的任何东西“对上”。</strong></p>
+</blockquote>
+<h4 id="排序">排序</h4>
+<p>可以使用 <code>ORDER BY</code> 子句对返回的结果进行排序**。默认是升序 (<code>ASC</code>)，也可以指定为降序 (<code>DESC</code>)。**</p>
+<p>&lt;!–code￼12–&gt;</p>
+<hr>
+<h4 id="更新">更新</h4>
+<p>cypher支持对于使用<code>set</code>来给<strong>已经找到的节点和关系修改属性</strong>。</p>
+<p>&lt;!–code￼13–&gt;</p>
+<p>给匹配到的节点，<strong>更换其属性。</strong></p>
+<p>如果，查找的节点在MERGE中并没有的话，使用上面的语句可能会报错。因此我们可以使用 <code>MERGE</code>来专门解决**“有则更新，没有则创建“**的场景，来避免重复插入相同的节点或关系。</p>
+<p>&lt;!–code￼14–&gt;</p>
+<p><code>coalesce(property, defaultValue)</code> 会先看属性 <code>property</code> 是否为 <code>null</code>：</p>
+<ul>
+<li>如果属性有值，直接返回那个值；</li>
+<li>如果<strong>属性不存在（即 <code>null</code>）</strong>，就返回后面的<strong>默认值 <code>defaultValue</code>。</strong></li>
+</ul>
+<hr>
+<h4 id="删除">删除</h4>
+<p>对于数据库来说删除也是很重要的。</p>
+<p><code>REMOVE</code> 用来<strong>把节点或关系上的某个属性彻底去掉</strong>，相当于 <code>SET</code> 的反向操作。<strong>它不能删除节点或关系本身，只能删属性。</strong></p>
+<p>&lt;!–code￼15–&gt;</p>
+<p>如果，需要<strong>删除某个节点和关系</strong>的话，需要使用<code>DELETE</code>。</p>
+<p>&lt;!–code￼16–&gt;</p>
+<ul>
+<li><code>(i)-[r]-()</code> 匹配“大蒜”节点上<strong>任意方向</strong>的所有关系。</li>
+<li><code>DELETE r, i</code> <strong>一次性把匹配到的关系 <code>r</code> 和节点 <code>i</code> 都删掉。</strong></li>
+</ul>
+<blockquote>
+<p><strong>Neo4j 不允许删除一个还连着关系的节点。</strong><br>
+如果节点还有任何关系存在，直接 <code>DELETE</code> 该节点会报错。</p>
+</blockquote>
+<p>还能使用 <code>DETACH DELETE</code> ，它会自动<strong>先删除该节点上所有相连的关系，再删除节点本身</strong>。</p>
+<p>&lt;!–code￼17–&gt;</p>
+<blockquote>
+<p>上面的是标准做法。</p>
+</blockquote>
+<p>每个节点都有一个iD，我们能够获得节点的ID,<strong>并进行精确定位并删除某个节点。</strong></p>
+<p>&lt;!–code￼18–&gt;</p>
+<blockquote>
+<p>注意，<strong>这个ID在不同的时间节点可能会被重用。</strong></p>
+<p><strong>ID 本身确实是独一无二的，但这个“独一无二”只限于同一时间点。</strong> 当一个节点被物理删除后，它占用的内部 ID 就会被释放，未来新建节点时，这个 ID 可能会被再次分配出去。所以，它并不是“永久、全局、永不重复”的。</p>
+</blockquote>
+<p>然后就是<strong>删库跑路</strong>之类的了。</p>
+<p>&lt;!–code￼19–&gt;</p>
+<p>但是，在真实的环境中，<strong>物理删除（硬删除）风险很高</strong>。所以真实的更常见的做法是<strong>软删除</strong>，不真正的移除数据，<strong>而是打一个”已删除“的标记。</strong></p>
+<p>&lt;!–code￼20–&gt;</p>
+<blockquote>
+<p>这种并不是数据库自带的，而是每个节点自己带有一个属性。<strong>通过设定属性的值，来实现软删除。</strong></p>
+</blockquote>
+<p>&lt;!–code￼21–&gt;</p>
+<p>这样，<strong>被软删除的节点就不会出现在正常业务结果中，但数据仍然保留在数据库里</strong>，随时可以恢复（只需将 <code>is_active</code> 改回 <code>true</code>）或用于审计。</p>
+<blockquote>
+<p><strong>软删除是生产环境下的安全实践</strong>，它把“删除”从物理破坏降级为逻辑隐藏，极大地提高了容错性。</p>
+</blockquote>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/hello-rag/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/notes/hello-rag/" class="post-title-link" itemprop="url">Hello RAG</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-05-28 16:56:07" itemprop="dateCreated datePublished" datetime="2026-05-28T16:56:07+08:00">2026-05-28</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Agent-%E4%B8%8E-RAG/" itemprop="url" rel="index"><span itemprop="name">Agent 与 RAG</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1>RAG</h1>
+<blockquote>
+<p>这是我在视频的时候刷到过的一个想法。然后，我的个人笔记内容也有一定的数量了，并且还会不断增长。</p>
+<p>所以，我在想能不能依据我的大量的数据加deepseekv4便宜的价格来搭一个RAG。顺便学一下这个技术。</p>
+<p>参考教程： <a target="_blank" rel="noopener" href="https://datawhalechina.github.io/all-in-rag/#/chapter1/01_RAG_intro">第一节 RAG简介</a>，<a target="_blank" rel="noopener" href="https://www.zhihu.com/tardis/zm/art/675509396">一文读懂：大模型RAG（检索增强生成）含高级方法</a></p>
+</blockquote>
+<h3 id="RAG相关概念">RAG相关概念</h3>
+<p>**RAG（Retrieval-Augmented Generation）**是一种旨在解决大语言模型（LLM）“知其然不知其所以然”问题的技术范式。它的核心是将模型内部学到的“<strong>参数化知识</strong>”（模型权重中固化的、模糊的“记忆”），与来自外部知识库的“<strong>非参数化知识</strong>”（精准、可随时更新的外部数据）相结合。其运作逻辑就是在 LLM 生成文本前，先通过检索机制从外部知识库中动态获取相关信息，<strong>并将这些“参考资料”融入生成过程，从而提升输出的准确性和时效性。</strong></p>
+<blockquote>
+<p>RAG 就是让 LLM 学会了“开卷考试”，它既能利用自己学到的知识，也能随时查阅外部资料。</p>
+</blockquote>
+<h4 id="技术原理">技术原理</h4>
+<p>就是分成两个步骤嘛。</p>
+<p>（1）<strong>检索阶段：寻找“非参数化知识”</strong></p>
+<ul>
+<li><strong>知识向量化</strong>：<strong>嵌入模型（Embedding Model）</strong> 充当了“连接器”的角色。它将外部知识库编码为<strong>向量索引（Index）</strong>，存入<strong>向量数据库</strong>。</li>
+<li><strong>语义召回</strong>：当用户发起查询时，检索模块利用同样的嵌入模型将<strong>问题向量化</strong>，并通过<strong>相似度搜索（Similarity Search）</strong>，从海量数据中精准锁定与问题最相关的文档片段。</li>
+</ul>
+<p>（2）<strong>生成阶段：融合两种知识</strong></p>
+<ul>
+<li><strong>上下文整合</strong>：<strong>生成模块</strong>接收检索阶段送来的相关文档片段以及用户的原始问题。</li>
+<li><strong>指令引导生成</strong>：该模块会遵循预设的 <strong>Prompt</strong> 指令，将<strong>上下文与问题有效整合</strong>，并引导 LLM（如 DeepSeek）进<strong>行可控的、有理有据的文本生成。</strong></li>
+</ul>
+<p>［原图未公开］</p>
+<h4 id="为什么需要使用RAG？">为什么需要使用RAG？</h4>
+<p>在选择具体的技术路径时，一个重要的考量是成本与效益的平衡。通常，我们应优先选择对模型改动最小、成本最低的方案，所以技术选型路径往往遵循的顺序是<strong>提示词工程（Prompt Engineering）</strong>（适用于任务简单，模型已有相关知识的场景） -&gt; <strong>检索增强生成（RAG）</strong>（如果模型缺乏特定或实时知识而无法回答，则使用 RAG，通过外挂知识库为其提供上下文信息。） -&gt; <strong>微调（Fine-tuning）</strong>（当目标是改变模型“如何做”（行为/风格/格式）而不是“知道什么”（知识））。</p>
+<blockquote>
+<p>上面的三个技术都是为了改变一些LLM本身的局限。</p>
+</blockquote>
+<p>RAG 的出现填补了通用模型与专业领域之间的鸿沟，它在解决如表 1-2 所示 LLM 局限时尤其有效：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">问题</th>
+<th style="text-align:center">RAG的解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>静态知识局限</strong></td>
+<td style="text-align:center">实时检索外部知识库，支持动态更新</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>幻觉（Hallucination）</strong></td>
+<td style="text-align:center">基于检索内容生成，错误率降低</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>领域专业性不足</strong></td>
+<td style="text-align:center">引入领域特定知识库（如医疗/法律）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>数据隐私风险</strong></td>
+<td style="text-align:center">本地化部署知识库，避免敏感数据泄露</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="构建RAG的最小可行系统">构建RAG的最小可行系统</h3>
+<p>1）<strong>数据准备与清洗</strong>：这是系统的地基。<strong>我们需要将 PDF、Word 等多源异构数据标准化</strong>，并采用合理的<strong>分块策略</strong>（如按语义段落切分而非固定字符数），避免信息在切割中支离破碎。</p>
+<p>（2）<strong>索引构建</strong>：将切分好的文本通过<strong>嵌入模型</strong>转化为向量，并存入数据库。可以在此阶段关联<strong>元数据</strong>（如来源、页码），这对后续的精确引用很有帮助。</p>
+<p>（3）<strong>检索策略优化</strong>：不要依赖单一的向量搜索。可以采用<strong>混合检索</strong>（向量+关键词）等方式来提升召回率，并引入<strong>重排序</strong>模型对检索结果进行二次精选，确保 LLM 看到的都是精华。</p>
+<p>（4）<strong>生成与提示工程</strong>：最后，设计一套清晰的 <strong>Prompt 模板</strong>，引导 LLM 基于检索到的上下文回答用户问题，并明确要求模型“不知道就说不知道”，防止幻觉。</p>
+<hr>
+<h3 id="数据准备">数据准备</h3>
+<p><strong>高质量输入是高质量输出的前提。</strong></p>
+<p>RAG 系统中，<strong>数据加载</strong>是整个流水线的第一步，也是不可或缺的一步。文档加载器负责将各种格式的<strong>非结构化文档</strong>（如PDF、Word、Markdown、HTML等）转换为<strong>程序可以处理的结构化数据</strong>。数据加载的质量会直接影响后续的<strong>索引构建、检索效果和最终的生成质量。</strong></p>
+<p>数据加载主要是分成三个核心任务：</p>
+<ul>
+<li>一：解析不同格式的<strong>原始文档</strong>。</li>
+<li>二：是在解析过程中同时抽取<strong>文档来源、页码、作者等关键信息作为元数据</strong>。</li>
+<li>三：是把<strong>文本和元数据整理成统一的数据结构</strong>，方便后续进行切分、向量化和入库</li>
+</ul>
+<h4 id="文档加载器">文档加载器</h4>
+<p>上面这种东西就不重复造轮子了。现在市面上有很多的<strong>现成工具可以使用。</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">工具名称</th>
+<th style="text-align:center">特点</th>
+<th style="text-align:center">适用场景</th>
+<th style="text-align:center">性能表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>PyMuPDF4LLM</strong></td>
+<td style="text-align:center"><strong>PDF→Markdown转换</strong>，OCR+表格识别</td>
+<td style="text-align:center">科研文献、技术手册</td>
+<td style="text-align:center">开源免费，GPU加速</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>TextLoader</strong></td>
+<td style="text-align:center"><strong>基础文本文件加载</strong></td>
+<td style="text-align:center">纯文本处理</td>
+<td style="text-align:center">轻量高效</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>DirectoryLoader</strong></td>
+<td style="text-align:center">批量目录文件处理</td>
+<td style="text-align:center">混合格式文档库</td>
+<td style="text-align:center">支持多格式扩展</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Unstructured</strong></td>
+<td style="text-align:center">多格式文档解析</td>
+<td style="text-align:center"><strong>PDF、Word、HTML等</strong></td>
+<td style="text-align:center"><strong>统一接口</strong>，智能解析</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>FireCrawlLoader</strong></td>
+<td style="text-align:center">网页内容抓取</td>
+<td style="text-align:center">在线文档、新闻</td>
+<td style="text-align:center">实时内容获取</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>LlamaParse</strong></td>
+<td style="text-align:center">深度PDF结构解析</td>
+<td style="text-align:center">法律合同、学术论文</td>
+<td style="text-align:center">解析精度高，商业API</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Docling</strong></td>
+<td style="text-align:center">模块化企业级解析</td>
+<td style="text-align:center">企业合同、报告</td>
+<td style="text-align:center">IBM生态兼容</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Marker</strong></td>
+<td style="text-align:center"><strong>PDF→Markdown，GPU加速</strong></td>
+<td style="text-align:center">科研文献、书籍</td>
+<td style="text-align:center">专注PDF转换</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>MinerU</strong></td>
+<td style="text-align:center">多模态集成解析</td>
+<td style="text-align:center">学术文献、财务报表</td>
+<td style="text-align:center">集成LayoutLMv3+YOLOv8</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>我可能主要是注重于PDF，因为后面肯定需要加入PDF版的论文，帮我看论文。</p>
+</blockquote>
+<p>这里会着重教一下这个Unstructured。</p>
+<h5 id="Unstructured">Unstructured</h5>
+<p>Unstructured 在<strong>格式支持和内容解析方面</strong>具有明显优势，它<strong>一方面支持 PDF、Word、Excel、HTML、Markdown 等多种文档格式，<strong>并通过</strong>统一的 API 接口</strong>避免为不同格式分别编写代码，另一方面可以<strong>自动识别标题、段落、表格、列表等文档结构</strong>，同时保留相应的元数据信息。</p>
+<blockquote>
+<p>多格式，但是统一API接口，很爽的啦。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th><code>Title</code></th>
+<th style="text-align:center">文档标题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NarrativeText</code></td>
+<td style="text-align:center">由多个完整句子组成的正文文本，不包括标题、页眉、页脚和说明文字</td>
+</tr>
+<tr>
+<td><code>ListItem</code></td>
+<td style="text-align:center">列表项，属于列表的正文文本元素</td>
+</tr>
+<tr>
+<td><code>Table</code></td>
+<td style="text-align:center">表格</td>
+</tr>
+<tr>
+<td><code>Image</code></td>
+<td style="text-align:center">图像元数据</td>
+</tr>
+<tr>
+<td><code>Formula</code></td>
+<td style="text-align:center">公式</td>
+</tr>
+<tr>
+<td><code>Address</code></td>
+<td style="text-align:center">物理地址</td>
+</tr>
+<tr>
+<td><code>EmailAddress</code></td>
+<td style="text-align:center">邮箱地址</td>
+</tr>
+<tr>
+<td><code>FigureCaption</code></td>
+<td style="text-align:center">图片标题/说明文字</td>
+</tr>
+<tr>
+<td><code>Header</code></td>
+<td style="text-align:center">文档页眉</td>
+</tr>
+<tr>
+<td><code>Footer</code></td>
+<td style="text-align:center">文档页脚</td>
+</tr>
+<tr>
+<td><code>CodeSnippet</code></td>
+<td style="text-align:center">代码片段</td>
+</tr>
+<tr>
+<td><code>PageBreak</code></td>
+<td style="text-align:center">页面分隔符</td>
+</tr>
+<tr>
+<td><code>PageNumber</code></td>
+<td style="text-align:center">页码</td>
+</tr>
+<tr>
+<td><code>UncategorizedText</code></td>
+<td style="text-align:center">未分类的自由文本</td>
+</tr>
+<tr>
+<td><code>CompositeElement</code></td>
+<td style="text-align:center"><strong>分块处理时产生的复合元素</strong>(由上述的一个或多个连续的文本元素组合而成)</td>
+</tr>
+</tbody>
+</table>
+<p>上面就是<strong>这个Unstructured 支持的文档元素类型</strong>。</p>
+<hr>
+<h4 id="文本分块">文本分块</h4>
+<p>文本分块（Text Chunking）是<strong>构建 RAG 流程的关键步骤。<strong>它的原理是将加载后的长篇文档，<strong>切分成更小、更易于处理的单元</strong>。这些被切分出的文本块，是后续向量检索和模型处理的</strong>基本单位</strong>。</p>
+<h5 id="重要性">重要性</h5>
+<ol>
+<li>满足模型上下文限制</li>
+</ol>
+<ul>
+<li>
+<p><strong>嵌入模型</strong>：将文本块变成向量。<strong>这类模型有严格的输入长度上限。<strong>文本块的大小</strong>必须</strong>小于等于嵌入模型的上下文窗口。</p>
+<blockquote>
+<p>许多常用的嵌入模型（如 <code>bge-base-zh-v1.5</code>）的上下文窗口为512个token。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>大语言模型</strong>：负责根据检索到的上下文生成答案。<strong>检索到的所有文本块，连同用户问题和提示词，都必须能被放入这个窗口中。</strong></p>
+<blockquote>
+<p>现在的大模型应该都能放下了吧。</p>
+</blockquote>
+</li>
+</ul>
+<ol start="2">
+<li>
+<p>块不是越大越好</p>
+<p>词嵌入模型大多是基于的<strong>Transformer模型</strong>，有分词，向量化，池化（含有压缩）等步骤。<strong>压缩的信息损失是不可避免的</strong>。</p>
+<p><strong>文本块越长，包含的语义点越多，这个单一向量所承载的信息就越稀释</strong>，导致其表示变得笼统，关键细节被模糊化，从而降低了检索的精度。</p>
+</li>
+<li>
+<p>块太长了，LLM检索不到</p>
+<p>有研究表明 <a target="_blank" rel="noopener" href="https://datawhalechina.github.io/all-in-rag/#fn-1">1</a>，当LLM处理非常长的、充满大量信息的上下文时，<strong>它倾向于更好地记住开头和结尾的信息，而忽略中间部分的内容。</strong></p>
+</li>
+<li>
+<p>聚焦主体</p>
+<p>**一个好的文本块应该聚焦于一个明确、单一的主题。**如果一个块包含太多不相关的主题，它的语义就会被稀释，导致在检索时无法被精确匹配。</p>
+</li>
+</ol>
+<h5 id="分块策略">分块策略</h5>
+<p>这是开源框架LangChain提供的几种核心策略。</p>
+<ul>
+<li>
+<p><strong>固定分块大小</strong></p>
+<p>有两个步骤：<strong>按段落分割，再智能合并。</strong></p>
+<p>但是实际上这种方法并不是固定的大小分块。<strong>会优先保持段落完整性，处理超长段落，应用重叠机制（在块之间保持内容重叠）。</strong></p>
+<p>&lt;!–code￼0–&gt;</p>
+<blockquote>
+<p>LangChain 的实现更准确地应该称为&quot;段落感知的自适应分块&quot;，块大小会根据段落边界动态调整。</p>
+<p>这种方法的主要优势在于<strong>实现简单、处理速度快且计算开销小</strong>。劣势在于可能会在<strong>语义边界处切断文本</strong>，<strong>影响内容的完整性和连贯性</strong>。</p>
+<p>这种方法在<strong>日志分析、数据预处理</strong>等场景中仍有其应用价值。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>递归字符分块</strong></p>
+<p>这里是使用的一个分块器。<strong>RecursiveCharacterTextSplitter</strong>是一种<strong>递归式字符分块器</strong>，通过一组具有<strong>优先级层级的分隔符</strong>（如段落、句子、单词）来切分文本。如果使用<strong>高优先级分隔符</strong>切分后得到的片段仍然超过<strong>设定的块大小（<code>chunk_size</code>）</strong>，就会对该片段使用<strong>下一级分隔符继续切分</strong>，直到所有片段都满足大小要求或分隔符用尽。</p>
+<p>&lt;!–code￼1–&gt;</p>
+<blockquote>
+<p>递归字符分块的核心思想是<strong>分层递归分割</strong>：优先保持较大的语义单元（段落），如果太大则降级到较小的单元（句子、单词、字符）。这种机制在控制块大小的同时，最大限度地保留了原始的语义结构，特别适合处理长文档或格式规整的文本（如代码、论文、法律文书）。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>语义分块</strong></p>
+<p>这种方法不依赖于固定的字符数或预设的分隔符，而是尝试根据文本的语义内涵来切分。其核心是：<strong>在语义主题发生显著变化的地方进行切分</strong>。这使得每个分块<strong>都具有高度的内部语义一致性。</strong></p>
+<p>使用LangChain 提供了 <strong><code>langchain_experimental.text_splitter.SemanticChunker</code></strong> 来实现这一功能。</p>
+<p>实现步骤：</p>
+<ul>
+<li>
+<p><strong>句子分割</strong>：将文本安装标准的句子分割规则将文本<strong>拆成句子列表。</strong></p>
+</li>
+<li>
+<p><strong>上下文感知嵌入</strong>：该分块器不是对每个句子独立进行嵌入，而是通过 <code>buffer_size</code> 参数（默认为1）来<strong>捕捉上下文信息</strong>。对于列表中的每一个句子，这种方法会将其与前后各 <code>buffer_size</code> 个句子组合起来，然后<strong>对这个临时的、更长的组合文本进行嵌入</strong>。</p>
+</li>
+<li>
+<p><strong>计算语义距离 (Distance Calculation)</strong>：计算每对相邻句子的嵌入向量之间的余弦距离。距离越远差异越明显。</p>
+</li>
+<li>
+<p><strong>识别断点</strong>：会取所有距离值得<strong>第95百分位的值作为切分阈值</strong>。所有距离大于此阈值的点，都被识别为语义上的“断点”。</p>
+<p>这个地方是关键。有<code>percentile</code> (百分位法 - <strong>默认方法</strong>)，<code>standard_deviation</code> (标准差法)，<code>interquartile</code> (四分位距法)，<code>gradient</code> (梯度法）</p>
+</li>
+<li>
+<p><strong>合并成块 (Merging into Chunks)</strong>：根据切分点，将上面离散的句子拼成语义相同的块。</p>
+</li>
+</ul>
+<p>&lt;!–code￼2–&gt;</p>
+</li>
+<li>
+<p><strong>文档分块</strong></p>
+<p>对于<strong>具有明确结构标记的文档格式</strong>（如Markdown、HTML、LaTex），可以利用这些标记来实现<strong>更智能、更符合逻辑</strong>的分割。</p>
+<p>针对结构清晰的 Markdown 文档，LangChain 提供了 <code>MarkdownHeaderTextSplitter</code> 来处理。</p>
+<ul>
+<li>
+<p>定义明确的分割规则。</p>
+<p>即用户定义一个明确的<strong>标题层级</strong>。例如 <code>[ (&quot;#&quot;, &quot;Header 1&quot;), (&quot;##&quot;, &quot;Header 2&quot;) ]</code>，告诉分块器 <code>#</code> 是一级标题，<code>##</code> 是二级标题。</p>
+</li>
+<li>
+<p>内容聚合。</p>
+<p>将相同层级的内容<strong>聚合在一起</strong>。每个内容块会被赋予一个包含其完整标题路径的元数据。</p>
+</li>
+</ul>
+<p>如果一个层级的内容太多了的话，可能超过了上下文的窗口的话，**就会将这个划分方式与其他的方式一起运用。**形成组合使用。</p>
+<p><strong>具体流程：</strong></p>
+<ul>
+<li>第一步，使用 <code>MarkdownHeaderTextSplitter</code> 将文档按标题分割成<strong>若干个大的、带有元数据的逻辑块</strong>。</li>
+<li>第二步，对<strong>这些逻辑块</strong>再应用 <code>RecursiveCharacterTextSplitter</code>，将其进一步切分为<strong>符合 <code>chunk_size</code> 要求的小块</strong>。由于这个过程是在第一步之后进行的，所有最终生成的小块都会<strong>继承</strong>来自第一步的标题元数据。</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>还有其他的开源框架的划分方法。Unstructured，<a target="_blank" rel="noopener" href="https://docs.llamaindex.ai/en/stable/module_guides/loading/node_parsers/modules/">LlamaIndex</a> ，<a target="_blank" rel="noopener" href="https://chunkviz.up.railway.app/"><strong>ChunkViz</strong></a></p>
+</blockquote>
+<hr>
+<h3 id="索引构建">索引构建</h3>
+<h5 id="向量嵌入">向量嵌入</h5>
+<p>**向量嵌入（Embedding）**是一种将真实世界中复杂、高维的数据对象（如文本、图像、音频、视频等）转换为数学上易于处理的、低维、稠密的连续数值向量的技术。</p>
+<p>［原图未公开］</p>
+<p>Embedding 的真正意义在于，它产生的向量不是随机数值的堆砌，而是对数据<strong>语义</strong>的数学编码。</p>
+<ul>
+<li><strong>核心原则</strong>：在 Embedding 构建的向量空间中，<strong>语义上相似的对象，其对应的向量在空间中的距离会更近；而语义上不相关的对象，它们的向量距离会更远。</strong></li>
+<li><strong>度量方式</strong>：直接在两个向量之间计算 <strong>余弦相似度，点积，欧式距离。</strong></li>
+</ul>
+<h6 id="在RAG中的作用">在RAG中的作用</h6>
+<ul>
+<li><strong>离线索引构建</strong>：使用 Embedding 模型将<strong>每个文档块（Chunk）转换为向量，存入专门的向量数据库中。</strong></li>
+<li><strong>在线查询检索</strong>：当用户提出问题时，使用<strong>同一个</strong> Embedding 模型将用户的问题也转换为一个向量。</li>
+<li>**相似度计算：**在向量数据库中，<strong>计算“问题向量”与所有“文档块向量”的相似度。</strong></li>
+<li><strong>召回上下文</strong>：选取相似度最高的 <strong>Top-K 个文档块</strong>，作为<strong>补充的上下文信息</strong>，与原始问题一同送给大语言模型（LLM）生成最终答案。</li>
+</ul>
+<h5 id="多模态嵌入">多模态嵌入</h5>
+<p>即，将相同内容的图片以及文本还有其他的信息形式映射到同一个向量空间中，语义相同的向量，距离就近。</p>
+<p>多模态嵌入其目的是将<strong>不同类型的数据（如图像和文本）<strong>映射到</strong>同一个共享的向量空间</strong>。在这个统一的空间里，一段描述“一只奔跑的狗”的文字，其向量会非常接近一张真实小狗奔跑的图片向量。</p>
+<p>典型的例子就是CLIP。</p>
+<h5 id="向量数据库">向量数据库</h5>
+<p>我们的向量存储在数据库中的，但是当这个向量数目来到了几十万几百万的时候：<strong>如何快速、准确地从海量向量中找到与用户查询最相似的那几个？</strong></p>
+<p>向量数据库的主要功能：</p>
+<ul>
+<li><strong>高效的相似性搜索</strong>：向量数据库最重要的功能。它利用<strong>专门的索引技术（如 HNSW, IVF）</strong>，能够在数十亿级别的向量中实现<strong>毫秒级的近似最近邻（ANN）查询</strong>，快速找到与给定查询最相似的数据。</li>
+<li><strong>高维数据存储与管理</strong>：专门为存储高维向量（通常维度成百上千）而优化，有增、删、改、查等基本操作。</li>
+<li><strong>丰富的查询能力</strong>：能按照各种要求进行查询。</li>
+<li><strong>可扩展与高可用</strong>：现代向量数据库通常采用<strong>分布式架构</strong>，具备<strong>良好的水平扩展能力和容错性</strong>，能够通过<strong>增加节点来应对数据量的增长</strong>，并确保服务的稳定可靠。</li>
+</ul>
+<blockquote>
+<p><strong>与传统数据库的区别：</strong></p>
+<p>传统的数据库（如 <strong>MySQL</strong>）擅长处理结构化数据的精确匹配查询（例如，<code>WHERE age = 25</code>），但它们<strong>并非为处理高维向量的相似性搜索而设计</strong>的。如果让其来计算相似度的话，速度太慢了。</p>
+<p><strong>向量数据库 (Vector Database)</strong> 很好的解决了这一问题，它是<strong>一种专门设计用于高效存储、管理和查询高维向量的数据库系统。</strong></p>
+<p>这两种数据库是互补的关系：利用<strong>传统数据库存储业务元数据和结构化信息</strong>，而<strong>向量数据库则专门负责处理和检索由 AI 模型产生的海量向量数据。</strong></p>
+</blockquote>
+<p>向量数据库的<strong>核心</strong>是<strong>高效处理高维向量的相似性搜索</strong>。</p>
+<p>主要的技术手段有：基于树的方法，基于哈希的方法，基于图的方法，基于量化的方法。</p>
+<h6 id="主流数据库">主流数据库</h6>
+<p>当前主流的向量数据库产品包括：</p>
+<p><a target="_blank" rel="noopener" href="https://www.pinecone.io/"><strong>Pinecone</strong> </a>是一款<strong>完全托管的向量数据库服务</strong>，采用Serverless架构设计。它提供存储计算分离、自动扩展和负载均衡等企业级特性，并保证99.95%的SLA。Pinecone支持多种语言SDK，提供极高可用性和低延迟搜索（&lt;100ms），特别适合企业级生产环境、高并发场景和大规模部署。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/milvus-io/milvus"><strong>Milvus</strong> </a>是一款<strong>开源的分布式向量数据库</strong>，采用分布式架构设计，支持GPU加速和多种索引算法。它能够处理亿级向量检索，提供高性能GPU加速和完善的生态系统。Milvus特别适合大规模部署、高性能要求的场景，以及需要自定义开发的开源项目。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/qdrant/qdrant"><strong>Qdrant</strong> </a>是一款<strong>高性能的开源向量数据库</strong>，采用Rust开发，支持二进制量化技术。它提供多种索引策略和向量混合搜索功能，能够实现极高的性能（RPS&gt;4000）和低延迟搜索。Qdrant特别适合性能敏感应用、高并发场景以及中小规模部署。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/weaviate/weaviate"><strong>Weaviate</strong> </a>是一款<strong>支持GraphQL的AI集成向量数据库</strong>，提供20+AI模块和多模态支持。它采用GraphQL API设计，支持RAG优化，特别适合AI开发、多模态处理和快速开发场景。Weaviate具有活跃的社区支持和易于集成的特点。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/chroma-core/chroma"><strong>Chroma</strong> </a>是一款<strong>轻量级的开源向量数据库</strong>，采用本地优先设计，无依赖。它提供零配置安装、本地运行和低资源消耗等特性，特别适合原型开发、教育培训和小规模应用。Chroma的部署简单，适合快速原型开发。</p>
+<p><strong>选择建议</strong>：</p>
+<ul>
+<li><strong>新手入门/小型项目</strong>：从 <code>ChromaDB</code> 或 <code>FAISS</code> 开始是最佳选择。<strong>它们与 LangChain/LlamaIndex 紧密集成，几行代码就能运行，且能满足基本的存储和检索需求。</strong></li>
+<li><strong>生产环境/大规模应用</strong>：当数据量超过<strong>百万级，或需要高并发、实时更新、复杂元数据过滤时</strong>，应考虑更专业的解决方案，如 <code>Milvus</code>、<code>Weaviate</code> 或云服务 <code>Pinecone</code>。</li>
+</ul>
+<hr>
+<h3 id="索引优化">索引优化</h3>
+<h4 id="上下文拓展">上下文拓展</h4>
+<p>使用<strong>小块文本</strong>进行检索可以获得更高的精确度，但小块文本<strong>缺乏足够的上下文</strong>，可能导致大语言模型（LLM）<strong>无法生成高质量的答案</strong>；而使用<strong>大块文本</strong>虽然上下文丰富，却容易<strong>引入噪音，降低检索的相关性。</strong></p>
+<p>这里就引用了一种方式： <strong>句子窗口检索（Sentence Window Retrieval）</strong>。</p>
+<p>这个方式主要是 <strong>为检索精确性而索引小块，为上下文丰富性而检索大块</strong>。</p>
+<p>工作流程如下：</p>
+<ul>
+<li><strong>索引阶段</strong>：将文档分割成<strong>单个句子</strong>，每个句子都能作为独立的“节点”存在向量数据库中。每个节点还有这个句子的<strong>前N个和后N个句子（上下文窗口）</strong>。</li>
+<li><strong>检索阶段</strong>：当用户发起查询，系统会在<strong>所有的句子节点</strong>上执行相似度搜索。找到最像的哪一个。</li>
+<li><strong>后处理阶段：</strong> 检索到最像的句子节点之后，再来<strong>读取这个句子节点的上下文窗口（前后N个句子）。</strong></li>
+<li><strong>生成阶段</strong>：将上面的给LLM，进行生成即可。</li>
+</ul>
+<h4 id="结构化索引">结构化索引</h4>
+<p>数据库太大了之后，传统的RAG方法（即对所有文档进行top-k相似度搜索）太慢。</p>
+<p><strong>当一个查询可能只与其中一两个文档相关时</strong>，在整个文档库中进行无差别的向量搜索，<strong>不仅效率低下</strong>，还容易被不相关的文本块干扰，<strong>导致检索结果不精确。</strong></p>
+<p>使用<strong>结构化索引</strong>来解决。</p>
+<p>即，我们的每条句子都有一个与之对应的<strong>元数据</strong>，我们每次在进行询问问题的时候，都会先依据每条的句子元数据与问题的匹配程度<strong>筛选</strong>，剩下的句子会少很多。</p>
+<p>然后在这个小集合中来进行<strong>昂贵的向量计算。</strong></p>
+<blockquote>
+<p>现在用户问：“请总结一下 2023 年第二季度财报中关于 AI 的论述”</p>
+<p>系统会分两步走：</p>
+<ol>
+<li><strong>元数据预过滤（Metadata Filtering）</strong><br>
+先在所有文本块的元数据中筛选：
+<ul>
+<li><code>document_type == '财报'</code></li>
+<li><code>year == 2023</code></li>
+<li><code>quarter == 'Q2'</code><br>
+这一步之后，剩下的候选集可能从 10 万个块缩小到几百个块，而且都是与时间、文档类型精确匹配的。</li>
+</ul>
+</li>
+<li><strong>向量搜索（Vector Search）</strong><br>
+只在上面过滤后的小集合里，对用户问题 “关于 AI 的论述” 做向量相似度搜索，找出最相关的那几个块。</li>
+</ol>
+</blockquote>
+<hr>
+<h3 id="检索优化">检索优化</h3>
+<h4 id="混合检索">混合检索</h4>
+<p>混合检索（Hybrid Search）是一种结合了 <strong>稀疏向量（Sparse Vectors）</strong> 和 <strong>密集向量（Dense Vectors）</strong> 优势的先进搜索技术。旨在同时利用<strong>稀疏向量的关键词精确匹配能力</strong>和<strong>密集向量的语义理解能力</strong>，以克服单一向量检索的局限性，从而在各种搜索场景下提供<strong>更准确、更鲁棒</strong>的检索结果。</p>
+<h5 id="稀疏向量">稀疏向量</h5>
+<p>稀疏向量，也常被称为“词法向量”，是<strong>基于词频统计的传统信息检索方法的数学表示。<strong>它通常是一个</strong>维度极高（与词汇表大小相当）但绝大多数元素为零</strong>的向量。</p>
+<p>核心是<strong>词袋匹配模型</strong>。使用<strong>一个词汇表中的词来组合表示文章</strong>。其中，向量每个维度都代表一个词在这个文档中的<strong>重要性</strong>（权重）。</p>
+<blockquote>
+<p>使用一个词汇表长度的稀疏向量来表示一篇文章，其中只有文档中实际出现的词对应的维度有非零值。每个维度上的值是TF‑IDF 或 BM25 权重</p>
+</blockquote>
+<p>这类向量的经典权重计算方法是 <strong>TF-IDF</strong>。在信息检索领域，<strong>BM25</strong> 则是基于这种稀疏表示的成功且应用广泛的<strong>排序算法之一</strong>。</p>
+<h5 id="密集向量">密集向量</h5>
+<p>密集向量，也常被称为**“语义向量”<strong>，是通过深度学习模型学习到的数据（如文本、图像）的</strong>低维、稠密的浮点数表示。**</p>
+<p>这些向量旨在将原始数据映射到一<strong>个连续的、充满意义的“语义空间”中来捕捉“语义”或“概念”。</strong></p>
+<p>在理想的语义空间中，<strong>向量之间的距离和方向代表了它们所表示概念之间的关系。</strong></p>
+<p>优点就是能够理解同义词、近义词和上下文关系，泛化能力强。缺点也是<strong>可解释性差</strong>（向量中的每个维度通常没有具体的物理意义），需要<strong>大量数据和算力进行模型训练</strong>，且对于未登录词（OOV）的处理相对困难。</p>
+<blockquote>
+<p><strong>OOV（Out-of-Vocabulary）未登录词</strong>：**指在模型训练时没有出现在词汇表中，但在实际使用时遇到的新词汇。**例如，如果模型训练时词汇表中没有&quot;ChatGPT&quot;这个词，<strong>那么在实际应用中遇到它时就是OOV。</strong></p>
+<p>传统的稀疏向量方法（如BM25）对OOV词汇会完全忽略，而现代的密集向量方法通过子词分割（如BPE、WordPiece）可以更好地处理OOV问题。</p>
+</blockquote>
+<p><strong>混合检索</strong>的核心就是：**同时用多种检索方法（如稀疏检索 BM25 和密集向量语义检索）分别得到各自的结果（分数或排名），然后通过一个融合策略将这些异构的结果合并成一个统一的、最终的排名列表。**下面有两种方式。</p>
+<h5 id="倒数排序融合（RRF）">倒数排序融合（RRF）</h5>
+<p>$$<br>
+\operatorname{RRFscore}(d) = \sum_{i=1}^{k} \frac{1}{\mathrm{rank}_i(d)+c}<br>
+$$</p>
+<p>其中 c<em>c</em> 通常取 60，用于平滑排名靠前文档的权重。</p>
+<p>**思路：**一个文档如果在两种检索方法中都排得很靠前（例如第 1、第 2），它的 RRF 得分就会很高；如果只有一种方法排得高，另一种排得很靠后，得分就会明显降低。</p>
+<p>**优点：**不需要对原始得分进行归一化，对得分尺度不敏感，实现简单且效果稳定。</p>
+<h5 id="加权线性组合">加权线性组合</h5>
+<p>$$<br>
+\operatorname{Hybridscore} = \alpha \cdot \operatorname{Densescore} + (1-\alpha)\cdot\operatorname{Sparsescore}<br>
+$$</p>
+<p>其中 $α*∈[0,1]$是权重参数。</p>
+<p><strong>思想</strong>：通过调整 α<em>α</em>，你可以自由控制<strong>语义匹配</strong>和<strong>关键词匹配</strong>的重要程度。</p>
+<p><strong>优点</strong>：灵活、可解释，能根据业务场景手动调节。</p>
+<h5 id="混合检索的优势与局限">混合检索的优势与局限</h5>
+<table>
+<thead>
+<tr>
+<th>优势</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>召回率与准确率高</strong>：能同时捕获关键词和语义，显著优于单一检索。</td>
+<td><strong>计算资源消耗大</strong>：需要同时维护和查询两套索引。</td>
+</tr>
+<tr>
+<td><strong>灵活性强</strong>：可通过融合策略和权重调整，适应不同业务场景。</td>
+<td><strong>参数调试复杂</strong>：融合权重等超参数需要反复实验调优。</td>
+</tr>
+<tr>
+<td><strong>容错性好</strong>：关键词检索可部分弥补向量模型对拼写错误或罕见词的敏感性。</td>
+<td><strong>可解释性仍是挑战</strong>：融合后的结果排序理由难以直观分析。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="查询构建">查询构建</h4>
+<p>在实际的使用过程中，我们常常需要处理<strong>更加复杂和多样化的数据</strong>，包括<strong>结构化数据</strong>（如SQL数据库）、<strong>半结构化数据</strong>（如带有元数据的文档）以及<strong>图数据</strong>。</p>
+<p>用户的查询也可能不仅仅是简单的语义匹配，而是<strong>包含复杂的过滤条件、聚合操作或关系查询。</strong></p>
+<p>查询构建就是通过LLM将<strong>用户的自然语言查询“翻译”成针对特定数据源的结构化查询语言</strong>或带有过滤条件的请求。</p>
+<h5 id="文本到元数据过滤器">文本到元数据过滤器</h5>
+<p>我们的向量索引不仅仅只有向量，还附加的有<strong>元数据</strong>。例如：文档来源、发布日期、作者、章节、类别等。</p>
+<p>这样我们可以在<strong>除了语义搜索之外进行精确的过滤。</strong></p>
+<p><strong>自查询检索器（Self-Query Retriever）</strong> 是LangChain中实现这一功能的核心组件。</p>
+<ol>
+<li>
+<p><strong>定义元数据结构</strong>：首先，需要向LLM清晰地描述文档内容和每个元数据字段的含义及类型。</p>
+</li>
+<li>
+<p>查询解析</p>
+<p>：当用户输入一个自然语言查询时，自查询检索器会调用LLM，将查询分解为两部分：</p>
+<ul>
+<li><strong>查询字符串（Query String）</strong>：用于进行<strong>语义搜索</strong>的部分。</li>
+<li><strong>元数据过滤器（Metadata Filter）</strong>：从查询中提取出的<strong>结构化过滤条件</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>执行查询</strong>：检索器将解析出的查询字符串和元数据过滤器发送给向量数据库，执行一次<strong>同时包含语义搜索和元数据过滤的查询。</strong></p>
+</li>
+</ol>
+<p>例如，对于查询“关于2022年发布的机器学习的论文”，自查询检索器会将其解析为：</p>
+<ul>
+<li><strong>查询字符串</strong>: “机器学习的论文”</li>
+<li><strong>元数据过滤器</strong>: <code>year == 2022</code></li>
+</ul>
+<blockquote>
+<p>说起来这么高大上，不就是<strong>按照硬性标签来确定向量计算的范围嘛。</strong></p>
+</blockquote>
+<h5 id="文本到Cypher">文本到Cypher</h5>
+<p>Cypher 是<strong>图数据库（如 Neo4j）中最常用的查询语言</strong>，其地位类似于 SQL 之于关系数据库。</p>
+<p>它采用一种直观的方式来匹配图中的模式和关系，例如 <code>(:Person {name:&quot;Tomaz&quot;})-[:LIVES_IN]-&gt;(:Country {name:&quot;Slovenia&quot;})</code> 描述了一个人和一个国家以及他们之间的“居住在”关系。</p>
+<p>其<strong>工作流程</strong>通常是：</p>
+<ol>
+<li>接收用户的自然语言问题。</li>
+<li>LLM 根据<strong>预先提供的图谱模式（Schema）</strong>，将问题转换为 Cypher 查询。</li>
+<li>在图数据库上执行该查询，获取精确的结构化数据。</li>
+<li>(可选)将查<strong>询结果再次交由 LLM，生成通顺的自然语言答案。</strong></li>
+</ol>
+<blockquote>
+<p>这一步非常重要，所以，通常使用性能较强的API。</p>
+</blockquote>
+<h5 id="文本到SQL">文本到SQL</h5>
+<blockquote>
+<p>这个在教程中是单开一栏的，<strong>可能比较重要吧。</strong></p>
+</blockquote>
+<p><strong>文本到SQL（Text-to-SQL）<strong>正是为了打破人与结构化数据之间的语言障碍而生。它利用大语言模型（LLM）将用户的</strong>自然语言问题</strong>，直接翻译成可以在数据库上执行的<strong>SQL查询语句。</strong></p>
+<h6 id="难点">难点</h6>
+<ul>
+<li><strong>幻觉问题</strong>： LLM 可能会“想象”出数据库中不存在的表或字段。</li>
+<li><strong>对数据库的理解不足</strong>： LLM 需要<strong>准确理解表的结构、字段的含义以及表与表之间的关联关系</strong>，才能生成正确的 <code>JOIN</code> 和 <code>WHERE</code> 子句。</li>
+<li><strong>处理用户的模糊性</strong>：有可能这个用户的提问非常模糊，LLM需要从这个模糊的需求中推理出精准的查询要求，<strong>模型需要具备一定的容错和推理能力</strong></li>
+</ul>
+<h6 id="优化策略">优化策略</h6>
+<ul>
+<li><strong>提供精确的数据库模式</strong>：我们需要向LLM提供数据库中相关表的 **<code>CREATE TABLE</code> 语句。**使得LLM清楚地了解数据库的形式。</li>
+<li><strong>提供高质量的示例</strong>：提供几个案例给LLM，这样其能<strong>生成比较精准高质量的查询。</strong></li>
+<li><strong>利用RAG增强上下文</strong>：就是给LLM外挂一个知识库，其包括了表和段的详细描述等相关信息。</li>
+<li><strong>错误修正与反思</strong>：生成SQL之后，会尝试执行，然后根据错误报告再进行修改。</li>
+</ul>
+<hr>
+<h4 id="查询重构与并发">查询重构与并发</h4>
+<p>**用户的原始问题并不是最优的检索输入。**这个可能过于复杂，包含歧义。</p>
+<p>所以我们需要将用户的原始问题进行解构以及重组成<strong>严谨精准的问题</strong>。这个也就是在检索之前<strong>对用户的查询进行“预处理”。</strong></p>
+<p>主要包括<strong>两个关键技术</strong>：</p>
+<ul>
+<li><strong>查询翻译</strong>：将自然语言转换为<strong>更适合检索的形式。</strong></li>
+<li><strong>查询路由</strong>：根据问题的性质，将<strong>问题</strong>分发到<strong>合适的数据源或者检索器</strong>上去。</li>
+</ul>
+<h5 id="查询翻译">查询翻译</h5>
+<p>例如：我们说那个视频最火，系统肯定无法根据这个来进查询，只能通过LLM来对这个问题重构成 那个视频的播放量最高来进行查询。</p>
+<h6 id="提示词工程">提示词工程</h6>
+<p>就是精心设置LLM提示词来 <strong>让其直接构建查询指令。</strong></p>
+<p>这种方法的思路是，<strong>要求 LLM 直接分析用户的意图，并生成一个结构化（例如 JSON 格式）的指令，告诉我们的代码应该如何操作。</strong></p>
+<p>对于“时间最短的视频”这个问题，我们期望 LLM 能直接告诉我们：“请按‘时长’字段进行升序排序，并返回第一条结果”。</p>
+<p>&lt;!–code￼3–&gt;</p>
+<h6 id="多查询分解">多查询分解</h6>
+<p>用户有时候提出一个问题，**很复杂的。**比如，如何将大象装进冰箱。这个时候，<strong>LLM需要根据用户的问题将复杂问题拆分成多个简单的，更具体地子问题。</strong></p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>Langchain提供了 <strong>MultiQueryRetriever</strong>来完成这个过程。将一个问题<strong>从不同的角度分解成了多个子问题</strong>，并行地为每个子问题<strong>检索相关文档。</strong></p>
+<h6 id="退步提示">退步提示</h6>
+<p><strong>退步提示</strong>是由 Google DeepMind 团队提出的一种旨在提升大语言模型推理能力的提示工程技巧。退步提示通过<strong>引导模型“退后一步”来解决这个问题。</strong></p>
+<blockquote>
+<p>一般都是解决一下比较难以回答以及复杂得问题。</p>
+</blockquote>
+<ul>
+<li>
+<p><strong>抽象化</strong>：引导 LLM 从用户的原始具体问题中，<strong>生成一个更高层次、更概括的“退步问题”（Step-back Question）</strong>。这个退步问题旨在探寻<strong>原始问题背后的通用原理或核心概念。</strong></p>
+</li>
+<li>
+<p><strong>推理</strong>：回答这个原始具体问题（可能是一个物理定律，或者一段历史典故），然后将这个答案<strong>作为原始问题的上下文</strong>送入到LLM进行回答。</p>
+</li>
+</ul>
+<p>&lt;!–code￼5–&gt;</p>
+<h6 id="假设性文档嵌入">假设性文档嵌入</h6>
+<p><strong>假设性文档嵌入（Hypothetical Document Embeddings, HyDE）<strong>是一种无需微调即可</strong>显著提升向量检索质量</strong>的查询改写技术，由 Luyu Gao 等人在其论文中首次提出<a target="_blank" rel="noopener" href="https://datawhalechina.github.io/all-in-rag/#fn-3">3</a>。其核心是解决一个普遍存在于检索任务中的难题：<strong>用户的查询（Query）通常简短、关键词有限，而数据库中存储的文档则内容详实、上下文丰富，<strong>两者在语义向量空间中</strong>可能存在“鸿沟”，<strong>导致</strong>直接用查询向量进行搜索效果不佳</strong>。</p>
+<blockquote>
+<p>问题就是，用户的查询问题可能会非常简单。但是，数据库中的这个问题的答案可能非常详细，差异大到这两者之间甚至出现了向量无法相近。出现搜索质量下降。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p><strong>HyDE</strong>来通过一种巧妙的方式来解决问题：</p>
+<ul>
+<li>
+<p><strong>生成</strong>： 当接收到用户查询时，首先**调用一个生成式 LLM（例如，GPT-3.5）。**提示该模型根据查询生成一个详细的、可能是理想答案的文档。这个文档不必完全符合事实，但它必须在语义上与一个好的答案高度相关。</p>
+<blockquote>
+<ol>
+<li>
+<p><strong>生成是「理想答案的语义仿写」，不是标准答案复刻</strong></p>
+<p>LLM 生成的假设文档哪怕事实错误、细节和库里文档不一样，<strong>只要用词、句式、语义聚焦在用户问题对应的知识领域，向量嵌入依然会落在目标文档的向量邻域。</strong></p>
+</li>
+</ol>
+<blockquote>
+<p>举例：用户查「番茄适宜生长温度」，知识库原文：20～28℃；LLM 记错写成 18～30℃，两段文本都是围绕<strong>番茄栽培温度</strong>展开，经过同一个对比编码器编码后，向量距离依然很近，能召回原文。</p>
+</blockquote>
+<ol>
+<li>
+<p><strong>从 Query→Doc 变成 Doc→Doc，天然规避短查询语义稀疏问题</strong></p>
+<p>用户原始 query 往往很短（比如一句话、几个关键词），向量信息稀疏容易跑偏；哪怕生成内容事实错误，生成的长文本补足了句式、修饰、领域相关词汇，生成文档和目标真实文档属于同一语义分布，向量相似度远高于原始短 query。</p>
+</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p><strong>编码</strong>：将生成的假设文档编码成**高维向量嵌入。<strong>这个向量在语义上代表了一个</strong>“理想答案”**的位置。</p>
+</li>
+<li>
+<p><strong>检索</strong>：根据这个假设性文档，在向量数据库中执行<strong>相似性搜索，<strong>找出与这个“理想答案”最接近的真实文档。这些被检索出的文档将作为</strong>最终的上下文信息。</strong></p>
+</li>
+</ul>
+<hr>
+<h5 id="查询路由">查询路由</h5>
+<p><strong>查询路由（Query Routing）</strong> 是用于优化复杂 RAG 系统的一项关键技术。</p>
+<p>当系统接入了多个不同的数据源或具备多种处理能力时，就需要一个“智能调度中心”<strong>来分析用户的查询，并动态选择最合适的处理路径。</strong></p>
+<p>其本质是替代硬编码规则，<strong>通过语义理解将查询分发至最匹配的数据源、处理组件或提示模板，从而提升系统的效率与答案的准确性。</strong></p>
+<blockquote>
+<p>查询路由的应用场景十分广泛。</p>
+<ol>
+<li><strong>数据源路由</strong>：这是最常见的场景。**根据查询意图，将其路由到不同的知识库。**例如：
+<ul>
+<li>查询“最新的 iPhone 有什么功能？” -&gt; 路由到<strong>产品文档向量数据库</strong>。</li>
+<li>查询“我上次订购了什么？” -&gt; 路由到<strong>用户历史SQL数据库</strong>（执行Text-to-SQL）。</li>
+<li>查询“A公司和B公司的投资关系是怎样的？” -&gt; 路由到<strong>企业知识图谱数据库</strong>。</li>
+</ul>
+</li>
+<li><strong>组件路由</strong>：<strong>根据问题的复杂性，将其分配给不同的处理组件</strong>，以平衡成本和效果。
+<ul>
+<li>简单FAQ → 直接进行向量检索，速度快、成本低。</li>
+<li>复杂操作或需要与外部API交互 → 调用 Agent 来执行任务。</li>
+</ul>
+</li>
+<li><strong>提示模板路由</strong>：为<strong>不同类型的任务动态选择最优的提示词模板</strong>，以优化生成效果。
+<ul>
+<li>数学问题 → 选用包含分步思考（Step-by-Step）逻辑的提示模板。</li>
+<li>代码生成 → 选用专门为代码优化过的提示模板。</li>
+</ul>
+</li>
+</ol>
+</blockquote>
+<h6 id="基于LLM的意图识别">基于LLM的意图识别</h6>
+<p>通过设计一个<strong>包含路由选项的提示词</strong>，让大语言模型（LLM）直接对用户的查询进行<strong>分类</strong>，并输出一个<strong>代表路由选择的标签。</strong></p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>即直接就是 把问题给LLM，然后LLM来分析你这个问题，看你这个问题该使用什么数据库，什么模板。</p>
+</blockquote>
+<ul>
+<li>实现流程：
+<ol>
+<li>定义<strong>清晰的路由选项</strong>（例如，数据源名称、功能分类）。</li>
+<li><strong>LLM 分析查询并输出决策标签</strong>。</li>
+<li>代码根据<strong>标签调用相应的检索器或工具。</strong></li>
+</ol>
+</li>
+</ul>
+<hr>
+<h6 id="嵌入相似性路由">嵌入相似性路由</h6>
+<p>这种方式与LLM不一样，是通过与预设的的语句进行相似性计算。<strong>它通过计算用户查询与预设的“路由示例语句”之间的向量嵌入相似度来做出决策。</strong></p>
+<blockquote>
+<p>这个是真省钱哈~</p>
+</blockquote>
+<p>［原图未公开］</p>
+<ul>
+<li>实现流程：
+<ol>
+<li><strong>定义路由描述并向量化</strong>：为每个路由写一个详细的文本描述，然后<strong>将这个转换成向量，后续来计算相似度。</strong></li>
+<li><strong>定义目标处理链</strong>：即专门处理自己对应的那类问题的工具链，相互之间可能不同。</li>
+<li><strong>定义路由函数</strong>：就是将用户的询问向量化，然后与路由描述进行相似性比较。选取最相近的那个路由，然后发送到相应的问题处理链进行处理。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<h5 id="检索进阶技术">检索进阶技术</h5>
+<p>我们在检索的时候，<strong>通常依据向量相似度从知识库中检索信息。</strong></p>
+<p>但是，最相关的文本不总是在文档排行榜的顶部。为了制作更高级的，更精准的生产级RAG应用，<strong>需要引入更高级的检索技术。</strong></p>
+<h6 id="重排序">重排序</h6>
+<ul>
+<li>
+<p><strong>RRF</strong>(混合检索)</p>
+<p>它是一种简单而有效的<strong>零样本</strong>重排方法，不依赖于任何模型训练，而是纯粹基于文档在<strong>多个不同检索器</strong>（例如，<strong>一个稀疏检索器和一个密集检索器</strong>）结果列表中的<strong>排名</strong>来计算最终分数。**一个文档如果在多个检索结果中都排名靠前，那么它很可能更重要。**RRF 通过计算排名的倒数来为文档打分，有效融合了不同检索策略的优势。</p>
+</li>
+<li>
+<p><strong>RankLLM</strong></p>
+<p>［原图未公开］</p>
+<p>RankLLM 代表了一类<strong>直接利用大型语言模型本身</strong>来进行重排的方法。</p>
+<p>这种需要<strong>精心设计的提示词</strong>来实现。该提示词会<strong>包含用户的查询和一系列候选文档（通常是文档的摘要或关键部分）</strong>，然后要求 LLM <strong>以特定格式</strong>（如 JSON）输出一个排序后的文档列表，并给出每个文档的相关性分数。</p>
+</li>
+<li>
+<p><strong>Cross-Encoder重排</strong></p>
+<p>这个是通过<strong>预训练好之后的模型</strong>进行一个排序。</p>
+<p>工作原理：就是将<strong>查询（Query）<strong>和</strong>候选文档（Document）<strong>拼接成</strong>单一的输入</strong>。然后将这个整体输入到一个预训练的模型，最后输出一个<strong>相关性分数。</strong></p>
+<p>［原图未公开］</p>
+<p>上图清晰地展示了 Cross-Encoder 的工作流程：</p>
+<ol>
+<li><strong>初步检索</strong>：搜索引擎首先从知识库中召回<strong>一个初始的文档列表</strong>。</li>
+<li><strong>逐一评分</strong>：对于列表中的<strong>每一篇</strong>文档，系统都将其与原始查询<strong>配对</strong>，然后发送给 Cross-Encoder 模型。</li>
+<li><strong>独立推理</strong>：模型对每个“查询-文档”对进行<strong>一次完整的、独立的推理计算</strong>，得出一个精确的相关性分数。</li>
+<li><strong>返回重排结果</strong>：系统根据<strong>这些新的分数对文档列表进行重新排序</strong>，并将最终结果返回给用户。</li>
+</ol>
+<blockquote>
+<p>这个方法具有高精度，但是也是具有高延迟的。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>ColBERT重排</strong></p>
+<p>将文档中的每个Token提前进行向量嵌入，然后存储。<br>
+查询的时候将查询中的每个Token都与文档的Token<strong>计算相似性</strong>(原文是使用的余弦相似度，但是为了加速一般都是计算的点积)， 然后每个Token都有个最大值，将最大值相加就能得到<strong>该文档与查询的最终相关性分数。</strong></p>
+<blockquote>
+<p>通过这种方式，ColBERT 避免了将查询和文档拼接在一起进行昂贵的联合编码，同时又比单纯比较单个 <code>[CLS]</code> 向量的双编码器模型捕捉了更细粒度的词汇级交互信息。</p>
+</blockquote>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>RRF</th>
+<th>RankLLM</th>
+<th>Cross-Encoder</th>
+<th>ColBERT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>核心机制</strong></td>
+<td>融合多个排名</td>
+<td>LLM 推理，生成排序列表</td>
+<td>联合编码查询与文档，计算单一相关分</td>
+<td>独立编码，后期交互</td>
+</tr>
+<tr>
+<td><strong>计算成本</strong></td>
+<td>低（简单数学计算）</td>
+<td>中 (API 费用与延迟)</td>
+<td>高（N次模型推理）</td>
+<td>中（向量点积计算）</td>
+</tr>
+<tr>
+<td><strong>交互粒度</strong></td>
+<td>无（仅排名）</td>
+<td>概念/语义级</td>
+<td>句子级（Query-Doc Pair）</td>
+<td>Token 级</td>
+</tr>
+<tr>
+<td><strong>适用场景</strong></td>
+<td>多路召回结果融合</td>
+<td>高价值语义理解场景</td>
+<td>Top-K 精排</td>
+<td>Top-K 重排</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h6 id="压缩">压缩</h6>
+<p><strong>一个与查询问题相关的文档还是有大量无关部分</strong>，这就是噪音。会增加LLM回答的成本，还会<strong>因为信息过载而降低最终生成答案的质量。</strong></p>
+<p>压缩的目标**就是对检索到的内容进行“压缩”和“提炼”，只保留与用户查询最直接相关的信息。**这可以通过两种主要方式实现：</p>
+<ol>
+<li><strong>内容提取</strong>：从文档中只抽出与查询相关的句子或段落。</li>
+<li><strong>文档过滤</strong>：完全丢弃那些虽然被初步召回，但经过更精细判断后认为不相关的整个文档。</li>
+</ol>
+<p>LangChain 提供了一个强大的组件 <code>ContextualCompressionRetriever</code> 来实现上下文压缩。</p>
+<blockquote>
+<p>这里有相关的代码来实现这个功能。</p>
+</blockquote>
+<h6 id="校正">校正</h6>
+<p>我们一致假设的召回的文档的内容一定与问题相关且答案都是正确的。但是，现实并不是这样的，**会有不相关，过时以及完全错误的文档存在。**会导致模型存在幻觉和错误的回答。</p>
+<p>所以需要<strong>校正检索</strong>的策略存在。思路是引入一个**“自我反思”或“自我修正”**的循环，在生成答案之前，对检索到的文档质量进行评估，并根据评估结果采取不同的行动。</p>
+<p>［原图未公开］</p>
+<ol>
+<li>
+<p><strong>检索 (Retrieve)</strong> ：与标准 RAG 一样，首先根据用户查询从知识库中检索一组文档。</p>
+</li>
+<li>
+<p><strong>评估 (Assess)</strong> ：这是 C-RAG 的关键步骤。如图所示，<strong>一个“检索评估器 (Retrieval Evaluator)”会判断每个文档与查询的相关性</strong>，并给出“正确 (Correct)”、“不正确 (Incorrect)”或“模糊 (Ambiguous)”的标签。</p>
+</li>
+<li>
+<p><strong>行动 (Act)</strong> ：根据评估结果，系统会进入不同的知识修正与获取流程：</p>
+<ul>
+<li>
+<p><strong>如果评估为“正确”</strong>：系统会进入**“知识精炼 (Knowledge Refinement)”环节**。</p>
+<p>如图，它会将原始文档分解成更小的知识片段 (strips)，过滤掉无关部分，然后<strong>重新组合成更精准、更聚焦的上下文</strong>，再送给大模型生成答案。</p>
+</li>
+<li>
+<p><strong>如果评估为“不正确”</strong>：系统认为<strong>内部知识库无法回答问题</strong>，此时会触发**“知识搜索 (Knowledge Searching)”**。它会先对原始查询进行“查询重写 (Query Rewriting)”，生成一个更适合搜索引擎的查询，然后进行 Web 搜索，<strong>用外部信息来回答问题。</strong></p>
+</li>
+<li>
+<p><strong>如果评估为“模糊”</strong>：同样会触发“知识搜索”，但<strong>通常会直接使用原始查询进行 Web 搜索，以获取额外信息来辅助生成答案。</strong></p>
+</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="格式化生成">格式化生成</h3>
+<p><strong>LLM的输出常常都是非结构化的。</strong></p>
+<p>但是在实际的需求中，常常需要这个LLM<strong>具有结构化的输出。</strong></p>
+<h4 id="实现方法">实现方法</h4>
+<ul>
+<li>
+<p><strong>Output Parers</strong></p>
+<p>这是输出解析器，专门用于处理LLM的输出。其主要思想是在发送给 LLM 的提示（Prompt）中<strong>自动注入一段关于如何格式化输出的指令</strong>，并在得到结果后将 LLM 返回的<strong>纯文本字符串解析成预期的结构化数据（如 Python 对象）。</strong></p>
+<blockquote>
+<p>Langchain提供的工具，能在LLM的输入中规定输出格式，然后再将输出进行结构化数据。</p>
+</blockquote>
+<p>LangChain 提供了多种开箱即用的解析器，例如：</p>
+<ul>
+<li><strong>StrOutputParser</strong>：最基础的输出解析器，它简单地<strong>将 LLM 的输出作为字符串返回。</strong></li>
+<li><strong>JsonOutputParser</strong>：可以解析包含嵌套结构和列表的<strong>复杂 JSON 字符串</strong>。</li>
+<li><strong>PydanticOutputParser</strong>：通过与 Pydantic 模型结合，可以实现<strong>对输出格式最严格的定义和验证。</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>LlamaIndex</strong></p>
+<p><strong>LlamaIndex</strong> 中与输出解析相关的两个核心机制：<strong>响应合成</strong> 和 <strong>结构化输出</strong>。</p>
+<ul>
+<li>
+<p>响应合成</p>
+<p>RAG的流程中，会有多个相关的文本块。但是简单的拼接在一起，效果并不好。</p>
+<p>LlamaIndex 的<strong>响应合成器</strong>负责把这些文本块和用户的查询组合起来，<strong>以更智能的方式生成最终答案。</strong> 主要有 <strong>refine模式</strong> （逐块处理，当前块优化上一步产生的对话）以及 <strong>compact模式</strong>（将多个文本块压缩在一起）</p>
+<p>最终 <strong>生成一段高质量的文本回答。</strong></p>
+</li>
+<li>
+<p>结构化输出</p>
+<p>LlamaIndex 使用 <strong>Pydantic 程序</strong>，思路和 LangChain 的 PydanticOutputParser 类似。</p>
+<blockquote>
+<ol>
+<li>
+<p><strong>定义 Schema</strong><br>
+开发者先定义一个 Pydantic 模型，明确输出应该包含哪些字段、每个字段的类型（字符串、整数、列表等）。例如：</p>
+<p>python</p>
+<p>&lt;!–code￼6–&gt;</p>
+</li>
+<li>
+<p><strong>引导生成</strong><br>
+LlamaIndex 会把这个 Pydantic 模型转换成 LLM 能理解的指令：</p>
+<ul>
+<li>如果底层 LLM <strong>支持 Function Calling</strong>（如 GPT-4），框架会自动使用函数调用功能，得到最可靠的结构化输出。</li>
+<li>如果不支持，则退而求其次：把 <strong>JSON Schema</strong> 直接塞到提示词里，让 LLM 按格式输出。</li>
+</ul>
+</li>
+<li>
+<p><strong>解析与验证</strong><br>
+LLM 返回的内容会被自动解析，并用 Pydantic 模型进行类型和结构校验。最终返回的是一个<strong>真正的 Pydantic 对象实例</strong>，可以直接用点号访问属性（如 <code>person.name</code>），而不是原始的 JSON 字符串。</p>
+</li>
+</ol>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>简单实现</strong></p>
+<p>主要是在提示中给出清晰、明确的指令和示例。</p>
+<ul>
+<li><strong>明确要求 JSON 格式</strong>：在提示中直接、强硬地要求模型**“必须返回一个 JSON 对象”、“不要包含任何解释性文字，只返回 JSON”。**</li>
+<li><strong>提供 JSON Schema</strong>：在<strong>提示中</strong>给出你想要的 JSON 对象的模式（Schema），<strong>描述每个键的含义和数据类型。</strong></li>
+<li><strong>提供 few-shot 示例</strong>：给出 1-2 个**“用户输入 -&gt; 期望的 JSON 输出”的完整示例，让模型学习输出的格式和风格**。</li>
+<li><strong>使用语法约束</strong>：对于一些本地部署的开源模型**（如通过 <code>llama.cpp</code> 运行的模型）<strong>，可以使用 <strong>GBNF (GGML BNF) 等语法文件来强制约束模型的输出</strong>，确保其生成的每一个 token 都严格符合预定义的 JSON 语法。这是</strong>最严格也是最可靠的非 Function Calling 方法。**</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="评估方法">评估方法</h3>
+<blockquote>
+<p>一个系统必须有评估环节才能证明其架构性能好坏。</p>
+</blockquote>
+<h4 id="RAG三元组">RAG三元组</h4>
+<p>［原图未公开］</p>
+<ul>
+<li>
+<p><strong>上下文相关性 (Context Relevance)</strong></p>
+<p>用来评估<strong>检索器的性能</strong>，检索到的内容是否与用户的查询高度相关。</p>
+</li>
+<li>
+<p><strong>忠实度 / 可信度 (Faithfulness / Groundedness)</strong></p>
+<p>用来评估<strong>生成器的可靠性</strong>，主要是量化回答是否严格按照检索到的上下文，防止这个LLM根据幻觉来进行回答。</p>
+</li>
+<li>
+<p><strong>答案相关性 (Answer Relevance)</strong></p>
+<p>评估的是<strong>系统的端到端的性能</strong>，主要看最后的的回答是否直接，完整且有效地回答了用户地原始问题。</p>
+</li>
+</ul>
+<h4 id="评估工作流">评估工作流</h4>
+<p>但是上面的评价太过宽泛，<strong>并没有一个固定的量化指标来衡量。<strong>所以将评价过程拆成了两个主要环节：<strong>检索评估</strong>和</strong>响应评估</strong>。</p>
+<h5 id="检索评估">检索评估</h5>
+<ul>
+<li>
+<p><strong>上下文精确率</strong>：就是检索到的<strong>K</strong>个文档，其中有多少是与问题相关的。</p>
+</li>
+<li>
+<p><strong>上下文召回率</strong>：检索到的<strong>K</strong>个文档，<strong>找到的相关文档占所有真实相关文档总数的比例</strong>。高召回率意味着系统能够成功找回大部分关键信息。</p>
+</li>
+<li>
+<p><strong>F1分数</strong>：<strong>F1分数是精确率和召回率的调和平均数</strong>，它同时兼顾了这两个指标，在它们之间寻求平衡。<strong>当精确率和召回率都高时，F1分数也高。</strong></p>
+</li>
+<li>
+<p><strong>平均倒数排名 (MRR - Mean Reciprocal Rank):</strong>  评估系统将<strong>第一个相关文档放在靠前位置</strong>的能力。</p>
+<p>因为，<strong>用户在很多场景下只需要一个正确答案</strong>（如搜索引擎找官网、问答系统找事实答案、代码搜索找正确函数），<strong>第一个相关结果出现得越早，用户体验越好。</strong></p>
+<blockquote>
+<p>假设我们有 3 个查询，每个查询的检索结果排名（R = 相关，N = 不相关）如下：</p>
+<ul>
+<li>查询 1：[N, R, N, N, N] → 第一个相关文档在第 2 位</li>
+<li>查询 2：[R, N, N, N, N] → 第一个相关文档在第 1 位</li>
+<li>查询 3：[N, N, N, R, N] → 第一个相关文档在第 4 位</li>
+</ul>
+<p>计算过程：</p>
+<ol>
+<li>
+<p>对每个查询，计算</p>
+<p>倒数排名（Reciprocal Rank, RR）</p>
+<p>：第一个相关文档排名的倒数</p>
+<ul>
+<li>查询 1 的 RR = 1/2 = 0.5</li>
+<li>查询 2 的 RR = 1/1 = 1.0</li>
+<li>查询 3 的 RR = 1/4 = 0.25</li>
+</ul>
+</li>
+<li>
+<p>计算所有查询 RR 的平均值，得到 MRR</p>
+<ul>
+<li>
+<p>MRR = (0.5 + 1.0 + 0.25) / 3 = 0.583</p>
+<p><strong>这个值越大越好。</strong></p>
+</li>
+</ul>
+</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p><strong>平均准确率均值 (MAP - Mean Average Precision):</strong> MAP是一个综合性指标，同时评估了检索结果的<strong>精确率</strong>和<strong>相关文档的排名</strong>。</p>
+<blockquote>
+<p><strong>精确率 @k（P@k）</strong>：前 k 个结果中，相关结果的比例。公式：<code>P@k = (前k个结果中的相关数) / k</code></p>
+<p><strong>平均精确率（AP）</strong>：对<strong>每个相关结果出现的位置</strong>，计算此时的精确率，然后取平均值。</p>
+<p>查询 4：[R, N, R, R, N]（共 3 个相关结果，分别在第 1、3、4 位）</p>
+<ul>
+<li>第 1 位出现相关结果：P@1 = 1/1 = 1.0</li>
+<li>第 3 位出现相关结果：P@3 = 2/3 ≈ 0.667</li>
+<li>第 4 位出现相关结果：P@4 = 3/4 = 0.75</li>
+<li>AP(4) = (1.0 + 0.667 + 0.75) / 3 ≈ 0.806</li>
+</ul>
+<p>查询 5：[R, R, N, N, R]（共 3 个相关结果，分别在第 1、2、5 位）</p>
+<ul>
+<li>第 1 位：P@1 = 1/1 = 1.0</li>
+<li>第 2 位：P@2 = 2/2 = 1.0</li>
+<li>第 5 位：P@5 = 3/5 = 0.6</li>
+<li>AP(5) = (1.0 + 1.0 + 0.6) / 3 ≈ 0.867</li>
+</ul>
+<p><strong>对比结论</strong>：查询 5 的 AP 更高，因为它把前两个相关结果排得更靠前，用户体验更好。</p>
+<h4 id="步骤-2：计算-MAP">步骤 2：计算 MAP</h4>
+<p>MAP 就是所有查询 AP 的算术平均值。</p>
+<ul>
+<li>
+<p>如果只有查询 4 和查询 5：MAP = (0.806 + 0.867) / 2 ≈ 0.837</p>
+<p>这个值越大越好。</p>
+</li>
+</ul>
+</blockquote>
+</li>
+</ul>
+<h5 id="响应评估">响应评估</h5>
+<p>响应评估直接来衡量用户感知的最终输出质量。始终围绕着<strong>忠实度</strong>和<strong>答案相关性</strong>展开。</p>
+<ul>
+<li>
+<p><strong>使用LLM进行评估。</strong></p>
+<ul>
+<li><strong>忠实度评估：</strong> 首先，<strong>将生成的答案分解为一系列独立的声明或断言（Claims）。<strong>然后，对于每一个断言，在提供的上下文中进行验证，<strong>判断其真伪</strong>。最终的</strong>忠实度分数是所有被上下文证实的断言所占的比例。</strong></li>
+<li><strong>答案相关性评估：</strong> 评估者需要同时分析<strong>用户查询和生成的答案</strong>。评分时会惩罚那些答非所问、信息不完整或包含过多无关细节的答案。</li>
+</ul>
+</li>
+<li>
+<p><strong>基于词汇重叠的经典指标</strong></p>
+<ul>
+<li>
+<p><strong>ROUGE (Recall-Oriented Understudy for Gisting Evaluation):</strong> 即标准答案中的词语有多少被生成答案所覆盖，因此常用于评估内容的 <strong>完整性</strong>。</p>
+</li>
+<li>
+<p><strong>BLEU (Bilingual Evalu ation Understudy):</strong> BLEU侧重于评估 <strong>精确率</strong>，衡量生成的答案中有多少词是有效的**（即在标准答案中出现过）**。</p>
+<blockquote>
+<p>还会引入长度惩罚机制，防止这个生成的答案过短。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>METEOR (Metric for Evaluation of Translation with Explicit ORdering):</strong> 作为BLEU的改进版，METEOR同时考量 <strong>精确率和召回率</strong> 的调和平均，并通过词干和同义词匹配（如将’boat’和’ship’视为相关）来更好地捕捉语义相似性。</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h4 id="评估工具">评估工具</h4>
+<blockquote>
+<p>上面说的评估方法肯定已经有现成的开源工具模型能够来使用了。</p>
+<p>但是最重要的还是高质量的数据集。</p>
+</blockquote>
+<h5 id="LlamaIndex-Evaluation">LlamaIndex Evaluation</h5>
+<p><code>LlamaIndex Evaluation</code> 是<strong>深度集成于LlamaIndex框架内的评估模块</strong>，专为使用该框架构建的RAG应用<strong>提供无缝的评估能力。</strong></p>
+<p>这个是使用的LLM进行裁判的，自动化地给各个环节打分。</p>
+<ol>
+<li><strong>准备评估数据集</strong>：通过 <code>DatasetGenerator</code> 从文档中自动生成问题-答案对（<code>QueryResponseDataset</code>），或加载一个已有的数据集。为了效率，通常会将生成的数据集保存到本地，避免重复生成。</li>
+<li><strong>构建查询引擎</strong>：搭建一个或多个需要被评估的<strong>RAG查询引擎</strong>（<code>QueryEngine</code>）。这是进行对比实验的基础。</li>
+<li><strong>初始化评估器</strong>：根据评估维度，选择并初始化一个或多个评估器，如 <code>FaithfulnessEvaluator</code>（忠实度）和 <code>RelevancyEvaluator</code>（相关性）。</li>
+<li><strong>执行批量评估</strong>：使用 <code>BatchEvalRunner</code> 来管理整个评估过程。它能够高效地（可并行）将查询引擎应用于数据集中的所有问题，并调用所有评估器进行打分。</li>
+<li><strong>分析结果</strong>：从评估运行器返回的结果中，计算各项指标的平均分，从而量化地对比不同RAG策略的优劣。</li>
+</ol>
+<blockquote>
+<p>上面这个方式是不需要自己来创建数据集的，这个非常好，但是不知道langchain是否有这个东西。</p>
+<p>但是这个只能用来评估 LlamaIndex搭建的RAG。</p>
+</blockquote>
+<h5 id="RAGAS（RAG-Assessment）">RAGAS（RAG Assessment）</h5>
+<p>RAGAS（RAG Assessment）是一个<strong>独立的、专注于RAG的开源评估框架</strong>。如果你需要一个<strong>轻量级、与具体RAG实现解耦、能够快速对核心指标进行量化评估</strong>的工具时，<code>RAGAS</code> 是一个理想的选择。</p>
+<blockquote>
+<p>这个也是不需要自己来生成参考评估的。但是需要自己准备数据集？</p>
+</blockquote>
+<h5 id="Phoenix">Phoenix</h5>
+<p>Phoenix (现由Arize维护) 是一个<strong>开源的LLM可观测性与评估平台</strong>。</p>
+<p>在RAG评估生态中，它主要扮演<strong>生产环境中的可视化分析与故障诊断引擎</strong>的角色。它通过捕获LLM应用的轨迹（Traces），提供强大的可视化、切片和聚类分析能力，帮助开发者理解线上真实数据的表现。</p>
+<p>Phoenix 的核心价值在于<strong>从海量生产数据中发现问题、监控性能漂移并进行深度诊断</strong>，是连接线下评估与线上运维的关键桥梁。</p>
+<blockquote>
+<p>这个玩意儿主要是可视化以及在生产环境中十分有用。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th><strong>工具</strong></th>
+<th><strong>核心机制</strong></th>
+<th><strong>独特技术</strong></th>
+<th><strong>典型应用场景</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAGAS</td>
+<td>LLM驱动评估</td>
+<td>合成数据生成、无参考评估架构</td>
+<td>对比<strong>不同RAG策略</strong>、版本迭代后的性能回归测试</td>
+</tr>
+<tr>
+<td>LlamaIndex</td>
+<td>嵌入式评估</td>
+<td>异步评估引擎、模块化BaseEvaluator</td>
+<td>开发过程中<strong>快速验证单个组件或完整管道的效果</strong></td>
+</tr>
+<tr>
+<td>Phoenix</td>
+<td>追踪分析型</td>
+<td>分布式追踪、向量聚类分析算法</td>
+<td><strong>生产环境监控</strong>、Bad Case分析、数据漂移检测</td>
+</tr>
+</tbody>
+</table>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+  <nav class="pagination">
+    <span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/2/"><i class="fa fa-angle-right"></i></a>
+  </nav>
 
 </div>
   </main>

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"uphome.github.io","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":2,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="C++ asio 网络编程  参考资料：1. C++ asio网络编程b 站 2.Boost 官方教程 3.Gitbook-Asio  这是第一次接触网络编程，慢慢来。自己边写边记录。 Boost版本：1_88_0 感觉不是很有必要记录呀  Boost 是一个广泛使用的、高质量的 C++ 第三方库集合，由 C++ 社区开发者共同维护。其中Asio库是用于网络与 I&#x2F;O 异步编程（类似标准库的std">
+<meta property="og:type" content="article">
+<meta property="og:title" content="C++ ASIO 网络编程">
+<meta property="og:url" content="https://uphome.github.io/notes/asio-network-programming/index.html">
+<meta property="og:site_name" content="学习笔记">
+<meta property="og:description" content="C++ asio 网络编程  参考资料：1. C++ asio网络编程b 站 2.Boost 官方教程 3.Gitbook-Asio  这是第一次接触网络编程，慢慢来。自己边写边记录。 Boost版本：1_88_0 感觉不是很有必要记录呀  Boost 是一个广泛使用的、高质量的 C++ 第三方库集合，由 C++ 社区开发者共同维护。其中Asio库是用于网络与 I&#x2F;O 异步编程（类似标准库的std">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-07-16T12:34:58.000Z">
+<meta property="article:modified_time" content="2026-12-14T07:57:38.722Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://uphome.github.io/notes/asio-network-programming/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://uphome.github.io/notes/asio-network-programming/","path":"notes/asio-network-programming/","title":"C++ ASIO 网络编程"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>C++ ASIO 网络编程 | 学习笔记</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">学习笔记</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">C++ asio 网络编程</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%87%8D%E8%A6%81%E7%BB%84%E4%BB%B6"><span class="nav-text">重要组件</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BD%91%E7%BB%9C%E5%9F%BA%E6%9C%AC%E6%B5%81%E7%A8%8B"><span class="nav-text">网络基本流程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%88%E7%AB%AF%E8%8A%82%E7%82%B9"><span class="nav-text">终端节点</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%88%9B%E5%BB%BAscoket"><span class="nav-text">创建scoket</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#acceptor%E7%BB%91%E5%AE%9A%E7%AB%AF%E5%8F%A3"><span class="nav-text">acceptor绑定端口</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%BF%9E%E6%8E%A5%E7%AB%AF%E7%82%B9"><span class="nav-text">客户端连接端点</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%9F%9F%E5%90%8D%E8%A7%A3%E6%9E%90"><span class="nav-text">域名解析</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF%E6%8E%A5%E5%8F%97%E8%BF%9E%E6%8E%A5"><span class="nav-text">服务器端接受连接</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Buffer"><span class="nav-text">Buffer</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#unique-ptr"><span class="nav-text">unique_ptr</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#static-cast"><span class="nav-text">static_cast&lt;&gt;</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#size-t"><span class="nav-text">size_t</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%90%8C%E6%AD%A5%E8%AF%BB%E5%86%99%E6%8E%A5%E5%8F%A3"><span class="nav-text">同步读写接口</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%99"><span class="nav-text">写</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#write-some"><span class="nav-text">write_some</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#send"><span class="nav-text">send</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#write"><span class="nav-text">write</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%BB"><span class="nav-text">读</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#read-some"><span class="nav-text">read_some</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#receive"><span class="nav-text">receive</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#read"><span class="nav-text">read</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%90%8C%E6%AD%A5%E8%AF%BB%E5%86%99demo"><span class="nav-text">同步读写demo</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF"><span class="nav-text">服务器端</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="nav-text">客户端</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BC%98%E7%BC%BA%E7%82%B9"><span class="nav-text">优缺点</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%90%8C%E6%AD%A5%E5%BC%82%E6%AD%A5%E5%B7%AE%E5%88%AB"><span class="nav-text">同步异步差别</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%90%8C%E6%AD%A5%E6%A8%A1%E5%9E%8B%EF%BC%88Synchronous%EF%BC%89"><span class="nav-text">同步模型（Synchronous）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BC%82%E6%AD%A5%E6%A8%A1%E5%9E%8B%EF%BC%88Asynchronous%EF%BC%89"><span class="nav-text">异步模型（Asynchronous）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BC%82%E6%AD%A5%E8%AF%BB%E5%86%99"><span class="nav-text">异步读写</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BC%82%E6%AD%A5%E8%AF%BB%E5%86%99%E5%87%BD%E6%95%B0%E7%9A%84%E5%AE%9A%E4%B9%89"><span class="nav-text">异步读写函数的定义</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E5%9B%9E%E8%B0%83%E5%87%BD%E6%95%B0%EF%BC%9F"><span class="nav-text">为什么需要回调函数？</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BC%82%E6%AD%A5%E8%AF%BB%E6%93%8D%E4%BD%9C"><span class="nav-text">异步读操作</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BC%82%E6%AD%A5%E8%AF%BB%E5%86%99demo"><span class="nav-text">异步读写demo</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BD%BF%E7%94%A8%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88%E6%9D%A5%E5%AE%8C%E6%88%90%E4%BC%AA%E9%97%AD%E5%8C%85%E5%BB%B6%E9%95%BF%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="nav-text">使用智能指针来完成伪闭包延长生命周期</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description">编程、算法与机器学习的公开笔记</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">13</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/asio-network-programming/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="C++ ASIO 网络编程 | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          C++ ASIO 网络编程
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2025-07-16 20:34:58" itemprop="dateCreated datePublished" datetime="2025-07-16T20:34:58+08:00">2025-07-16</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/C-%E4%B8%8E%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">C++ 与网络编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1>C++ asio 网络编程</h1>
+<blockquote>
+<p>参考资料：1. <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1jm4y1r7AY">C++ asio网络编程b 站</a> 2.<a target="_blank" rel="noopener" href="https://www.boost.org/doc/libs/1_84_0/doc/html/boost_asio.html">Boost 官方教程</a> 3.<a target="_blank" rel="noopener" href="https://mmoaay.gitbooks.io/boost-asio-cpp-network-programming-chinese/content/">Gitbook-Asio </a></p>
+<p>这是第一次接触网络编程，慢慢来。自己边写边记录。</p>
+<p>Boost版本：<strong>1_88_0</strong></p>
+<p>感觉不是很有必要记录呀</p>
+</blockquote>
+<p><strong>Boost</strong> 是一个广泛使用的、高质量的 <strong>C++ 第三方库集合</strong>，由 C++ 社区开发者共同维护。其中<strong>Asio</strong>库是用于网络与 I/O 异步编程（类似标准库的<code>std::net</code>，但更成熟）。</p>
+<hr>
+<h2 id="重要组件">重要组件</h2>
+<ul>
+<li>
+<p><strong><code>asio：：io_context</code></strong></p>
+<ul>
+<li>
+<p>Asio库的核心调度器，管理所有I/O操作的异步队列。</p>
+</li>
+<li>
+<p>同步操作中虽不显式运行<code>run()</code>，但仍需作为资源管理器存在</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong><code>asio::ip::tcp::endpoint</code></strong></p>
+<ul>
+<li>这个封装了 <strong>IP 地址</strong> 和 <strong>端口号</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong><code>asio::ip::tcp::acceptor</code></strong></p>
+<ul>
+<li>
+<p>相当于服务器的<strong>门卫</strong>。</p>
+</li>
+<li>
+<p><strong>监听端口</strong>。绑定到指定的 IP 地址和端口，持续监听客户端的连接请求。</p>
+</li>
+<li>
+<p><strong>接受连接</strong>。通过同步方法 <code>accept()</code> 或异步方法 <code>async_accept()</code> 接收客户端连接</p>
+</li>
+<li>
+<p><strong>接受连接后创建socket</strong>，用于与客户端进行数据交换。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong><code>boost::system::system_error</code></strong></p>
+<ul>
+<li>是一个异常类，专门用于<strong>封装操作系统级别的错误信息</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong><code>asio::ip::tcp::socket</code></strong></p>
+<ul>
+<li>提供了TCP的套接字服务，负责数据的传输以及连接的建立。</li>
+</ul>
+</li>
+<li>
+<p><strong><code>buffer()</code></strong></p>
+<ul>
+<li>将数据类型转换成可以发送接受的buffer类型.</li>
+<li>我们可以用buffer()函数生成我们要用的缓存存储数据。 比如boost的发送接口send要求的参数为ConstBufferSequence类型</li>
+</ul>
+</li>
+</ul>
+<h2 id="网络基本流程">网络基本流程</h2>
+<p>分成<strong>服务器</strong>和<strong>客户端</strong>。</p>
+<p>［原图未公开］</p>
+<ul>
+<li>服务端bind 需要绑定本机的ip和端口</li>
+<li>服务端在接受的时候之所以会另外创建套接字，因为<strong>一个服务端会有多个客户端</strong>。</li>
+</ul>
+<h2 id="终端节点">终端节点</h2>
+<p>用来通讯的端对端的节点。<strong>是socket进行来连接和发送的工具。</strong></p>
+<p>&lt;!–code￼0–&gt;</p>
+<h2 id="创建scoket">创建scoket</h2>
+<p>分成四步：创建上下文iocontext，选择协议，生成socket，打开socket。</p>
+<ul>
+<li>boost的asio的所有服务是通过上下文来通信的。</li>
+<li>socket分成客户端的，还有服务器端的。</li>
+</ul>
+<p>&lt;!–code￼1–&gt;</p>
+<h2 id="acceptor绑定端口">acceptor绑定端口</h2>
+<p><code>acceptor</code>相当于<strong>服务器上</strong>的一个“门卫”，<strong>负责等待客户端的连接</strong>，并在连接到达时创建一个新的套接字（socket）来与客户端进行通信。</p>
+<p>&lt;!–code￼2–&gt;</p>
+<p>生成的acceptor与相应的端口绑定，绑定之后，这个acceptor只接受从这个绑定的端口传进来的信号。</p>
+<p>&lt;!–code￼3–&gt;</p>
+<h2 id="客户端连接端点">客户端连接端点</h2>
+<p>客户端连接服务器指定的端点。还有域名解析。</p>
+<h4 id="域名解析">域名解析</h4>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1uL4y1B7aE/">DNS域名解析过程_哔哩哔哩_</a></p>
+<ul>
+<li><strong>域名给人看的，ip地址给机器看的</strong>。</li>
+<li>DNS服务器会从根服务器<strong>一级一级</strong>问过来。</li>
+<li>服务器<strong>只指路，不带路</strong>。</li>
+</ul>
+<p>［原图未公开］</p>
+<p>&lt;!–code￼4–&gt;</p>
+<h2 id="服务器端接受连接">服务器端接受连接</h2>
+<p>&lt;!–code￼5–&gt;</p>
+<h2 id="Buffer">Buffer</h2>
+<p>这是一种用于<strong>接受发送数据</strong>的结构。如果用数组或者vector这种连续的空间会造成<strong>内存空间碎片</strong>（会导致小部分空间用不上？从而导致空间利用率不高）。</p>
+<blockquote>
+<p>boost::asio提供了asio::mutable_buffer 和 asio::const_buffer这两个结构，他们是<strong>一段连续的空间</strong>，<strong>首字节存储了后续数据的长度</strong>。<br>
+asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffer</strong>用于读服务。用户直接用不了这个。</p>
+<p>buffer也有可能不是连续的，是封装了指向内存的指针和该内存块的大小。</p>
+</blockquote>
+<p>asio提出了<strong>MutableBufferSequence和ConstBufferSequence</strong>概念，他们是由多个asio::mutable_buffer和asio::const_buffer组成的。</p>
+<p>可以理解为MutableBufferSequence的数据结构为**<code>std::vector&lt;asio::mutable_buffer&gt;</code>**。这就将离散的空间组合起来了，增大了内存利用率。</p>
+<p><strong>vector存放的对象包括一个指向buffer的指针以及每个buffer的大小。</strong></p>
+<p>&lt;!–code￼6–&gt;</p>
+<p>［原图未公开］</p>
+<p>用户使用的是一个<strong>buffer()函数</strong>来使用这个结构。</p>
+<p>将<strong>现有内存区域</strong>封装成 Asio 能够识别的<strong>缓冲区描述符</strong>。</p>
+<blockquote>
+<p>如果传递给buffer()的参数是一个<strong>只读</strong>类型，则函数返回<strong>asio::const_buffers_1</strong> 类型对象。 如果传递给buffer()的参数是一个<strong>可写</strong>类型，则返回<strong>asio::mutable_buffers_1</strong> 类型对象。</p>
+</blockquote>
+<ul>
+<li>我们可以用buffer()函数生成我们要用的缓存存储数据。 比如boost的发送接口send要求的参数为ConstBufferSequence类型</li>
+</ul>
+<p>&lt;!–code￼7–&gt;</p>
+<h4 id="unique-ptr">unique_ptr</h4>
+<p><code>std::unique_ptr</code>：是C++11引入的<strong>智能指针</strong>，用于<strong>管理动态分配的对象</strong>，确保在不再需要时<strong>自动释放内存</strong>，从而防止内存泄漏。</p>
+<p>它是<strong>独占所有权</strong>的指针，即同一时间只能有一个<code>unique_ptr</code>指向该对象。</p>
+<p>该指针唯一拥有该数组，不能复制，但可以移动（转移所有权）。</p>
+<p>可以通过<code>buf.get()</code>获取<strong>原始指针</strong>。</p>
+<h4 id="static-cast">static_cast&lt;&gt;</h4>
+<p>这是C++ 中<strong>最常用且最安全的显式类型转换运算符</strong>。用于在兼容类型之间进行转换。它提供了编译时的类型检查。</p>
+<p>&lt;!–code￼8–&gt;</p>
+<h4 id="size-t">size_t</h4>
+<p>是<strong>无符号整数类型</strong>，用于表示对象的**大小（字节数）**或数组的索引。</p>
+<hr>
+<h2 id="同步读写接口">同步读写接口</h2>
+<h3 id="写">写</h3>
+<h4 id="write-some">write_some</h4>
+<p>write_some可以每次向<strong>指定的空间写入固定的字节数</strong>，如果写缓冲区满了，就只写一部分，返回写入的字节数。</p>
+<p>&lt;!–code￼9–&gt;</p>
+<ul>
+<li>
+<p>这是<strong>同步写入循环</strong>。它处理了网络编程中**常见的&quot;部分写入&quot;**问题，即单次写操作可能无法发送全部数据的情况。</p>
+</li>
+<li>
+<p><code>buf.data()</code>: 缓冲区起始地址</p>
+</li>
+<li>
+<p><code>buf.data() + total_bytes_written</code>: 当前写入位置</p>
+</li>
+<li>
+<p><code>buf.length() - total_bytes_written</code>: 剩余待发送字节数</p>
+</li>
+<li>
+<p>为什么需要这种循环？</p>
+</li>
+</ul>
+<ol>
+<li>
+<p><strong>TCP 流协议特性</strong>：</p>
+<ul>
+<li>TCP 是<strong>流式协议</strong>，不保证单次写操作发送全部数据。</li>
+<li>发送量受多种因素影响：
+<ul>
+<li>操作系统发送缓冲区大小</li>
+<li>网络拥塞状况</li>
+<li>滑动窗口控制</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>部分写入常见场景</strong>：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">场景</th>
+<th style="text-align:center">原因</th>
+<th style="text-align:left">典型表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">高负载网络</td>
+<td style="text-align:center">路由器拥塞</td>
+<td style="text-align:left">小批量分段发送</td>
+</tr>
+<tr>
+<td style="text-align:left">大缓冲区</td>
+<td style="text-align:center">超过内核缓冲区</td>
+<td style="text-align:left">分批发送</td>
+</tr>
+<tr>
+<td style="text-align:left">非阻塞socket</td>
+<td style="text-align:center">立即返回可用量</td>
+<td style="text-align:left">部分发送</td>
+</tr>
+<tr>
+<td style="text-align:left">慢速接收方</td>
+<td style="text-align:center">TCP 流控制</td>
+<td style="text-align:left">限制发送速率</td>
+</tr>
+</tbody>
+</table>
+</li>
+</ol>
+<hr>
+<h4 id="send">send</h4>
+<p>&lt;!–code￼10–&gt;</p>
+<p><code>send</code>函数的作用和特点</p>
+<ul>
+<li>函数会阻塞当前线程，直到所有数据被操作系统接收（进入<strong>内核发送缓冲区</strong>），<strong>不是</strong>等待数据到达接收方应用层。 这意味着在数据完全发送或发生错误之前，函数不会返回。</li>
+<li><code>send</code><strong>会尽可能发送所有数据</strong>。它可能不是一次性发送所有数据（底层可能分多次发送），但函数会持续尝试直到所有数据被发送或出错。</li>
+</ul>
+<hr>
+<h4 id="write">write</h4>
+<p>&lt;!–code￼11–&gt;</p>
+<p>使用write与使用send在代码上没有多大的不同。==但是原理会有不同吗？==</p>
+<ul>
+<li><code>write()</code>函数会持续发送数据，直到所有数据都被发送完毕或发生错误。</li>
+</ul>
+<blockquote>
+<p>系统级的send函数好像不是一次性地发送完。</p>
+</blockquote>
+<hr>
+<h3 id="读">读</h3>
+<h4 id="read-some">read_some</h4>
+<p>&lt;!–code￼12–&gt;</p>
+<ul>
+<li><code>return std::string(buffer,bytes_read);</code>
+<ul>
+<li><strong><code>std::string(...)</code></strong>：调用<code>std::string</code>类的构造函数。</li>
+<li><strong><code>buffer</code></strong>：源数据缓冲区（<code>char</code>数组）。</li>
+<li><strong><code>bytes_read</code></strong>：要从缓冲区复制的字节数。</li>
+<li>直接复制指定数量的字节，即使数据中包含<code>\0</code>字节。<strong>避免缓冲区溢出</strong>，不会读取超过指定长度的数据</li>
+</ul>
+</li>
+</ul>
+<p>使用上面的函数进行读取，直接调用函数即可。在函数内部进行循环。</p>
+<p>&lt;!–code￼13–&gt;</p>
+<hr>
+<h4 id="receive">receive</h4>
+<p>&lt;!–code￼14–&gt;</p>
+<h4 id="read">read</h4>
+<p>&lt;!–code￼15–&gt;</p>
+<blockquote>
+<p>同样的，分不清receive和read的区别，同上面的send和write一样。前者ai都说能部分读取，后者全部读取。b站又说都能全部读取。==分不清。==</p>
+</blockquote>
+<h2 id="同步读写demo">同步读写demo</h2>
+<h3 id="服务器端">服务器端</h3>
+<p>&lt;!–code￼16–&gt;</p>
+<h3 id="客户端">客户端</h3>
+<p>&lt;!–code￼17–&gt;</p>
+<h3 id="优缺点">优缺点</h3>
+<ul>
+<li>
+<p>同步读写的缺陷在于<strong>读写是阻塞的</strong>，如果客户端对端不发送数据服务器的read操作是<strong>阻塞的</strong>，这将导致<strong>服务器处于阻塞等待状态</strong>。</p>
+</li>
+<li>
+<p>该服务器和客户端为应答式，<strong>实际场景为全双工通信模式</strong>，发送和接收要独立分开。】</p>
+</li>
+<li>
+<p>未考虑粘包问题。</p>
+</li>
+</ul>
+<hr>
+<h2 id="同步异步差别">同步异步差别</h2>
+<blockquote>
+<p>这是ai的回答。</p>
+</blockquote>
+<h3 id="同步模型（Synchronous）">同步模型（Synchronous）</h3>
+<p>在同步模型中，当一个请求到达服务器时，服务器会为<strong>该请求分配一个线程（或进程），并且该线程会一直处理这个请求直到完成</strong>（包括I/O操作，如数据库查询、文件读写等）。在此期间，<strong>这个线程会被阻塞，无法处理其他请求</strong>。只有当这个请求处理完毕并返回响应后，该线程才能被释放去处理新的请求。</p>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>
+<p>每个请求<strong>占用一个线程（或进程），直到请求完成</strong>。</p>
+</li>
+<li>
+<p>当请求数量超过线程池大小时，新请求需要等待（排队或拒绝）。</p>
+</li>
+<li>
+<p>编程模型简单，易于理解。</p>
+</li>
+<li>
+<p>在高并发或I/O密集型场景下，线程会被大量阻塞，导致需要创建大量线程，增加上下文切换开销，可能耗尽系统资源。</p>
+</li>
+</ul>
+<h3 id="异步模型（Asynchronous）">异步模型（Asynchronous）</h3>
+<p>在异步模型中，当一个请求到达时，服务器会接受该请求并开始处理。**如果处理过程中遇到I/O操作（如数据库查询），服务器不会阻塞等待，而是将I/O操作交给系统内核或其他异步接口，并立即释放当前线程去处理其他请求。**当I/O操作完成后，服务器会收到通知，然后安排一个线程（可能是同一个线程，也可能是另一个线程）继续处理该请求的后续步骤。</p>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>
+<p>一个线程可以同时处理多个请求，<strong>当请求等待I/O时，线程可以处理其他请求。</strong></p>
+</li>
+<li>
+<p>减少了线程阻塞，提高了线程的利用率，从而可以用较少的线程支持更高的并发。</p>
+</li>
+<li>
+<p>编程模型相对复杂，需要回调、Promise或async/await等机制来处理异步操作。</p>
+</li>
+<li>
+<p>适合I/O密集型应用，如Web服务器。</p>
+</li>
+</ul>
+<hr>
+<h2 id="异步读写">异步读写</h2>
+<p>封装一个Node数据结构，来<strong>管理要发送和接受的数据</strong>。</p>
+<p>&lt;!–code￼18–&gt;</p>
+<p>然后，要定义一个session类来<strong>管理服务器处理客户端的对话</strong>。</p>
+<p>&lt;!–code￼19–&gt;</p>
+<h4 id="异步读写函数的定义">异步读写函数的定义</h4>
+<p>&lt;!–code￼20–&gt;</p>
+<h4 id="为什么需要回调函数？">为什么需要<strong>回调函数</strong>？</h4>
+<p><strong>它提供了异步操作完成时的处理机制</strong>。</p>
+<blockquote>
+<p>异步操作结束之后使用回调函数</p>
+</blockquote>
+<blockquote>
+<p>程序执行到异步操作之后，不会等待异步操作完成而是继续执行。异步操作完成之后，调用回调函数。</p>
+</blockquote>
+<ul>
+<li>
+<p>回调函数在<strong>异步操作完成时</strong>被调用，允许程序在等待I/O操作的时候继续处理其他任务。</p>
+</li>
+<li>
+<p>处理部分发送情况。</p>
+<p>因为执行的异步操作可能一次发送不完，所以要回调函数进行检查，<strong>然后决定是否继续发送</strong>。</p>
+</li>
+<li>
+<p>维护<strong>发送队列的顺序</strong></p>
+<p>因为要检查是否发送完了没有，所以需要对变量进行维护（bool变量）。</p>
+</li>
+<li>
+<p>调用次数多了之后会导致<strong>性能开销过大</strong>。</p>
+</li>
+</ul>
+<p>这里有个bug，6章，关于asio封装的模型有关。会导致重复发送相同的数据。</p>
+<p>&lt;!–code￼21–&gt;</p>
+<p>因为异步是很难保持发送顺序。</p>
+<p><strong>解决方法：<strong>使用队列来</strong>规定发送顺序</strong>。同时，<strong>重写发送函数以及回调函数</strong></p>
+<blockquote>
+<p>队列，先进先出。</p>
+</blockquote>
+<p>&lt;!–code￼22–&gt;</p>
+<p>&lt;!–code￼23–&gt;</p>
+<p><strong>异步发送一定要做好数据的偏移。</strong></p>
+<p>接下来是将一个<strong>async_send</strong>函数，只有发送完全才会返回值，其内部原理是不断调用async_write_some直到完成。</p>
+<p><strong>因此，async_send不能和async_write_some混着用。</strong></p>
+<p>这个写法没有什么不同，只是代码结构有不一样的。</p>
+<p>&lt;!–code￼24–&gt;</p>
+<h4 id="异步读操作">异步读操作</h4>
+<p>这里依然是使用的是async_read_some这种可能部分读取的函数写的。</p>
+<p>&lt;!–code￼25–&gt;</p>
+<p>接下来是一个<code>async_receive</code>实现的，也是在内部多次调用async_read_some，<strong>因此不能混用。</strong></p>
+<p>&lt;!–code￼26–&gt;</p>
+<blockquote>
+<p>在实际的生产生活中，接受用async_read_some，发送用async_send。因为要保证接受数据的效率，不能花太多时间用于等待异步执行完毕了。</p>
+</blockquote>
+<h2 id="异步读写demo">异步读写demo</h2>
+<p>这是一个<strong>echo式的服务器</strong>，只要服务器接受到了消息，就马上将消息转发给对端。</p>
+<p>首先创建一个session来管理接受以及发送的操作的类。然后<code>Async_Server</code>是<strong>服务器端</strong>，来调用session类来管理接收发信息。</p>
+<p>&lt;!–code￼27–&gt;</p>
+<p>上面是声明，接下来是定义。下面的注释中，记录了一个bug。</p>
+<p>&lt;!–code￼28–&gt;</p>
+<p><strong>在正常的大公司中，服务器接受到连接，完成读事件之后，还会继续挂起读事件的异步函数。（代码中有写）</strong></p>
+<p>目前这个版本中的代码仍有隐患。</p>
+<blockquote>
+<p>当服务器即将发送数据前(调用async_write前)，此刻客户端中断，服务器此时调用async_write会触发发送回调函数，判断ec为非0进而执行delete this逻辑回收session。但要注意的是客户端关闭后，在tcp层面会触发读就绪事件，服务器会触发读事件回调函数。在读事件回调函数中判断错误码ec为非0，进而再次执行delete操作，从而造成二次析构，这是极度危险的。</p>
+</blockquote>
+<p><strong>问题出现在socket的绑定函数有读和写，但是没有好好管理其生命周期导致的。</strong></p>
+<p>下面是服务器版本的示意架构，但是由于没有管理生命周期，导致出现bug。</p>
+<p>&lt;!–code￼29–&gt;</p>
+<ul>
+<li>
+<p>该服务器未处理粘包，序列化，以及逻辑和收发线程解耦等问题</p>
+<p>asio只处理网络层面。</p>
+</li>
+<li>
+<p>存在二次析构风险</p>
+</li>
+</ul>
+<h2 id="使用智能指针来完成伪闭包延长生命周期">使用智能指针来完成伪闭包延长生命周期</h2>
+<p>使用<strong>shared_ptr的引用计数规则</strong>。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+            </div>
+            <div class="post-nav-item">
+                <a href="/notes/cmake/" rel="next" title="CMake学习笔记">
+                  CMake学习笔记 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">John Doe</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

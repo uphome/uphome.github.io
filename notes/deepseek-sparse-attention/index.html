@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"uphome.github.io","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":2,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="稀疏注意力  Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili [1904.10509] Generating Long Sequences with Sparse Transformers (10 封私信 &#x2F; 48 条消息) deepseek技术解读(1)-彻底理解MLA（Multi-Head Latent Attention） - 知乎 12-sparse-linear">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DeepSeek Sparse Attention（DSA）">
+<meta property="og:url" content="https://uphome.github.io/notes/deepseek-sparse-attention/index.html">
+<meta property="og:site_name" content="学习笔记">
+<meta property="og:description" content="稀疏注意力  Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili [1904.10509] Generating Long Sequences with Sparse Transformers (10 封私信 &#x2F; 48 条消息) deepseek技术解读(1)-彻底理解MLA（Multi-Head Latent Attention） - 知乎 12-sparse-linear">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-08-13T10:31:46.000Z">
+<meta property="article:modified_time" content="2026-12-14T07:57:38.709Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://uphome.github.io/notes/deepseek-sparse-attention/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://uphome.github.io/notes/deepseek-sparse-attention/","path":"notes/deepseek-sparse-attention/","title":"DeepSeek Sparse Attention（DSA）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>DeepSeek Sparse Attention（DSA） | 学习笔记</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">学习笔记</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">稀疏注意力</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Generating-Long-Sequences-with-Sparse-Transformers"><span class="nav-text">Generating Long Sequences with Sparse Transformers</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Deepseek-Sparse-Attention"><span class="nav-text">Deepseek Sparse Attention</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#Lightning-Indexer"><span class="nav-text">Lightning Indexer</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Top-K"><span class="nav-text">Top-K</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E9%87%8F%E5%8C%96"><span class="nav-text">量化</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="nav-text">位置编码</span></a></li></ol></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description">编程、算法与机器学习的公开笔记</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">13</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/deepseek-sparse-attention/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="DeepSeek Sparse Attention（DSA） | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          DeepSeek Sparse Attention（DSA）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-08-13 18:31:46" itemprop="dateCreated datePublished" datetime="2026-08-13T18:31:46+08:00">2026-08-13</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">模型架构</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1>稀疏注意力</h1>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV17QSpBDEHG/">Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili</a></p>
+<p>[<a target="_blank" rel="noopener" href="https://arxiv.org/abs/1904.10509">1904.10509] Generating Long Sequences with Sparse Transformers</a></p>
+<p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/16730036197">(10 封私信 / 48 条消息) deepseek技术解读(1)-彻底理解MLA（Multi-Head Latent Attention） - 知乎</a></p>
+<p><a target="_blank" rel="noopener" href="https://ml.cs.tsinghua.edu.cn/~jianfei/static/12-sparse-linear-attn.pdf">12-sparse-linear-attn.pdf</a></p>
+</blockquote>
+<p>self attention的<strong>时间复杂度</strong>在$O(N^2D)$，<strong>空间复杂度</strong>在 $O(N^2)$。 （$N$是序列长度，$D$是隐藏层维度）</p>
+<p>对于显存和算力的需求大，无法<strong>满足长序列。</strong></p>
+<hr>
+<h3 id="Generating-Long-Sequences-with-Sparse-Transformers">Generating Long Sequences with Sparse Transformers</h3>
+<p>这是 openai在2019年提出的 <strong>组合窗口稀疏</strong> 以及 <strong>步幅注意力机制</strong>。</p>
+<p>［原图未公开］</p>
+<ul>
+<li>
+<p>a 是常规的transformer。 一个token做注意力的时候，看到<strong>包括自己以及过去全部所有的token。</strong></p>
+</li>
+<li>
+<p>b 是跳跃的注意力。 一个 token 做注意力的时候，会看到<strong>自己的附近的几个token（窗口）以及 隔步跳跃的 token（跨步）。</strong></p>
+<blockquote>
+<p>这个可以看看苏剑林的博客。</p>
+</blockquote>
+</li>
+<li>
+<p>c 是 固定的注意力机制。一个token做注意力的时候，是<strong>按照一块一块地看</strong>，同时，其认为所有块中<strong>最后一个token 是最重要的</strong>。后面的<strong>所有的token都会看。</strong></p>
+</li>
+</ul>
+<hr>
+<h3 id="Deepseek-Sparse-Attention">Deepseek Sparse Attention</h3>
+<blockquote>
+<p>DSA 在注意力层中采用**两阶段“索引器+$top-K$”流水线，**以基于内容的动态$top-K$选择取代了暴力的$O(L^2)$ 全对全交互。</p>
+</blockquote>
+<p>上面提到的<strong>稀疏注意力全部都是有规则性</strong>的，<strong>deepseek使用的是具有可学习性的稀疏注意力机制。</strong></p>
+<p>即在进行注意力之前，先<strong>快速计算一个重要性，然后top-K</strong>，最后进行计算注意力。</p>
+<p>核心架构由Lightning Indexer与Top-k选择器双组件构成。</p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>这个图看起来比openai画的图清晰易懂啊。</p>
+</blockquote>
+<p>DSA通过<strong>先筛选后计算</strong>来优化这个场景，扫描历史token，计算重要性分数，只有足够高的得分才进入注意力机制中的计算。<strong>核心架构由Lightning Indexer与Top-k选择器双组件构成。</strong></p>
+<p>［原图未公开］</p>
+<hr>
+<h4 id="Lightning-Indexer">Lightning Indexer</h4>
+<p>为每个Query Token快速扫描历史Token，计算&quot;重要性代理分数&quot;，<strong>它是一个轻量级的网络</strong>，使用一个远少于主模型的注意力头，<strong>以FP8低精度运行</strong>，快速扫描所有历史token，计算得分。<br>
+$$<br>
+I_{t,s} = \sum_{j=1}^{H^I} w_{t,j} \operatorname{ReLU}\big(q_{t,j}\cdot k_s\big)<br>
+$$</p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$I_{t,s}$</td>
+<td><strong>索引分数</strong>：Query 位置t，对 Key 位置s的粗筛相似度得分。分数越高，s越有可能被选进候选集合，后续做精细注意力计算。</td>
+</tr>
+<tr>
+<td>$H^I$</td>
+<td>索引头数量（Indexer heads），专门做<strong>粗筛的多头</strong>，不是主注意力头。</td>
+</tr>
+<tr>
+<td>$j$</td>
+<td>遍历每一个索引头，j=1…HI。</td>
+</tr>
+<tr>
+<td>$w_{t,j}$</td>
+<td><strong>可学习权重</strong>：位置t，第j个索引头的权重，学习每个索引头对最终得分的贡献。 由T个的token的 ht隐向量得到。</td>
+</tr>
+<tr>
+<td>$q_{t,j}$</td>
+<td>在 token 位置t，第j个索引头的查询向量。<strong>不同头不同Q向量。</strong></td>
+</tr>
+<tr>
+<td>$k_s$</td>
+<td>token 位置s的键向量。 由 第S个token的 ht 隐向量得到。</td>
+</tr>
+<tr>
+<td>$q_{t,j} \cdot k_s$</td>
+<td>向量点积，衡量两个向量相似度。</td>
+</tr>
+<tr>
+<td>$\text{ReLU}(\cdot)$</td>
+<td>把负的点积直接置 0。<strong>只有相似度 &gt; 0，才对总分数有贡献；负相似度直接抹掉</strong>。</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p>上面进行稀疏注意力的是多个头。多头可以并行吧。</p>
+</li>
+<li>
+<p>然后 可学习的权重 是根据 Query token的位置不一样 而不一样的。<strong>与 token的key值无关。</strong></p>
+<blockquote>
+<p>不同的索引头在不同位置下的token的 可学习权重不一样。</p>
+<p>w只看「我是谁（当前 query 位置t）、用哪个索引头j」，<strong>跟要匹配的 key tokens无关</strong>。</p>
+</blockquote>
+</li>
+<li>
+<p>可学习的权重来自于  <strong>该token的隐状态向量</strong>通过一个固定线性层。</p>
+</li>
+<li>
+<p>这一步的计算使用的是<strong>FP8的精度</strong>，计算效率高。</p>
+</li>
+</ul>
+<p>这一步其实就是很简单的，计算一个相似度。然后选择相似度比较高的进行注意力。这里有**多个索引头，不同的索引头从不同的特征子空间衡量当前 Token 与历史 Token 的相关性，让检索更加全面。**并且，不同的头还拥有不同的权重。</p>
+<h4 id="Top-K">Top-K</h4>
+<p>$$<br>
+u_t=\mathrm{Attn}\big(h_t,,{c_s \mid I_{t,s}\in \mathrm{Top\text{-}k}(I_{t,\cdot})}\big)<br>
+$$</p>
+<p>选出Top-K个之后，将选出来的<strong>候选集token</strong> 进行标准的多头注意力机制。</p>
+<p>这里的$C_s$是 历史位置s对应的<strong>完整 KV 缓存对（Key‑Value）</strong>。</p>
+<blockquote>
+<p>这里其实选取的 <strong>K对</strong> token。</p>
+</blockquote>
+<p>将 计算复杂度 从  $O(N^2)$到了 $O(N*K)$​了。</p>
+<h4 id="量化">量化</h4>
+<p>这个索引计算也是 <strong>计算的所有token之间</strong>的关系。</p>
+<p>这边是使用的<strong>量化加速。<strong>量化到</strong>FP8位。</strong></p>
+<blockquote>
+<p>量化是会损失精度，从而损失性能的，好的损失应该是量化前和量化后的MAE（平均绝对误差）相差不大。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p>上面的 direct-Q是直接进行量化的，rotated-R 则是将向量<strong>使用随机正交矩阵变换</strong>，rotated-H 则是<strong>使用哈达玛变换处理。</strong></p>
+<blockquote>
+<p>做什么：把向量各个维度的能量打散、混合，把<strong>异常大的离群通道 (outlier) 分散到全部维度上</strong>。</p>
+<p>为什么必须做：FP8 (E4M3) 动态范围有限，如果少数通道数值特别大，量化会带来巨大误差；</p>
+<p>经过 Hadamard 变换之后，数值分布更均匀，FP8 量化误差大幅降低，Top‑k 排序更准。</p>
+</blockquote>
+<p>哈达玛变换也是一个矩阵，但是可以使用<strong>FWHT快速迭代使用加减法来逼近。</strong><br>
+$$<br>
+W_4 = \frac{1}{\sqrt{4}}<br>
+\begin{bmatrix}<br>
+1 &amp; 1 &amp; 1 &amp; 1 \<br>
+1 &amp; -1 &amp; 1 &amp; -1 \<br>
+1 &amp; 1 &amp; -1 &amp; -1 \<br>
+1 &amp; -1 &amp; -1 &amp; 1<br>
+\end{bmatrix}<br>
+$$</p>
+<hr>
+<h4 id="位置编码">位置编码</h4>
+<p>使用与MLA同样的位置编码方式，<strong>索引 Q/K 做分段 RoPE</strong>，只旋转部分分量，用于算$I_{t,s}$​打分筛选 token。</p>
+<blockquote>
+<p>上面的方法叫做 部分ROPE。</p>
+</blockquote>
+<p>［原图未公开］</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/notes/mla/" rel="prev" title="MLA（多头潜在注意力机制）">
+                  <i class="fa fa-angle-left"></i> MLA（多头潜在注意力机制）
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/notes/minimind/" rel="next" title="MiniMind 学习记录">
+                  MiniMind 学习记录 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">John Doe</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

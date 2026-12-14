@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"uphome.github.io","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":2,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="RAG  这是我在视频的时候刷到过的一个想法。然后，我的个人笔记内容也有一定的数量了，并且还会不断增长。 所以，我在想能不能依据我的大量的数据加deepseekv4便宜的价格来搭一个RAG。顺便学一下这个技术。 参考教程： 第一节 RAG简介，一文读懂：大模型RAG（检索增强生成）含高级方法  RAG相关概念 **RAG（Retrieval-Augmented Generation）**是一种旨在">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hello RAG">
+<meta property="og:url" content="https://uphome.github.io/notes/hello-rag/index.html">
+<meta property="og:site_name" content="学习笔记">
+<meta property="og:description" content="RAG  这是我在视频的时候刷到过的一个想法。然后，我的个人笔记内容也有一定的数量了，并且还会不断增长。 所以，我在想能不能依据我的大量的数据加deepseekv4便宜的价格来搭一个RAG。顺便学一下这个技术。 参考教程： 第一节 RAG简介，一文读懂：大模型RAG（检索增强生成）含高级方法  RAG相关概念 **RAG（Retrieval-Augmented Generation）**是一种旨在">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-05-28T08:56:07.000Z">
+<meta property="article:modified_time" content="2026-12-14T07:57:38.721Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://uphome.github.io/notes/hello-rag/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://uphome.github.io/notes/hello-rag/","path":"notes/hello-rag/","title":"Hello RAG"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Hello RAG | 学习笔记</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">学习笔记</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">RAG</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#RAG%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5"><span class="nav-text">RAG相关概念</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86"><span class="nav-text">技术原理</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E4%BD%BF%E7%94%A8RAG%EF%BC%9F"><span class="nav-text">为什么需要使用RAG？</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9E%84%E5%BB%BARAG%E7%9A%84%E6%9C%80%E5%B0%8F%E5%8F%AF%E8%A1%8C%E7%B3%BB%E7%BB%9F"><span class="nav-text">构建RAG的最小可行系统</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="nav-text">数据准备</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%96%87%E6%A1%A3%E5%8A%A0%E8%BD%BD%E5%99%A8"><span class="nav-text">文档加载器</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#Unstructured"><span class="nav-text">Unstructured</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%96%87%E6%9C%AC%E5%88%86%E5%9D%97"><span class="nav-text">文本分块</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E9%87%8D%E8%A6%81%E6%80%A7"><span class="nav-text">重要性</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%88%86%E5%9D%97%E7%AD%96%E7%95%A5"><span class="nav-text">分块策略</span></a></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B4%A2%E5%BC%95%E6%9E%84%E5%BB%BA"><span class="nav-text">索引构建</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%90%91%E9%87%8F%E5%B5%8C%E5%85%A5"><span class="nav-text">向量嵌入</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#%E5%9C%A8RAG%E4%B8%AD%E7%9A%84%E4%BD%9C%E7%94%A8"><span class="nav-text">在RAG中的作用</span></a></li></ol></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%A4%9A%E6%A8%A1%E6%80%81%E5%B5%8C%E5%85%A5"><span class="nav-text">多模态嵌入</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="nav-text">向量数据库</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#%E4%B8%BB%E6%B5%81%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="nav-text">主流数据库</span></a></li></ol></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B4%A2%E5%BC%95%E4%BC%98%E5%8C%96"><span class="nav-text">索引优化</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%8A%E4%B8%8B%E6%96%87%E6%8B%93%E5%B1%95"><span class="nav-text">上下文拓展</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%BB%93%E6%9E%84%E5%8C%96%E7%B4%A2%E5%BC%95"><span class="nav-text">结构化索引</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A3%80%E7%B4%A2%E4%BC%98%E5%8C%96"><span class="nav-text">检索优化</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2"><span class="nav-text">混合检索</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E7%A8%80%E7%96%8F%E5%90%91%E9%87%8F"><span class="nav-text">稀疏向量</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%AF%86%E9%9B%86%E5%90%91%E9%87%8F"><span class="nav-text">密集向量</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%80%92%E6%95%B0%E6%8E%92%E5%BA%8F%E8%9E%8D%E5%90%88%EF%BC%88RRF%EF%BC%89"><span class="nav-text">倒数排序融合（RRF）</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%8A%A0%E6%9D%83%E7%BA%BF%E6%80%A7%E7%BB%84%E5%90%88"><span class="nav-text">加权线性组合</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2%E7%9A%84%E4%BC%98%E5%8A%BF%E4%B8%8E%E5%B1%80%E9%99%90"><span class="nav-text">混合检索的优势与局限</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%9F%A5%E8%AF%A2%E6%9E%84%E5%BB%BA"><span class="nav-text">查询构建</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%96%87%E6%9C%AC%E5%88%B0%E5%85%83%E6%95%B0%E6%8D%AE%E8%BF%87%E6%BB%A4%E5%99%A8"><span class="nav-text">文本到元数据过滤器</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%96%87%E6%9C%AC%E5%88%B0Cypher"><span class="nav-text">文本到Cypher</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%96%87%E6%9C%AC%E5%88%B0SQL"><span class="nav-text">文本到SQL</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#%E9%9A%BE%E7%82%B9"><span class="nav-text">难点</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#%E4%BC%98%E5%8C%96%E7%AD%96%E7%95%A5"><span class="nav-text">优化策略</span></a></li></ol></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%9F%A5%E8%AF%A2%E9%87%8D%E6%9E%84%E4%B8%8E%E5%B9%B6%E5%8F%91"><span class="nav-text">查询重构与并发</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%9F%A5%E8%AF%A2%E7%BF%BB%E8%AF%91"><span class="nav-text">查询翻译</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#%E6%8F%90%E7%A4%BA%E8%AF%8D%E5%B7%A5%E7%A8%8B"><span class="nav-text">提示词工程</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#%E5%A4%9A%E6%9F%A5%E8%AF%A2%E5%88%86%E8%A7%A3"><span class="nav-text">多查询分解</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#%E9%80%80%E6%AD%A5%E6%8F%90%E7%A4%BA"><span class="nav-text">退步提示</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#%E5%81%87%E8%AE%BE%E6%80%A7%E6%96%87%E6%A1%A3%E5%B5%8C%E5%85%A5"><span class="nav-text">假设性文档嵌入</span></a></li></ol></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%9F%A5%E8%AF%A2%E8%B7%AF%E7%94%B1"><span class="nav-text">查询路由</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#%E5%9F%BA%E4%BA%8ELLM%E7%9A%84%E6%84%8F%E5%9B%BE%E8%AF%86%E5%88%AB"><span class="nav-text">基于LLM的意图识别</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#%E5%B5%8C%E5%85%A5%E7%9B%B8%E4%BC%BC%E6%80%A7%E8%B7%AF%E7%94%B1"><span class="nav-text">嵌入相似性路由</span></a></li></ol></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%A3%80%E7%B4%A2%E8%BF%9B%E9%98%B6%E6%8A%80%E6%9C%AF"><span class="nav-text">检索进阶技术</span></a><ol class="nav-child"><li class="nav-item nav-level-6"><a class="nav-link" href="#%E9%87%8D%E6%8E%92%E5%BA%8F"><span class="nav-text">重排序</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#%E5%8E%8B%E7%BC%A9"><span class="nav-text">压缩</span></a></li><li class="nav-item nav-level-6"><a class="nav-link" href="#%E6%A0%A1%E6%AD%A3"><span class="nav-text">校正</span></a></li></ol></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%BC%E5%BC%8F%E5%8C%96%E7%94%9F%E6%88%90"><span class="nav-text">格式化生成</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%B3%95"><span class="nav-text">实现方法</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%84%E4%BC%B0%E6%96%B9%E6%B3%95"><span class="nav-text">评估方法</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#RAG%E4%B8%89%E5%85%83%E7%BB%84"><span class="nav-text">RAG三元组</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%AF%84%E4%BC%B0%E5%B7%A5%E4%BD%9C%E6%B5%81"><span class="nav-text">评估工作流</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%A3%80%E7%B4%A2%E8%AF%84%E4%BC%B0"><span class="nav-text">检索评估</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-2%EF%BC%9A%E8%AE%A1%E7%AE%97-MAP"><span class="nav-text">步骤 2：计算 MAP</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E5%93%8D%E5%BA%94%E8%AF%84%E4%BC%B0"><span class="nav-text">响应评估</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%AF%84%E4%BC%B0%E5%B7%A5%E5%85%B7"><span class="nav-text">评估工具</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#LlamaIndex-Evaluation"><span class="nav-text">LlamaIndex Evaluation</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#RAGAS%EF%BC%88RAG-Assessment%EF%BC%89"><span class="nav-text">RAGAS（RAG Assessment）</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#Phoenix"><span class="nav-text">Phoenix</span></a></li></ol></li></ol></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description">编程、算法与机器学习的公开笔记</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">13</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/hello-rag/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Hello RAG | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Hello RAG
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-05-28 16:56:07" itemprop="dateCreated datePublished" datetime="2026-05-28T16:56:07+08:00">2026-05-28</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Agent-%E4%B8%8E-RAG/" itemprop="url" rel="index"><span itemprop="name">Agent 与 RAG</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1>RAG</h1>
+<blockquote>
+<p>这是我在视频的时候刷到过的一个想法。然后，我的个人笔记内容也有一定的数量了，并且还会不断增长。</p>
+<p>所以，我在想能不能依据我的大量的数据加deepseekv4便宜的价格来搭一个RAG。顺便学一下这个技术。</p>
+<p>参考教程： <a target="_blank" rel="noopener" href="https://datawhalechina.github.io/all-in-rag/#/chapter1/01_RAG_intro">第一节 RAG简介</a>，<a target="_blank" rel="noopener" href="https://www.zhihu.com/tardis/zm/art/675509396">一文读懂：大模型RAG（检索增强生成）含高级方法</a></p>
+</blockquote>
+<h3 id="RAG相关概念">RAG相关概念</h3>
+<p>**RAG（Retrieval-Augmented Generation）**是一种旨在解决大语言模型（LLM）“知其然不知其所以然”问题的技术范式。它的核心是将模型内部学到的“<strong>参数化知识</strong>”（模型权重中固化的、模糊的“记忆”），与来自外部知识库的“<strong>非参数化知识</strong>”（精准、可随时更新的外部数据）相结合。其运作逻辑就是在 LLM 生成文本前，先通过检索机制从外部知识库中动态获取相关信息，<strong>并将这些“参考资料”融入生成过程，从而提升输出的准确性和时效性。</strong></p>
+<blockquote>
+<p>RAG 就是让 LLM 学会了“开卷考试”，它既能利用自己学到的知识，也能随时查阅外部资料。</p>
+</blockquote>
+<h4 id="技术原理">技术原理</h4>
+<p>就是分成两个步骤嘛。</p>
+<p>（1）<strong>检索阶段：寻找“非参数化知识”</strong></p>
+<ul>
+<li><strong>知识向量化</strong>：<strong>嵌入模型（Embedding Model）</strong> 充当了“连接器”的角色。它将外部知识库编码为<strong>向量索引（Index）</strong>，存入<strong>向量数据库</strong>。</li>
+<li><strong>语义召回</strong>：当用户发起查询时，检索模块利用同样的嵌入模型将<strong>问题向量化</strong>，并通过<strong>相似度搜索（Similarity Search）</strong>，从海量数据中精准锁定与问题最相关的文档片段。</li>
+</ul>
+<p>（2）<strong>生成阶段：融合两种知识</strong></p>
+<ul>
+<li><strong>上下文整合</strong>：<strong>生成模块</strong>接收检索阶段送来的相关文档片段以及用户的原始问题。</li>
+<li><strong>指令引导生成</strong>：该模块会遵循预设的 <strong>Prompt</strong> 指令，将<strong>上下文与问题有效整合</strong>，并引导 LLM（如 DeepSeek）进<strong>行可控的、有理有据的文本生成。</strong></li>
+</ul>
+<p>［原图未公开］</p>
+<h4 id="为什么需要使用RAG？">为什么需要使用RAG？</h4>
+<p>在选择具体的技术路径时，一个重要的考量是成本与效益的平衡。通常，我们应优先选择对模型改动最小、成本最低的方案，所以技术选型路径往往遵循的顺序是<strong>提示词工程（Prompt Engineering）</strong>（适用于任务简单，模型已有相关知识的场景） -&gt; <strong>检索增强生成（RAG）</strong>（如果模型缺乏特定或实时知识而无法回答，则使用 RAG，通过外挂知识库为其提供上下文信息。） -&gt; <strong>微调（Fine-tuning）</strong>（当目标是改变模型“如何做”（行为/风格/格式）而不是“知道什么”（知识））。</p>
+<blockquote>
+<p>上面的三个技术都是为了改变一些LLM本身的局限。</p>
+</blockquote>
+<p>RAG 的出现填补了通用模型与专业领域之间的鸿沟，它在解决如表 1-2 所示 LLM 局限时尤其有效：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">问题</th>
+<th style="text-align:center">RAG的解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>静态知识局限</strong></td>
+<td style="text-align:center">实时检索外部知识库，支持动态更新</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>幻觉（Hallucination）</strong></td>
+<td style="text-align:center">基于检索内容生成，错误率降低</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>领域专业性不足</strong></td>
+<td style="text-align:center">引入领域特定知识库（如医疗/法律）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>数据隐私风险</strong></td>
+<td style="text-align:center">本地化部署知识库，避免敏感数据泄露</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="构建RAG的最小可行系统">构建RAG的最小可行系统</h3>
+<p>1）<strong>数据准备与清洗</strong>：这是系统的地基。<strong>我们需要将 PDF、Word 等多源异构数据标准化</strong>，并采用合理的<strong>分块策略</strong>（如按语义段落切分而非固定字符数），避免信息在切割中支离破碎。</p>
+<p>（2）<strong>索引构建</strong>：将切分好的文本通过<strong>嵌入模型</strong>转化为向量，并存入数据库。可以在此阶段关联<strong>元数据</strong>（如来源、页码），这对后续的精确引用很有帮助。</p>
+<p>（3）<strong>检索策略优化</strong>：不要依赖单一的向量搜索。可以采用<strong>混合检索</strong>（向量+关键词）等方式来提升召回率，并引入<strong>重排序</strong>模型对检索结果进行二次精选，确保 LLM 看到的都是精华。</p>
+<p>（4）<strong>生成与提示工程</strong>：最后，设计一套清晰的 <strong>Prompt 模板</strong>，引导 LLM 基于检索到的上下文回答用户问题，并明确要求模型“不知道就说不知道”，防止幻觉。</p>
+<hr>
+<h3 id="数据准备">数据准备</h3>
+<p><strong>高质量输入是高质量输出的前提。</strong></p>
+<p>RAG 系统中，<strong>数据加载</strong>是整个流水线的第一步，也是不可或缺的一步。文档加载器负责将各种格式的<strong>非结构化文档</strong>（如PDF、Word、Markdown、HTML等）转换为<strong>程序可以处理的结构化数据</strong>。数据加载的质量会直接影响后续的<strong>索引构建、检索效果和最终的生成质量。</strong></p>
+<p>数据加载主要是分成三个核心任务：</p>
+<ul>
+<li>一：解析不同格式的<strong>原始文档</strong>。</li>
+<li>二：是在解析过程中同时抽取<strong>文档来源、页码、作者等关键信息作为元数据</strong>。</li>
+<li>三：是把<strong>文本和元数据整理成统一的数据结构</strong>，方便后续进行切分、向量化和入库</li>
+</ul>
+<h4 id="文档加载器">文档加载器</h4>
+<p>上面这种东西就不重复造轮子了。现在市面上有很多的<strong>现成工具可以使用。</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">工具名称</th>
+<th style="text-align:center">特点</th>
+<th style="text-align:center">适用场景</th>
+<th style="text-align:center">性能表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>PyMuPDF4LLM</strong></td>
+<td style="text-align:center"><strong>PDF→Markdown转换</strong>，OCR+表格识别</td>
+<td style="text-align:center">科研文献、技术手册</td>
+<td style="text-align:center">开源免费，GPU加速</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>TextLoader</strong></td>
+<td style="text-align:center"><strong>基础文本文件加载</strong></td>
+<td style="text-align:center">纯文本处理</td>
+<td style="text-align:center">轻量高效</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>DirectoryLoader</strong></td>
+<td style="text-align:center">批量目录文件处理</td>
+<td style="text-align:center">混合格式文档库</td>
+<td style="text-align:center">支持多格式扩展</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Unstructured</strong></td>
+<td style="text-align:center">多格式文档解析</td>
+<td style="text-align:center"><strong>PDF、Word、HTML等</strong></td>
+<td style="text-align:center"><strong>统一接口</strong>，智能解析</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>FireCrawlLoader</strong></td>
+<td style="text-align:center">网页内容抓取</td>
+<td style="text-align:center">在线文档、新闻</td>
+<td style="text-align:center">实时内容获取</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>LlamaParse</strong></td>
+<td style="text-align:center">深度PDF结构解析</td>
+<td style="text-align:center">法律合同、学术论文</td>
+<td style="text-align:center">解析精度高，商业API</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Docling</strong></td>
+<td style="text-align:center">模块化企业级解析</td>
+<td style="text-align:center">企业合同、报告</td>
+<td style="text-align:center">IBM生态兼容</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Marker</strong></td>
+<td style="text-align:center"><strong>PDF→Markdown，GPU加速</strong></td>
+<td style="text-align:center">科研文献、书籍</td>
+<td style="text-align:center">专注PDF转换</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>MinerU</strong></td>
+<td style="text-align:center">多模态集成解析</td>
+<td style="text-align:center">学术文献、财务报表</td>
+<td style="text-align:center">集成LayoutLMv3+YOLOv8</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>我可能主要是注重于PDF，因为后面肯定需要加入PDF版的论文，帮我看论文。</p>
+</blockquote>
+<p>这里会着重教一下这个Unstructured。</p>
+<h5 id="Unstructured">Unstructured</h5>
+<p>Unstructured 在<strong>格式支持和内容解析方面</strong>具有明显优势，它<strong>一方面支持 PDF、Word、Excel、HTML、Markdown 等多种文档格式，<strong>并通过</strong>统一的 API 接口</strong>避免为不同格式分别编写代码，另一方面可以<strong>自动识别标题、段落、表格、列表等文档结构</strong>，同时保留相应的元数据信息。</p>
+<blockquote>
+<p>多格式，但是统一API接口，很爽的啦。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th><code>Title</code></th>
+<th style="text-align:center">文档标题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NarrativeText</code></td>
+<td style="text-align:center">由多个完整句子组成的正文文本，不包括标题、页眉、页脚和说明文字</td>
+</tr>
+<tr>
+<td><code>ListItem</code></td>
+<td style="text-align:center">列表项，属于列表的正文文本元素</td>
+</tr>
+<tr>
+<td><code>Table</code></td>
+<td style="text-align:center">表格</td>
+</tr>
+<tr>
+<td><code>Image</code></td>
+<td style="text-align:center">图像元数据</td>
+</tr>
+<tr>
+<td><code>Formula</code></td>
+<td style="text-align:center">公式</td>
+</tr>
+<tr>
+<td><code>Address</code></td>
+<td style="text-align:center">物理地址</td>
+</tr>
+<tr>
+<td><code>EmailAddress</code></td>
+<td style="text-align:center">邮箱地址</td>
+</tr>
+<tr>
+<td><code>FigureCaption</code></td>
+<td style="text-align:center">图片标题/说明文字</td>
+</tr>
+<tr>
+<td><code>Header</code></td>
+<td style="text-align:center">文档页眉</td>
+</tr>
+<tr>
+<td><code>Footer</code></td>
+<td style="text-align:center">文档页脚</td>
+</tr>
+<tr>
+<td><code>CodeSnippet</code></td>
+<td style="text-align:center">代码片段</td>
+</tr>
+<tr>
+<td><code>PageBreak</code></td>
+<td style="text-align:center">页面分隔符</td>
+</tr>
+<tr>
+<td><code>PageNumber</code></td>
+<td style="text-align:center">页码</td>
+</tr>
+<tr>
+<td><code>UncategorizedText</code></td>
+<td style="text-align:center">未分类的自由文本</td>
+</tr>
+<tr>
+<td><code>CompositeElement</code></td>
+<td style="text-align:center"><strong>分块处理时产生的复合元素</strong>(由上述的一个或多个连续的文本元素组合而成)</td>
+</tr>
+</tbody>
+</table>
+<p>上面就是<strong>这个Unstructured 支持的文档元素类型</strong>。</p>
+<hr>
+<h4 id="文本分块">文本分块</h4>
+<p>文本分块（Text Chunking）是<strong>构建 RAG 流程的关键步骤。<strong>它的原理是将加载后的长篇文档，<strong>切分成更小、更易于处理的单元</strong>。这些被切分出的文本块，是后续向量检索和模型处理的</strong>基本单位</strong>。</p>
+<h5 id="重要性">重要性</h5>
+<ol>
+<li>满足模型上下文限制</li>
+</ol>
+<ul>
+<li>
+<p><strong>嵌入模型</strong>：将文本块变成向量。<strong>这类模型有严格的输入长度上限。<strong>文本块的大小</strong>必须</strong>小于等于嵌入模型的上下文窗口。</p>
+<blockquote>
+<p>许多常用的嵌入模型（如 <code>bge-base-zh-v1.5</code>）的上下文窗口为512个token。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>大语言模型</strong>：负责根据检索到的上下文生成答案。<strong>检索到的所有文本块，连同用户问题和提示词，都必须能被放入这个窗口中。</strong></p>
+<blockquote>
+<p>现在的大模型应该都能放下了吧。</p>
+</blockquote>
+</li>
+</ul>
+<ol start="2">
+<li>
+<p>块不是越大越好</p>
+<p>词嵌入模型大多是基于的<strong>Transformer模型</strong>，有分词，向量化，池化（含有压缩）等步骤。<strong>压缩的信息损失是不可避免的</strong>。</p>
+<p><strong>文本块越长，包含的语义点越多，这个单一向量所承载的信息就越稀释</strong>，导致其表示变得笼统，关键细节被模糊化，从而降低了检索的精度。</p>
+</li>
+<li>
+<p>块太长了，LLM检索不到</p>
+<p>有研究表明 <a target="_blank" rel="noopener" href="https://datawhalechina.github.io/all-in-rag/#fn-1">1</a>，当LLM处理非常长的、充满大量信息的上下文时，<strong>它倾向于更好地记住开头和结尾的信息，而忽略中间部分的内容。</strong></p>
+</li>
+<li>
+<p>聚焦主体</p>
+<p>**一个好的文本块应该聚焦于一个明确、单一的主题。**如果一个块包含太多不相关的主题，它的语义就会被稀释，导致在检索时无法被精确匹配。</p>
+</li>
+</ol>
+<h5 id="分块策略">分块策略</h5>
+<p>这是开源框架LangChain提供的几种核心策略。</p>
+<ul>
+<li>
+<p><strong>固定分块大小</strong></p>
+<p>有两个步骤：<strong>按段落分割，再智能合并。</strong></p>
+<p>但是实际上这种方法并不是固定的大小分块。<strong>会优先保持段落完整性，处理超长段落，应用重叠机制（在块之间保持内容重叠）。</strong></p>
+<p>&lt;!–code￼0–&gt;</p>
+<blockquote>
+<p>LangChain 的实现更准确地应该称为&quot;段落感知的自适应分块&quot;，块大小会根据段落边界动态调整。</p>
+<p>这种方法的主要优势在于<strong>实现简单、处理速度快且计算开销小</strong>。劣势在于可能会在<strong>语义边界处切断文本</strong>，<strong>影响内容的完整性和连贯性</strong>。</p>
+<p>这种方法在<strong>日志分析、数据预处理</strong>等场景中仍有其应用价值。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>递归字符分块</strong></p>
+<p>这里是使用的一个分块器。<strong>RecursiveCharacterTextSplitter</strong>是一种<strong>递归式字符分块器</strong>，通过一组具有<strong>优先级层级的分隔符</strong>（如段落、句子、单词）来切分文本。如果使用<strong>高优先级分隔符</strong>切分后得到的片段仍然超过<strong>设定的块大小（<code>chunk_size</code>）</strong>，就会对该片段使用<strong>下一级分隔符继续切分</strong>，直到所有片段都满足大小要求或分隔符用尽。</p>
+<p>&lt;!–code￼1–&gt;</p>
+<blockquote>
+<p>递归字符分块的核心思想是<strong>分层递归分割</strong>：优先保持较大的语义单元（段落），如果太大则降级到较小的单元（句子、单词、字符）。这种机制在控制块大小的同时，最大限度地保留了原始的语义结构，特别适合处理长文档或格式规整的文本（如代码、论文、法律文书）。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>语义分块</strong></p>
+<p>这种方法不依赖于固定的字符数或预设的分隔符，而是尝试根据文本的语义内涵来切分。其核心是：<strong>在语义主题发生显著变化的地方进行切分</strong>。这使得每个分块<strong>都具有高度的内部语义一致性。</strong></p>
+<p>使用LangChain 提供了 <strong><code>langchain_experimental.text_splitter.SemanticChunker</code></strong> 来实现这一功能。</p>
+<p>实现步骤：</p>
+<ul>
+<li>
+<p><strong>句子分割</strong>：将文本安装标准的句子分割规则将文本<strong>拆成句子列表。</strong></p>
+</li>
+<li>
+<p><strong>上下文感知嵌入</strong>：该分块器不是对每个句子独立进行嵌入，而是通过 <code>buffer_size</code> 参数（默认为1）来<strong>捕捉上下文信息</strong>。对于列表中的每一个句子，这种方法会将其与前后各 <code>buffer_size</code> 个句子组合起来，然后<strong>对这个临时的、更长的组合文本进行嵌入</strong>。</p>
+</li>
+<li>
+<p><strong>计算语义距离 (Distance Calculation)</strong>：计算每对相邻句子的嵌入向量之间的余弦距离。距离越远差异越明显。</p>
+</li>
+<li>
+<p><strong>识别断点</strong>：会取所有距离值得<strong>第95百分位的值作为切分阈值</strong>。所有距离大于此阈值的点，都被识别为语义上的“断点”。</p>
+<p>这个地方是关键。有<code>percentile</code> (百分位法 - <strong>默认方法</strong>)，<code>standard_deviation</code> (标准差法)，<code>interquartile</code> (四分位距法)，<code>gradient</code> (梯度法）</p>
+</li>
+<li>
+<p><strong>合并成块 (Merging into Chunks)</strong>：根据切分点，将上面离散的句子拼成语义相同的块。</p>
+</li>
+</ul>
+<p>&lt;!–code￼2–&gt;</p>
+</li>
+<li>
+<p><strong>文档分块</strong></p>
+<p>对于<strong>具有明确结构标记的文档格式</strong>（如Markdown、HTML、LaTex），可以利用这些标记来实现<strong>更智能、更符合逻辑</strong>的分割。</p>
+<p>针对结构清晰的 Markdown 文档，LangChain 提供了 <code>MarkdownHeaderTextSplitter</code> 来处理。</p>
+<ul>
+<li>
+<p>定义明确的分割规则。</p>
+<p>即用户定义一个明确的<strong>标题层级</strong>。例如 <code>[ (&quot;#&quot;, &quot;Header 1&quot;), (&quot;##&quot;, &quot;Header 2&quot;) ]</code>，告诉分块器 <code>#</code> 是一级标题，<code>##</code> 是二级标题。</p>
+</li>
+<li>
+<p>内容聚合。</p>
+<p>将相同层级的内容<strong>聚合在一起</strong>。每个内容块会被赋予一个包含其完整标题路径的元数据。</p>
+</li>
+</ul>
+<p>如果一个层级的内容太多了的话，可能超过了上下文的窗口的话，**就会将这个划分方式与其他的方式一起运用。**形成组合使用。</p>
+<p><strong>具体流程：</strong></p>
+<ul>
+<li>第一步，使用 <code>MarkdownHeaderTextSplitter</code> 将文档按标题分割成<strong>若干个大的、带有元数据的逻辑块</strong>。</li>
+<li>第二步，对<strong>这些逻辑块</strong>再应用 <code>RecursiveCharacterTextSplitter</code>，将其进一步切分为<strong>符合 <code>chunk_size</code> 要求的小块</strong>。由于这个过程是在第一步之后进行的，所有最终生成的小块都会<strong>继承</strong>来自第一步的标题元数据。</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>还有其他的开源框架的划分方法。Unstructured，<a target="_blank" rel="noopener" href="https://docs.llamaindex.ai/en/stable/module_guides/loading/node_parsers/modules/">LlamaIndex</a> ，<a target="_blank" rel="noopener" href="https://chunkviz.up.railway.app/"><strong>ChunkViz</strong></a></p>
+</blockquote>
+<hr>
+<h3 id="索引构建">索引构建</h3>
+<h5 id="向量嵌入">向量嵌入</h5>
+<p>**向量嵌入（Embedding）**是一种将真实世界中复杂、高维的数据对象（如文本、图像、音频、视频等）转换为数学上易于处理的、低维、稠密的连续数值向量的技术。</p>
+<p>［原图未公开］</p>
+<p>Embedding 的真正意义在于，它产生的向量不是随机数值的堆砌，而是对数据<strong>语义</strong>的数学编码。</p>
+<ul>
+<li><strong>核心原则</strong>：在 Embedding 构建的向量空间中，<strong>语义上相似的对象，其对应的向量在空间中的距离会更近；而语义上不相关的对象，它们的向量距离会更远。</strong></li>
+<li><strong>度量方式</strong>：直接在两个向量之间计算 <strong>余弦相似度，点积，欧式距离。</strong></li>
+</ul>
+<h6 id="在RAG中的作用">在RAG中的作用</h6>
+<ul>
+<li><strong>离线索引构建</strong>：使用 Embedding 模型将<strong>每个文档块（Chunk）转换为向量，存入专门的向量数据库中。</strong></li>
+<li><strong>在线查询检索</strong>：当用户提出问题时，使用<strong>同一个</strong> Embedding 模型将用户的问题也转换为一个向量。</li>
+<li>**相似度计算：**在向量数据库中，<strong>计算“问题向量”与所有“文档块向量”的相似度。</strong></li>
+<li><strong>召回上下文</strong>：选取相似度最高的 <strong>Top-K 个文档块</strong>，作为<strong>补充的上下文信息</strong>，与原始问题一同送给大语言模型（LLM）生成最终答案。</li>
+</ul>
+<h5 id="多模态嵌入">多模态嵌入</h5>
+<p>即，将相同内容的图片以及文本还有其他的信息形式映射到同一个向量空间中，语义相同的向量，距离就近。</p>
+<p>多模态嵌入其目的是将<strong>不同类型的数据（如图像和文本）<strong>映射到</strong>同一个共享的向量空间</strong>。在这个统一的空间里，一段描述“一只奔跑的狗”的文字，其向量会非常接近一张真实小狗奔跑的图片向量。</p>
+<p>典型的例子就是CLIP。</p>
+<h5 id="向量数据库">向量数据库</h5>
+<p>我们的向量存储在数据库中的，但是当这个向量数目来到了几十万几百万的时候：<strong>如何快速、准确地从海量向量中找到与用户查询最相似的那几个？</strong></p>
+<p>向量数据库的主要功能：</p>
+<ul>
+<li><strong>高效的相似性搜索</strong>：向量数据库最重要的功能。它利用<strong>专门的索引技术（如 HNSW, IVF）</strong>，能够在数十亿级别的向量中实现<strong>毫秒级的近似最近邻（ANN）查询</strong>，快速找到与给定查询最相似的数据。</li>
+<li><strong>高维数据存储与管理</strong>：专门为存储高维向量（通常维度成百上千）而优化，有增、删、改、查等基本操作。</li>
+<li><strong>丰富的查询能力</strong>：能按照各种要求进行查询。</li>
+<li><strong>可扩展与高可用</strong>：现代向量数据库通常采用<strong>分布式架构</strong>，具备<strong>良好的水平扩展能力和容错性</strong>，能够通过<strong>增加节点来应对数据量的增长</strong>，并确保服务的稳定可靠。</li>
+</ul>
+<blockquote>
+<p><strong>与传统数据库的区别：</strong></p>
+<p>传统的数据库（如 <strong>MySQL</strong>）擅长处理结构化数据的精确匹配查询（例如，<code>WHERE age = 25</code>），但它们<strong>并非为处理高维向量的相似性搜索而设计</strong>的。如果让其来计算相似度的话，速度太慢了。</p>
+<p><strong>向量数据库 (Vector Database)</strong> 很好的解决了这一问题，它是<strong>一种专门设计用于高效存储、管理和查询高维向量的数据库系统。</strong></p>
+<p>这两种数据库是互补的关系：利用<strong>传统数据库存储业务元数据和结构化信息</strong>，而<strong>向量数据库则专门负责处理和检索由 AI 模型产生的海量向量数据。</strong></p>
+</blockquote>
+<p>向量数据库的<strong>核心</strong>是<strong>高效处理高维向量的相似性搜索</strong>。</p>
+<p>主要的技术手段有：基于树的方法，基于哈希的方法，基于图的方法，基于量化的方法。</p>
+<h6 id="主流数据库">主流数据库</h6>
+<p>当前主流的向量数据库产品包括：</p>
+<p><a target="_blank" rel="noopener" href="https://www.pinecone.io/"><strong>Pinecone</strong> </a>是一款<strong>完全托管的向量数据库服务</strong>，采用Serverless架构设计。它提供存储计算分离、自动扩展和负载均衡等企业级特性，并保证99.95%的SLA。Pinecone支持多种语言SDK，提供极高可用性和低延迟搜索（&lt;100ms），特别适合企业级生产环境、高并发场景和大规模部署。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/milvus-io/milvus"><strong>Milvus</strong> </a>是一款<strong>开源的分布式向量数据库</strong>，采用分布式架构设计，支持GPU加速和多种索引算法。它能够处理亿级向量检索，提供高性能GPU加速和完善的生态系统。Milvus特别适合大规模部署、高性能要求的场景，以及需要自定义开发的开源项目。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/qdrant/qdrant"><strong>Qdrant</strong> </a>是一款<strong>高性能的开源向量数据库</strong>，采用Rust开发，支持二进制量化技术。它提供多种索引策略和向量混合搜索功能，能够实现极高的性能（RPS&gt;4000）和低延迟搜索。Qdrant特别适合性能敏感应用、高并发场景以及中小规模部署。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/weaviate/weaviate"><strong>Weaviate</strong> </a>是一款<strong>支持GraphQL的AI集成向量数据库</strong>，提供20+AI模块和多模态支持。它采用GraphQL API设计，支持RAG优化，特别适合AI开发、多模态处理和快速开发场景。Weaviate具有活跃的社区支持和易于集成的特点。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/chroma-core/chroma"><strong>Chroma</strong> </a>是一款<strong>轻量级的开源向量数据库</strong>，采用本地优先设计，无依赖。它提供零配置安装、本地运行和低资源消耗等特性，特别适合原型开发、教育培训和小规模应用。Chroma的部署简单，适合快速原型开发。</p>
+<p><strong>选择建议</strong>：</p>
+<ul>
+<li><strong>新手入门/小型项目</strong>：从 <code>ChromaDB</code> 或 <code>FAISS</code> 开始是最佳选择。<strong>它们与 LangChain/LlamaIndex 紧密集成，几行代码就能运行，且能满足基本的存储和检索需求。</strong></li>
+<li><strong>生产环境/大规模应用</strong>：当数据量超过<strong>百万级，或需要高并发、实时更新、复杂元数据过滤时</strong>，应考虑更专业的解决方案，如 <code>Milvus</code>、<code>Weaviate</code> 或云服务 <code>Pinecone</code>。</li>
+</ul>
+<hr>
+<h3 id="索引优化">索引优化</h3>
+<h4 id="上下文拓展">上下文拓展</h4>
+<p>使用<strong>小块文本</strong>进行检索可以获得更高的精确度，但小块文本<strong>缺乏足够的上下文</strong>，可能导致大语言模型（LLM）<strong>无法生成高质量的答案</strong>；而使用<strong>大块文本</strong>虽然上下文丰富，却容易<strong>引入噪音，降低检索的相关性。</strong></p>
+<p>这里就引用了一种方式： <strong>句子窗口检索（Sentence Window Retrieval）</strong>。</p>
+<p>这个方式主要是 <strong>为检索精确性而索引小块，为上下文丰富性而检索大块</strong>。</p>
+<p>工作流程如下：</p>
+<ul>
+<li><strong>索引阶段</strong>：将文档分割成<strong>单个句子</strong>，每个句子都能作为独立的“节点”存在向量数据库中。每个节点还有这个句子的<strong>前N个和后N个句子（上下文窗口）</strong>。</li>
+<li><strong>检索阶段</strong>：当用户发起查询，系统会在<strong>所有的句子节点</strong>上执行相似度搜索。找到最像的哪一个。</li>
+<li><strong>后处理阶段：</strong> 检索到最像的句子节点之后，再来<strong>读取这个句子节点的上下文窗口（前后N个句子）。</strong></li>
+<li><strong>生成阶段</strong>：将上面的给LLM，进行生成即可。</li>
+</ul>
+<h4 id="结构化索引">结构化索引</h4>
+<p>数据库太大了之后，传统的RAG方法（即对所有文档进行top-k相似度搜索）太慢。</p>
+<p><strong>当一个查询可能只与其中一两个文档相关时</strong>，在整个文档库中进行无差别的向量搜索，<strong>不仅效率低下</strong>，还容易被不相关的文本块干扰，<strong>导致检索结果不精确。</strong></p>
+<p>使用<strong>结构化索引</strong>来解决。</p>
+<p>即，我们的每条句子都有一个与之对应的<strong>元数据</strong>，我们每次在进行询问问题的时候，都会先依据每条的句子元数据与问题的匹配程度<strong>筛选</strong>，剩下的句子会少很多。</p>
+<p>然后在这个小集合中来进行<strong>昂贵的向量计算。</strong></p>
+<blockquote>
+<p>现在用户问：“请总结一下 2023 年第二季度财报中关于 AI 的论述”</p>
+<p>系统会分两步走：</p>
+<ol>
+<li><strong>元数据预过滤（Metadata Filtering）</strong><br>
+先在所有文本块的元数据中筛选：
+<ul>
+<li><code>document_type == '财报'</code></li>
+<li><code>year == 2023</code></li>
+<li><code>quarter == 'Q2'</code><br>
+这一步之后，剩下的候选集可能从 10 万个块缩小到几百个块，而且都是与时间、文档类型精确匹配的。</li>
+</ul>
+</li>
+<li><strong>向量搜索（Vector Search）</strong><br>
+只在上面过滤后的小集合里，对用户问题 “关于 AI 的论述” 做向量相似度搜索，找出最相关的那几个块。</li>
+</ol>
+</blockquote>
+<hr>
+<h3 id="检索优化">检索优化</h3>
+<h4 id="混合检索">混合检索</h4>
+<p>混合检索（Hybrid Search）是一种结合了 <strong>稀疏向量（Sparse Vectors）</strong> 和 <strong>密集向量（Dense Vectors）</strong> 优势的先进搜索技术。旨在同时利用<strong>稀疏向量的关键词精确匹配能力</strong>和<strong>密集向量的语义理解能力</strong>，以克服单一向量检索的局限性，从而在各种搜索场景下提供<strong>更准确、更鲁棒</strong>的检索结果。</p>
+<h5 id="稀疏向量">稀疏向量</h5>
+<p>稀疏向量，也常被称为“词法向量”，是<strong>基于词频统计的传统信息检索方法的数学表示。<strong>它通常是一个</strong>维度极高（与词汇表大小相当）但绝大多数元素为零</strong>的向量。</p>
+<p>核心是<strong>词袋匹配模型</strong>。使用<strong>一个词汇表中的词来组合表示文章</strong>。其中，向量每个维度都代表一个词在这个文档中的<strong>重要性</strong>（权重）。</p>
+<blockquote>
+<p>使用一个词汇表长度的稀疏向量来表示一篇文章，其中只有文档中实际出现的词对应的维度有非零值。每个维度上的值是TF‑IDF 或 BM25 权重</p>
+</blockquote>
+<p>这类向量的经典权重计算方法是 <strong>TF-IDF</strong>。在信息检索领域，<strong>BM25</strong> 则是基于这种稀疏表示的成功且应用广泛的<strong>排序算法之一</strong>。</p>
+<h5 id="密集向量">密集向量</h5>
+<p>密集向量，也常被称为**“语义向量”<strong>，是通过深度学习模型学习到的数据（如文本、图像）的</strong>低维、稠密的浮点数表示。**</p>
+<p>这些向量旨在将原始数据映射到一<strong>个连续的、充满意义的“语义空间”中来捕捉“语义”或“概念”。</strong></p>
+<p>在理想的语义空间中，<strong>向量之间的距离和方向代表了它们所表示概念之间的关系。</strong></p>
+<p>优点就是能够理解同义词、近义词和上下文关系，泛化能力强。缺点也是<strong>可解释性差</strong>（向量中的每个维度通常没有具体的物理意义），需要<strong>大量数据和算力进行模型训练</strong>，且对于未登录词（OOV）的处理相对困难。</p>
+<blockquote>
+<p><strong>OOV（Out-of-Vocabulary）未登录词</strong>：**指在模型训练时没有出现在词汇表中，但在实际使用时遇到的新词汇。**例如，如果模型训练时词汇表中没有&quot;ChatGPT&quot;这个词，<strong>那么在实际应用中遇到它时就是OOV。</strong></p>
+<p>传统的稀疏向量方法（如BM25）对OOV词汇会完全忽略，而现代的密集向量方法通过子词分割（如BPE、WordPiece）可以更好地处理OOV问题。</p>
+</blockquote>
+<p><strong>混合检索</strong>的核心就是：**同时用多种检索方法（如稀疏检索 BM25 和密集向量语义检索）分别得到各自的结果（分数或排名），然后通过一个融合策略将这些异构的结果合并成一个统一的、最终的排名列表。**下面有两种方式。</p>
+<h5 id="倒数排序融合（RRF）">倒数排序融合（RRF）</h5>
+<p>$$<br>
+\operatorname{RRFscore}(d) = \sum_{i=1}^{k} \frac{1}{\mathrm{rank}_i(d)+c}<br>
+$$</p>
+<p>其中 c<em>c</em> 通常取 60，用于平滑排名靠前文档的权重。</p>
+<p>**思路：**一个文档如果在两种检索方法中都排得很靠前（例如第 1、第 2），它的 RRF 得分就会很高；如果只有一种方法排得高，另一种排得很靠后，得分就会明显降低。</p>
+<p>**优点：**不需要对原始得分进行归一化，对得分尺度不敏感，实现简单且效果稳定。</p>
+<h5 id="加权线性组合">加权线性组合</h5>
+<p>$$<br>
+\operatorname{Hybridscore} = \alpha \cdot \operatorname{Densescore} + (1-\alpha)\cdot\operatorname{Sparsescore}<br>
+$$</p>
+<p>其中 $α*∈[0,1]$是权重参数。</p>
+<p><strong>思想</strong>：通过调整 α<em>α</em>，你可以自由控制<strong>语义匹配</strong>和<strong>关键词匹配</strong>的重要程度。</p>
+<p><strong>优点</strong>：灵活、可解释，能根据业务场景手动调节。</p>
+<h5 id="混合检索的优势与局限">混合检索的优势与局限</h5>
+<table>
+<thead>
+<tr>
+<th>优势</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>召回率与准确率高</strong>：能同时捕获关键词和语义，显著优于单一检索。</td>
+<td><strong>计算资源消耗大</strong>：需要同时维护和查询两套索引。</td>
+</tr>
+<tr>
+<td><strong>灵活性强</strong>：可通过融合策略和权重调整，适应不同业务场景。</td>
+<td><strong>参数调试复杂</strong>：融合权重等超参数需要反复实验调优。</td>
+</tr>
+<tr>
+<td><strong>容错性好</strong>：关键词检索可部分弥补向量模型对拼写错误或罕见词的敏感性。</td>
+<td><strong>可解释性仍是挑战</strong>：融合后的结果排序理由难以直观分析。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="查询构建">查询构建</h4>
+<p>在实际的使用过程中，我们常常需要处理<strong>更加复杂和多样化的数据</strong>，包括<strong>结构化数据</strong>（如SQL数据库）、<strong>半结构化数据</strong>（如带有元数据的文档）以及<strong>图数据</strong>。</p>
+<p>用户的查询也可能不仅仅是简单的语义匹配，而是<strong>包含复杂的过滤条件、聚合操作或关系查询。</strong></p>
+<p>查询构建就是通过LLM将<strong>用户的自然语言查询“翻译”成针对特定数据源的结构化查询语言</strong>或带有过滤条件的请求。</p>
+<h5 id="文本到元数据过滤器">文本到元数据过滤器</h5>
+<p>我们的向量索引不仅仅只有向量，还附加的有<strong>元数据</strong>。例如：文档来源、发布日期、作者、章节、类别等。</p>
+<p>这样我们可以在<strong>除了语义搜索之外进行精确的过滤。</strong></p>
+<p><strong>自查询检索器（Self-Query Retriever）</strong> 是LangChain中实现这一功能的核心组件。</p>
+<ol>
+<li>
+<p><strong>定义元数据结构</strong>：首先，需要向LLM清晰地描述文档内容和每个元数据字段的含义及类型。</p>
+</li>
+<li>
+<p>查询解析</p>
+<p>：当用户输入一个自然语言查询时，自查询检索器会调用LLM，将查询分解为两部分：</p>
+<ul>
+<li><strong>查询字符串（Query String）</strong>：用于进行<strong>语义搜索</strong>的部分。</li>
+<li><strong>元数据过滤器（Metadata Filter）</strong>：从查询中提取出的<strong>结构化过滤条件</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>执行查询</strong>：检索器将解析出的查询字符串和元数据过滤器发送给向量数据库，执行一次<strong>同时包含语义搜索和元数据过滤的查询。</strong></p>
+</li>
+</ol>
+<p>例如，对于查询“关于2022年发布的机器学习的论文”，自查询检索器会将其解析为：</p>
+<ul>
+<li><strong>查询字符串</strong>: “机器学习的论文”</li>
+<li><strong>元数据过滤器</strong>: <code>year == 2022</code></li>
+</ul>
+<blockquote>
+<p>说起来这么高大上，不就是<strong>按照硬性标签来确定向量计算的范围嘛。</strong></p>
+</blockquote>
+<h5 id="文本到Cypher">文本到Cypher</h5>
+<p>Cypher 是<strong>图数据库（如 Neo4j）中最常用的查询语言</strong>，其地位类似于 SQL 之于关系数据库。</p>
+<p>它采用一种直观的方式来匹配图中的模式和关系，例如 <code>(:Person {name:&quot;Tomaz&quot;})-[:LIVES_IN]-&gt;(:Country {name:&quot;Slovenia&quot;})</code> 描述了一个人和一个国家以及他们之间的“居住在”关系。</p>
+<p>其<strong>工作流程</strong>通常是：</p>
+<ol>
+<li>接收用户的自然语言问题。</li>
+<li>LLM 根据<strong>预先提供的图谱模式（Schema）</strong>，将问题转换为 Cypher 查询。</li>
+<li>在图数据库上执行该查询，获取精确的结构化数据。</li>
+<li>(可选)将查<strong>询结果再次交由 LLM，生成通顺的自然语言答案。</strong></li>
+</ol>
+<blockquote>
+<p>这一步非常重要，所以，通常使用性能较强的API。</p>
+</blockquote>
+<h5 id="文本到SQL">文本到SQL</h5>
+<blockquote>
+<p>这个在教程中是单开一栏的，<strong>可能比较重要吧。</strong></p>
+</blockquote>
+<p><strong>文本到SQL（Text-to-SQL）<strong>正是为了打破人与结构化数据之间的语言障碍而生。它利用大语言模型（LLM）将用户的</strong>自然语言问题</strong>，直接翻译成可以在数据库上执行的<strong>SQL查询语句。</strong></p>
+<h6 id="难点">难点</h6>
+<ul>
+<li><strong>幻觉问题</strong>： LLM 可能会“想象”出数据库中不存在的表或字段。</li>
+<li><strong>对数据库的理解不足</strong>： LLM 需要<strong>准确理解表的结构、字段的含义以及表与表之间的关联关系</strong>，才能生成正确的 <code>JOIN</code> 和 <code>WHERE</code> 子句。</li>
+<li><strong>处理用户的模糊性</strong>：有可能这个用户的提问非常模糊，LLM需要从这个模糊的需求中推理出精准的查询要求，<strong>模型需要具备一定的容错和推理能力</strong></li>
+</ul>
+<h6 id="优化策略">优化策略</h6>
+<ul>
+<li><strong>提供精确的数据库模式</strong>：我们需要向LLM提供数据库中相关表的 **<code>CREATE TABLE</code> 语句。**使得LLM清楚地了解数据库的形式。</li>
+<li><strong>提供高质量的示例</strong>：提供几个案例给LLM，这样其能<strong>生成比较精准高质量的查询。</strong></li>
+<li><strong>利用RAG增强上下文</strong>：就是给LLM外挂一个知识库，其包括了表和段的详细描述等相关信息。</li>
+<li><strong>错误修正与反思</strong>：生成SQL之后，会尝试执行，然后根据错误报告再进行修改。</li>
+</ul>
+<hr>
+<h4 id="查询重构与并发">查询重构与并发</h4>
+<p>**用户的原始问题并不是最优的检索输入。**这个可能过于复杂，包含歧义。</p>
+<p>所以我们需要将用户的原始问题进行解构以及重组成<strong>严谨精准的问题</strong>。这个也就是在检索之前<strong>对用户的查询进行“预处理”。</strong></p>
+<p>主要包括<strong>两个关键技术</strong>：</p>
+<ul>
+<li><strong>查询翻译</strong>：将自然语言转换为<strong>更适合检索的形式。</strong></li>
+<li><strong>查询路由</strong>：根据问题的性质，将<strong>问题</strong>分发到<strong>合适的数据源或者检索器</strong>上去。</li>
+</ul>
+<h5 id="查询翻译">查询翻译</h5>
+<p>例如：我们说那个视频最火，系统肯定无法根据这个来进查询，只能通过LLM来对这个问题重构成 那个视频的播放量最高来进行查询。</p>
+<h6 id="提示词工程">提示词工程</h6>
+<p>就是精心设置LLM提示词来 <strong>让其直接构建查询指令。</strong></p>
+<p>这种方法的思路是，<strong>要求 LLM 直接分析用户的意图，并生成一个结构化（例如 JSON 格式）的指令，告诉我们的代码应该如何操作。</strong></p>
+<p>对于“时间最短的视频”这个问题，我们期望 LLM 能直接告诉我们：“请按‘时长’字段进行升序排序，并返回第一条结果”。</p>
+<p>&lt;!–code￼3–&gt;</p>
+<h6 id="多查询分解">多查询分解</h6>
+<p>用户有时候提出一个问题，**很复杂的。**比如，如何将大象装进冰箱。这个时候，<strong>LLM需要根据用户的问题将复杂问题拆分成多个简单的，更具体地子问题。</strong></p>
+<p>&lt;!–code￼4–&gt;</p>
+<p>Langchain提供了 <strong>MultiQueryRetriever</strong>来完成这个过程。将一个问题<strong>从不同的角度分解成了多个子问题</strong>，并行地为每个子问题<strong>检索相关文档。</strong></p>
+<h6 id="退步提示">退步提示</h6>
+<p><strong>退步提示</strong>是由 Google DeepMind 团队提出的一种旨在提升大语言模型推理能力的提示工程技巧。退步提示通过<strong>引导模型“退后一步”来解决这个问题。</strong></p>
+<blockquote>
+<p>一般都是解决一下比较难以回答以及复杂得问题。</p>
+</blockquote>
+<ul>
+<li>
+<p><strong>抽象化</strong>：引导 LLM 从用户的原始具体问题中，<strong>生成一个更高层次、更概括的“退步问题”（Step-back Question）</strong>。这个退步问题旨在探寻<strong>原始问题背后的通用原理或核心概念。</strong></p>
+</li>
+<li>
+<p><strong>推理</strong>：回答这个原始具体问题（可能是一个物理定律，或者一段历史典故），然后将这个答案<strong>作为原始问题的上下文</strong>送入到LLM进行回答。</p>
+</li>
+</ul>
+<p>&lt;!–code￼5–&gt;</p>
+<h6 id="假设性文档嵌入">假设性文档嵌入</h6>
+<p><strong>假设性文档嵌入（Hypothetical Document Embeddings, HyDE）<strong>是一种无需微调即可</strong>显著提升向量检索质量</strong>的查询改写技术，由 Luyu Gao 等人在其论文中首次提出<a target="_blank" rel="noopener" href="https://datawhalechina.github.io/all-in-rag/#fn-3">3</a>。其核心是解决一个普遍存在于检索任务中的难题：<strong>用户的查询（Query）通常简短、关键词有限，而数据库中存储的文档则内容详实、上下文丰富，<strong>两者在语义向量空间中</strong>可能存在“鸿沟”，<strong>导致</strong>直接用查询向量进行搜索效果不佳</strong>。</p>
+<blockquote>
+<p>问题就是，用户的查询问题可能会非常简单。但是，数据库中的这个问题的答案可能非常详细，差异大到这两者之间甚至出现了向量无法相近。出现搜索质量下降。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p><strong>HyDE</strong>来通过一种巧妙的方式来解决问题：</p>
+<ul>
+<li>
+<p><strong>生成</strong>： 当接收到用户查询时，首先**调用一个生成式 LLM（例如，GPT-3.5）。**提示该模型根据查询生成一个详细的、可能是理想答案的文档。这个文档不必完全符合事实，但它必须在语义上与一个好的答案高度相关。</p>
+<blockquote>
+<ol>
+<li>
+<p><strong>生成是「理想答案的语义仿写」，不是标准答案复刻</strong></p>
+<p>LLM 生成的假设文档哪怕事实错误、细节和库里文档不一样，<strong>只要用词、句式、语义聚焦在用户问题对应的知识领域，向量嵌入依然会落在目标文档的向量邻域。</strong></p>
+</li>
+</ol>
+<blockquote>
+<p>举例：用户查「番茄适宜生长温度」，知识库原文：20～28℃；LLM 记错写成 18～30℃，两段文本都是围绕<strong>番茄栽培温度</strong>展开，经过同一个对比编码器编码后，向量距离依然很近，能召回原文。</p>
+</blockquote>
+<ol>
+<li>
+<p><strong>从 Query→Doc 变成 Doc→Doc，天然规避短查询语义稀疏问题</strong></p>
+<p>用户原始 query 往往很短（比如一句话、几个关键词），向量信息稀疏容易跑偏；哪怕生成内容事实错误，生成的长文本补足了句式、修饰、领域相关词汇，生成文档和目标真实文档属于同一语义分布，向量相似度远高于原始短 query。</p>
+</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p><strong>编码</strong>：将生成的假设文档编码成**高维向量嵌入。<strong>这个向量在语义上代表了一个</strong>“理想答案”**的位置。</p>
+</li>
+<li>
+<p><strong>检索</strong>：根据这个假设性文档，在向量数据库中执行<strong>相似性搜索，<strong>找出与这个“理想答案”最接近的真实文档。这些被检索出的文档将作为</strong>最终的上下文信息。</strong></p>
+</li>
+</ul>
+<hr>
+<h5 id="查询路由">查询路由</h5>
+<p><strong>查询路由（Query Routing）</strong> 是用于优化复杂 RAG 系统的一项关键技术。</p>
+<p>当系统接入了多个不同的数据源或具备多种处理能力时，就需要一个“智能调度中心”<strong>来分析用户的查询，并动态选择最合适的处理路径。</strong></p>
+<p>其本质是替代硬编码规则，<strong>通过语义理解将查询分发至最匹配的数据源、处理组件或提示模板，从而提升系统的效率与答案的准确性。</strong></p>
+<blockquote>
+<p>查询路由的应用场景十分广泛。</p>
+<ol>
+<li><strong>数据源路由</strong>：这是最常见的场景。**根据查询意图，将其路由到不同的知识库。**例如：
+<ul>
+<li>查询“最新的 iPhone 有什么功能？” -&gt; 路由到<strong>产品文档向量数据库</strong>。</li>
+<li>查询“我上次订购了什么？” -&gt; 路由到<strong>用户历史SQL数据库</strong>（执行Text-to-SQL）。</li>
+<li>查询“A公司和B公司的投资关系是怎样的？” -&gt; 路由到<strong>企业知识图谱数据库</strong>。</li>
+</ul>
+</li>
+<li><strong>组件路由</strong>：<strong>根据问题的复杂性，将其分配给不同的处理组件</strong>，以平衡成本和效果。
+<ul>
+<li>简单FAQ → 直接进行向量检索，速度快、成本低。</li>
+<li>复杂操作或需要与外部API交互 → 调用 Agent 来执行任务。</li>
+</ul>
+</li>
+<li><strong>提示模板路由</strong>：为<strong>不同类型的任务动态选择最优的提示词模板</strong>，以优化生成效果。
+<ul>
+<li>数学问题 → 选用包含分步思考（Step-by-Step）逻辑的提示模板。</li>
+<li>代码生成 → 选用专门为代码优化过的提示模板。</li>
+</ul>
+</li>
+</ol>
+</blockquote>
+<h6 id="基于LLM的意图识别">基于LLM的意图识别</h6>
+<p>通过设计一个<strong>包含路由选项的提示词</strong>，让大语言模型（LLM）直接对用户的查询进行<strong>分类</strong>，并输出一个<strong>代表路由选择的标签。</strong></p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>即直接就是 把问题给LLM，然后LLM来分析你这个问题，看你这个问题该使用什么数据库，什么模板。</p>
+</blockquote>
+<ul>
+<li>实现流程：
+<ol>
+<li>定义<strong>清晰的路由选项</strong>（例如，数据源名称、功能分类）。</li>
+<li><strong>LLM 分析查询并输出决策标签</strong>。</li>
+<li>代码根据<strong>标签调用相应的检索器或工具。</strong></li>
+</ol>
+</li>
+</ul>
+<hr>
+<h6 id="嵌入相似性路由">嵌入相似性路由</h6>
+<p>这种方式与LLM不一样，是通过与预设的的语句进行相似性计算。<strong>它通过计算用户查询与预设的“路由示例语句”之间的向量嵌入相似度来做出决策。</strong></p>
+<blockquote>
+<p>这个是真省钱哈~</p>
+</blockquote>
+<p>［原图未公开］</p>
+<ul>
+<li>实现流程：
+<ol>
+<li><strong>定义路由描述并向量化</strong>：为每个路由写一个详细的文本描述，然后<strong>将这个转换成向量，后续来计算相似度。</strong></li>
+<li><strong>定义目标处理链</strong>：即专门处理自己对应的那类问题的工具链，相互之间可能不同。</li>
+<li><strong>定义路由函数</strong>：就是将用户的询问向量化，然后与路由描述进行相似性比较。选取最相近的那个路由，然后发送到相应的问题处理链进行处理。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<h5 id="检索进阶技术">检索进阶技术</h5>
+<p>我们在检索的时候，<strong>通常依据向量相似度从知识库中检索信息。</strong></p>
+<p>但是，最相关的文本不总是在文档排行榜的顶部。为了制作更高级的，更精准的生产级RAG应用，<strong>需要引入更高级的检索技术。</strong></p>
+<h6 id="重排序">重排序</h6>
+<ul>
+<li>
+<p><strong>RRF</strong>(混合检索)</p>
+<p>它是一种简单而有效的<strong>零样本</strong>重排方法，不依赖于任何模型训练，而是纯粹基于文档在<strong>多个不同检索器</strong>（例如，<strong>一个稀疏检索器和一个密集检索器</strong>）结果列表中的<strong>排名</strong>来计算最终分数。**一个文档如果在多个检索结果中都排名靠前，那么它很可能更重要。**RRF 通过计算排名的倒数来为文档打分，有效融合了不同检索策略的优势。</p>
+</li>
+<li>
+<p><strong>RankLLM</strong></p>
+<p>［原图未公开］</p>
+<p>RankLLM 代表了一类<strong>直接利用大型语言模型本身</strong>来进行重排的方法。</p>
+<p>这种需要<strong>精心设计的提示词</strong>来实现。该提示词会<strong>包含用户的查询和一系列候选文档（通常是文档的摘要或关键部分）</strong>，然后要求 LLM <strong>以特定格式</strong>（如 JSON）输出一个排序后的文档列表，并给出每个文档的相关性分数。</p>
+</li>
+<li>
+<p><strong>Cross-Encoder重排</strong></p>
+<p>这个是通过<strong>预训练好之后的模型</strong>进行一个排序。</p>
+<p>工作原理：就是将<strong>查询（Query）<strong>和</strong>候选文档（Document）<strong>拼接成</strong>单一的输入</strong>。然后将这个整体输入到一个预训练的模型，最后输出一个<strong>相关性分数。</strong></p>
+<p>［原图未公开］</p>
+<p>上图清晰地展示了 Cross-Encoder 的工作流程：</p>
+<ol>
+<li><strong>初步检索</strong>：搜索引擎首先从知识库中召回<strong>一个初始的文档列表</strong>。</li>
+<li><strong>逐一评分</strong>：对于列表中的<strong>每一篇</strong>文档，系统都将其与原始查询<strong>配对</strong>，然后发送给 Cross-Encoder 模型。</li>
+<li><strong>独立推理</strong>：模型对每个“查询-文档”对进行<strong>一次完整的、独立的推理计算</strong>，得出一个精确的相关性分数。</li>
+<li><strong>返回重排结果</strong>：系统根据<strong>这些新的分数对文档列表进行重新排序</strong>，并将最终结果返回给用户。</li>
+</ol>
+<blockquote>
+<p>这个方法具有高精度，但是也是具有高延迟的。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>ColBERT重排</strong></p>
+<p>将文档中的每个Token提前进行向量嵌入，然后存储。<br>
+查询的时候将查询中的每个Token都与文档的Token<strong>计算相似性</strong>(原文是使用的余弦相似度，但是为了加速一般都是计算的点积)， 然后每个Token都有个最大值，将最大值相加就能得到<strong>该文档与查询的最终相关性分数。</strong></p>
+<blockquote>
+<p>通过这种方式，ColBERT 避免了将查询和文档拼接在一起进行昂贵的联合编码，同时又比单纯比较单个 <code>[CLS]</code> 向量的双编码器模型捕捉了更细粒度的词汇级交互信息。</p>
+</blockquote>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>RRF</th>
+<th>RankLLM</th>
+<th>Cross-Encoder</th>
+<th>ColBERT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>核心机制</strong></td>
+<td>融合多个排名</td>
+<td>LLM 推理，生成排序列表</td>
+<td>联合编码查询与文档，计算单一相关分</td>
+<td>独立编码，后期交互</td>
+</tr>
+<tr>
+<td><strong>计算成本</strong></td>
+<td>低（简单数学计算）</td>
+<td>中 (API 费用与延迟)</td>
+<td>高（N次模型推理）</td>
+<td>中（向量点积计算）</td>
+</tr>
+<tr>
+<td><strong>交互粒度</strong></td>
+<td>无（仅排名）</td>
+<td>概念/语义级</td>
+<td>句子级（Query-Doc Pair）</td>
+<td>Token 级</td>
+</tr>
+<tr>
+<td><strong>适用场景</strong></td>
+<td>多路召回结果融合</td>
+<td>高价值语义理解场景</td>
+<td>Top-K 精排</td>
+<td>Top-K 重排</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h6 id="压缩">压缩</h6>
+<p><strong>一个与查询问题相关的文档还是有大量无关部分</strong>，这就是噪音。会增加LLM回答的成本，还会<strong>因为信息过载而降低最终生成答案的质量。</strong></p>
+<p>压缩的目标**就是对检索到的内容进行“压缩”和“提炼”，只保留与用户查询最直接相关的信息。**这可以通过两种主要方式实现：</p>
+<ol>
+<li><strong>内容提取</strong>：从文档中只抽出与查询相关的句子或段落。</li>
+<li><strong>文档过滤</strong>：完全丢弃那些虽然被初步召回，但经过更精细判断后认为不相关的整个文档。</li>
+</ol>
+<p>LangChain 提供了一个强大的组件 <code>ContextualCompressionRetriever</code> 来实现上下文压缩。</p>
+<blockquote>
+<p>这里有相关的代码来实现这个功能。</p>
+</blockquote>
+<h6 id="校正">校正</h6>
+<p>我们一致假设的召回的文档的内容一定与问题相关且答案都是正确的。但是，现实并不是这样的，**会有不相关，过时以及完全错误的文档存在。**会导致模型存在幻觉和错误的回答。</p>
+<p>所以需要<strong>校正检索</strong>的策略存在。思路是引入一个**“自我反思”或“自我修正”**的循环，在生成答案之前，对检索到的文档质量进行评估，并根据评估结果采取不同的行动。</p>
+<p>［原图未公开］</p>
+<ol>
+<li>
+<p><strong>检索 (Retrieve)</strong> ：与标准 RAG 一样，首先根据用户查询从知识库中检索一组文档。</p>
+</li>
+<li>
+<p><strong>评估 (Assess)</strong> ：这是 C-RAG 的关键步骤。如图所示，<strong>一个“检索评估器 (Retrieval Evaluator)”会判断每个文档与查询的相关性</strong>，并给出“正确 (Correct)”、“不正确 (Incorrect)”或“模糊 (Ambiguous)”的标签。</p>
+</li>
+<li>
+<p><strong>行动 (Act)</strong> ：根据评估结果，系统会进入不同的知识修正与获取流程：</p>
+<ul>
+<li>
+<p><strong>如果评估为“正确”</strong>：系统会进入**“知识精炼 (Knowledge Refinement)”环节**。</p>
+<p>如图，它会将原始文档分解成更小的知识片段 (strips)，过滤掉无关部分，然后<strong>重新组合成更精准、更聚焦的上下文</strong>，再送给大模型生成答案。</p>
+</li>
+<li>
+<p><strong>如果评估为“不正确”</strong>：系统认为<strong>内部知识库无法回答问题</strong>，此时会触发**“知识搜索 (Knowledge Searching)”**。它会先对原始查询进行“查询重写 (Query Rewriting)”，生成一个更适合搜索引擎的查询，然后进行 Web 搜索，<strong>用外部信息来回答问题。</strong></p>
+</li>
+<li>
+<p><strong>如果评估为“模糊”</strong>：同样会触发“知识搜索”，但<strong>通常会直接使用原始查询进行 Web 搜索，以获取额外信息来辅助生成答案。</strong></p>
+</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="格式化生成">格式化生成</h3>
+<p><strong>LLM的输出常常都是非结构化的。</strong></p>
+<p>但是在实际的需求中，常常需要这个LLM<strong>具有结构化的输出。</strong></p>
+<h4 id="实现方法">实现方法</h4>
+<ul>
+<li>
+<p><strong>Output Parers</strong></p>
+<p>这是输出解析器，专门用于处理LLM的输出。其主要思想是在发送给 LLM 的提示（Prompt）中<strong>自动注入一段关于如何格式化输出的指令</strong>，并在得到结果后将 LLM 返回的<strong>纯文本字符串解析成预期的结构化数据（如 Python 对象）。</strong></p>
+<blockquote>
+<p>Langchain提供的工具，能在LLM的输入中规定输出格式，然后再将输出进行结构化数据。</p>
+</blockquote>
+<p>LangChain 提供了多种开箱即用的解析器，例如：</p>
+<ul>
+<li><strong>StrOutputParser</strong>：最基础的输出解析器，它简单地<strong>将 LLM 的输出作为字符串返回。</strong></li>
+<li><strong>JsonOutputParser</strong>：可以解析包含嵌套结构和列表的<strong>复杂 JSON 字符串</strong>。</li>
+<li><strong>PydanticOutputParser</strong>：通过与 Pydantic 模型结合，可以实现<strong>对输出格式最严格的定义和验证。</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>LlamaIndex</strong></p>
+<p><strong>LlamaIndex</strong> 中与输出解析相关的两个核心机制：<strong>响应合成</strong> 和 <strong>结构化输出</strong>。</p>
+<ul>
+<li>
+<p>响应合成</p>
+<p>RAG的流程中，会有多个相关的文本块。但是简单的拼接在一起，效果并不好。</p>
+<p>LlamaIndex 的<strong>响应合成器</strong>负责把这些文本块和用户的查询组合起来，<strong>以更智能的方式生成最终答案。</strong> 主要有 <strong>refine模式</strong> （逐块处理，当前块优化上一步产生的对话）以及 <strong>compact模式</strong>（将多个文本块压缩在一起）</p>
+<p>最终 <strong>生成一段高质量的文本回答。</strong></p>
+</li>
+<li>
+<p>结构化输出</p>
+<p>LlamaIndex 使用 <strong>Pydantic 程序</strong>，思路和 LangChain 的 PydanticOutputParser 类似。</p>
+<blockquote>
+<ol>
+<li>
+<p><strong>定义 Schema</strong><br>
+开发者先定义一个 Pydantic 模型，明确输出应该包含哪些字段、每个字段的类型（字符串、整数、列表等）。例如：</p>
+<p>python</p>
+<p>&lt;!–code￼6–&gt;</p>
+</li>
+<li>
+<p><strong>引导生成</strong><br>
+LlamaIndex 会把这个 Pydantic 模型转换成 LLM 能理解的指令：</p>
+<ul>
+<li>如果底层 LLM <strong>支持 Function Calling</strong>（如 GPT-4），框架会自动使用函数调用功能，得到最可靠的结构化输出。</li>
+<li>如果不支持，则退而求其次：把 <strong>JSON Schema</strong> 直接塞到提示词里，让 LLM 按格式输出。</li>
+</ul>
+</li>
+<li>
+<p><strong>解析与验证</strong><br>
+LLM 返回的内容会被自动解析，并用 Pydantic 模型进行类型和结构校验。最终返回的是一个<strong>真正的 Pydantic 对象实例</strong>，可以直接用点号访问属性（如 <code>person.name</code>），而不是原始的 JSON 字符串。</p>
+</li>
+</ol>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>简单实现</strong></p>
+<p>主要是在提示中给出清晰、明确的指令和示例。</p>
+<ul>
+<li><strong>明确要求 JSON 格式</strong>：在提示中直接、强硬地要求模型**“必须返回一个 JSON 对象”、“不要包含任何解释性文字，只返回 JSON”。**</li>
+<li><strong>提供 JSON Schema</strong>：在<strong>提示中</strong>给出你想要的 JSON 对象的模式（Schema），<strong>描述每个键的含义和数据类型。</strong></li>
+<li><strong>提供 few-shot 示例</strong>：给出 1-2 个**“用户输入 -&gt; 期望的 JSON 输出”的完整示例，让模型学习输出的格式和风格**。</li>
+<li><strong>使用语法约束</strong>：对于一些本地部署的开源模型**（如通过 <code>llama.cpp</code> 运行的模型）<strong>，可以使用 <strong>GBNF (GGML BNF) 等语法文件来强制约束模型的输出</strong>，确保其生成的每一个 token 都严格符合预定义的 JSON 语法。这是</strong>最严格也是最可靠的非 Function Calling 方法。**</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="评估方法">评估方法</h3>
+<blockquote>
+<p>一个系统必须有评估环节才能证明其架构性能好坏。</p>
+</blockquote>
+<h4 id="RAG三元组">RAG三元组</h4>
+<p>［原图未公开］</p>
+<ul>
+<li>
+<p><strong>上下文相关性 (Context Relevance)</strong></p>
+<p>用来评估<strong>检索器的性能</strong>，检索到的内容是否与用户的查询高度相关。</p>
+</li>
+<li>
+<p><strong>忠实度 / 可信度 (Faithfulness / Groundedness)</strong></p>
+<p>用来评估<strong>生成器的可靠性</strong>，主要是量化回答是否严格按照检索到的上下文，防止这个LLM根据幻觉来进行回答。</p>
+</li>
+<li>
+<p><strong>答案相关性 (Answer Relevance)</strong></p>
+<p>评估的是<strong>系统的端到端的性能</strong>，主要看最后的的回答是否直接，完整且有效地回答了用户地原始问题。</p>
+</li>
+</ul>
+<h4 id="评估工作流">评估工作流</h4>
+<p>但是上面的评价太过宽泛，<strong>并没有一个固定的量化指标来衡量。<strong>所以将评价过程拆成了两个主要环节：<strong>检索评估</strong>和</strong>响应评估</strong>。</p>
+<h5 id="检索评估">检索评估</h5>
+<ul>
+<li>
+<p><strong>上下文精确率</strong>：就是检索到的<strong>K</strong>个文档，其中有多少是与问题相关的。</p>
+</li>
+<li>
+<p><strong>上下文召回率</strong>：检索到的<strong>K</strong>个文档，<strong>找到的相关文档占所有真实相关文档总数的比例</strong>。高召回率意味着系统能够成功找回大部分关键信息。</p>
+</li>
+<li>
+<p><strong>F1分数</strong>：<strong>F1分数是精确率和召回率的调和平均数</strong>，它同时兼顾了这两个指标，在它们之间寻求平衡。<strong>当精确率和召回率都高时，F1分数也高。</strong></p>
+</li>
+<li>
+<p><strong>平均倒数排名 (MRR - Mean Reciprocal Rank):</strong>  评估系统将<strong>第一个相关文档放在靠前位置</strong>的能力。</p>
+<p>因为，<strong>用户在很多场景下只需要一个正确答案</strong>（如搜索引擎找官网、问答系统找事实答案、代码搜索找正确函数），<strong>第一个相关结果出现得越早，用户体验越好。</strong></p>
+<blockquote>
+<p>假设我们有 3 个查询，每个查询的检索结果排名（R = 相关，N = 不相关）如下：</p>
+<ul>
+<li>查询 1：[N, R, N, N, N] → 第一个相关文档在第 2 位</li>
+<li>查询 2：[R, N, N, N, N] → 第一个相关文档在第 1 位</li>
+<li>查询 3：[N, N, N, R, N] → 第一个相关文档在第 4 位</li>
+</ul>
+<p>计算过程：</p>
+<ol>
+<li>
+<p>对每个查询，计算</p>
+<p>倒数排名（Reciprocal Rank, RR）</p>
+<p>：第一个相关文档排名的倒数</p>
+<ul>
+<li>查询 1 的 RR = 1/2 = 0.5</li>
+<li>查询 2 的 RR = 1/1 = 1.0</li>
+<li>查询 3 的 RR = 1/4 = 0.25</li>
+</ul>
+</li>
+<li>
+<p>计算所有查询 RR 的平均值，得到 MRR</p>
+<ul>
+<li>
+<p>MRR = (0.5 + 1.0 + 0.25) / 3 = 0.583</p>
+<p><strong>这个值越大越好。</strong></p>
+</li>
+</ul>
+</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p><strong>平均准确率均值 (MAP - Mean Average Precision):</strong> MAP是一个综合性指标，同时评估了检索结果的<strong>精确率</strong>和<strong>相关文档的排名</strong>。</p>
+<blockquote>
+<p><strong>精确率 @k（P@k）</strong>：前 k 个结果中，相关结果的比例。公式：<code>P@k = (前k个结果中的相关数) / k</code></p>
+<p><strong>平均精确率（AP）</strong>：对<strong>每个相关结果出现的位置</strong>，计算此时的精确率，然后取平均值。</p>
+<p>查询 4：[R, N, R, R, N]（共 3 个相关结果，分别在第 1、3、4 位）</p>
+<ul>
+<li>第 1 位出现相关结果：P@1 = 1/1 = 1.0</li>
+<li>第 3 位出现相关结果：P@3 = 2/3 ≈ 0.667</li>
+<li>第 4 位出现相关结果：P@4 = 3/4 = 0.75</li>
+<li>AP(4) = (1.0 + 0.667 + 0.75) / 3 ≈ 0.806</li>
+</ul>
+<p>查询 5：[R, R, N, N, R]（共 3 个相关结果，分别在第 1、2、5 位）</p>
+<ul>
+<li>第 1 位：P@1 = 1/1 = 1.0</li>
+<li>第 2 位：P@2 = 2/2 = 1.0</li>
+<li>第 5 位：P@5 = 3/5 = 0.6</li>
+<li>AP(5) = (1.0 + 1.0 + 0.6) / 3 ≈ 0.867</li>
+</ul>
+<p><strong>对比结论</strong>：查询 5 的 AP 更高，因为它把前两个相关结果排得更靠前，用户体验更好。</p>
+<h4 id="步骤-2：计算-MAP">步骤 2：计算 MAP</h4>
+<p>MAP 就是所有查询 AP 的算术平均值。</p>
+<ul>
+<li>
+<p>如果只有查询 4 和查询 5：MAP = (0.806 + 0.867) / 2 ≈ 0.837</p>
+<p>这个值越大越好。</p>
+</li>
+</ul>
+</blockquote>
+</li>
+</ul>
+<h5 id="响应评估">响应评估</h5>
+<p>响应评估直接来衡量用户感知的最终输出质量。始终围绕着<strong>忠实度</strong>和<strong>答案相关性</strong>展开。</p>
+<ul>
+<li>
+<p><strong>使用LLM进行评估。</strong></p>
+<ul>
+<li><strong>忠实度评估：</strong> 首先，<strong>将生成的答案分解为一系列独立的声明或断言（Claims）。<strong>然后，对于每一个断言，在提供的上下文中进行验证，<strong>判断其真伪</strong>。最终的</strong>忠实度分数是所有被上下文证实的断言所占的比例。</strong></li>
+<li><strong>答案相关性评估：</strong> 评估者需要同时分析<strong>用户查询和生成的答案</strong>。评分时会惩罚那些答非所问、信息不完整或包含过多无关细节的答案。</li>
+</ul>
+</li>
+<li>
+<p><strong>基于词汇重叠的经典指标</strong></p>
+<ul>
+<li>
+<p><strong>ROUGE (Recall-Oriented Understudy for Gisting Evaluation):</strong> 即标准答案中的词语有多少被生成答案所覆盖，因此常用于评估内容的 <strong>完整性</strong>。</p>
+</li>
+<li>
+<p><strong>BLEU (Bilingual Evalu ation Understudy):</strong> BLEU侧重于评估 <strong>精确率</strong>，衡量生成的答案中有多少词是有效的**（即在标准答案中出现过）**。</p>
+<blockquote>
+<p>还会引入长度惩罚机制，防止这个生成的答案过短。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>METEOR (Metric for Evaluation of Translation with Explicit ORdering):</strong> 作为BLEU的改进版，METEOR同时考量 <strong>精确率和召回率</strong> 的调和平均，并通过词干和同义词匹配（如将’boat’和’ship’视为相关）来更好地捕捉语义相似性。</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h4 id="评估工具">评估工具</h4>
+<blockquote>
+<p>上面说的评估方法肯定已经有现成的开源工具模型能够来使用了。</p>
+<p>但是最重要的还是高质量的数据集。</p>
+</blockquote>
+<h5 id="LlamaIndex-Evaluation">LlamaIndex Evaluation</h5>
+<p><code>LlamaIndex Evaluation</code> 是<strong>深度集成于LlamaIndex框架内的评估模块</strong>，专为使用该框架构建的RAG应用<strong>提供无缝的评估能力。</strong></p>
+<p>这个是使用的LLM进行裁判的，自动化地给各个环节打分。</p>
+<ol>
+<li><strong>准备评估数据集</strong>：通过 <code>DatasetGenerator</code> 从文档中自动生成问题-答案对（<code>QueryResponseDataset</code>），或加载一个已有的数据集。为了效率，通常会将生成的数据集保存到本地，避免重复生成。</li>
+<li><strong>构建查询引擎</strong>：搭建一个或多个需要被评估的<strong>RAG查询引擎</strong>（<code>QueryEngine</code>）。这是进行对比实验的基础。</li>
+<li><strong>初始化评估器</strong>：根据评估维度，选择并初始化一个或多个评估器，如 <code>FaithfulnessEvaluator</code>（忠实度）和 <code>RelevancyEvaluator</code>（相关性）。</li>
+<li><strong>执行批量评估</strong>：使用 <code>BatchEvalRunner</code> 来管理整个评估过程。它能够高效地（可并行）将查询引擎应用于数据集中的所有问题，并调用所有评估器进行打分。</li>
+<li><strong>分析结果</strong>：从评估运行器返回的结果中，计算各项指标的平均分，从而量化地对比不同RAG策略的优劣。</li>
+</ol>
+<blockquote>
+<p>上面这个方式是不需要自己来创建数据集的，这个非常好，但是不知道langchain是否有这个东西。</p>
+<p>但是这个只能用来评估 LlamaIndex搭建的RAG。</p>
+</blockquote>
+<h5 id="RAGAS（RAG-Assessment）">RAGAS（RAG Assessment）</h5>
+<p>RAGAS（RAG Assessment）是一个<strong>独立的、专注于RAG的开源评估框架</strong>。如果你需要一个<strong>轻量级、与具体RAG实现解耦、能够快速对核心指标进行量化评估</strong>的工具时，<code>RAGAS</code> 是一个理想的选择。</p>
+<blockquote>
+<p>这个也是不需要自己来生成参考评估的。但是需要自己准备数据集？</p>
+</blockquote>
+<h5 id="Phoenix">Phoenix</h5>
+<p>Phoenix (现由Arize维护) 是一个<strong>开源的LLM可观测性与评估平台</strong>。</p>
+<p>在RAG评估生态中，它主要扮演<strong>生产环境中的可视化分析与故障诊断引擎</strong>的角色。它通过捕获LLM应用的轨迹（Traces），提供强大的可视化、切片和聚类分析能力，帮助开发者理解线上真实数据的表现。</p>
+<p>Phoenix 的核心价值在于<strong>从海量生产数据中发现问题、监控性能漂移并进行深度诊断</strong>，是连接线下评估与线上运维的关键桥梁。</p>
+<blockquote>
+<p>这个玩意儿主要是可视化以及在生产环境中十分有用。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th><strong>工具</strong></th>
+<th><strong>核心机制</strong></th>
+<th><strong>独特技术</strong></th>
+<th><strong>典型应用场景</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAGAS</td>
+<td>LLM驱动评估</td>
+<td>合成数据生成、无参考评估架构</td>
+<td>对比<strong>不同RAG策略</strong>、版本迭代后的性能回归测试</td>
+</tr>
+<tr>
+<td>LlamaIndex</td>
+<td>嵌入式评估</td>
+<td>异步评估引擎、模块化BaseEvaluator</td>
+<td>开发过程中<strong>快速验证单个组件或完整管道的效果</strong></td>
+</tr>
+<tr>
+<td>Phoenix</td>
+<td>追踪分析型</td>
+<td>分布式追踪、向量聚类分析算法</td>
+<td><strong>生产环境监控</strong>、Bad Case分析、数据漂移检测</td>
+</tr>
+</tbody>
+</table>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/notes/hello-agents/" rel="prev" title="Hello-Agents 学习笔记">
+                  <i class="fa fa-angle-left"></i> Hello-Agents 学习笔记
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/notes/neo4j/" rel="next" title="Neo4j 简单应用">
+                  Neo4j 简单应用 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">John Doe</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

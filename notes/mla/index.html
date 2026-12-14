@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"uphome.github.io","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":2,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="多头潜在注意力机制  DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili 11-MLA.pdf  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。 2405.04434  Multi-Head Latent Attention，MLA。 长上下文的话 传统的KVchache 会占好多多的显存。deepseek，对这个KVchache进行了压缩。 实验结果  ML">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MLA（多头潜在注意力机制）">
+<meta property="og:url" content="https://uphome.github.io/notes/mla/index.html">
+<meta property="og:site_name" content="学习笔记">
+<meta property="og:description" content="多头潜在注意力机制  DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili 11-MLA.pdf  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。 2405.04434  Multi-Head Latent Attention，MLA。 长上下文的话 传统的KVchache 会占好多多的显存。deepseek，对这个KVchache进行了压缩。 实验结果  ML">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-08-12T10:57:03.000Z">
+<meta property="article:modified_time" content="2026-12-14T07:57:38.717Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://uphome.github.io/notes/mla/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://uphome.github.io/notes/mla/","path":"notes/mla/","title":"MLA（多头潜在注意力机制）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>MLA（多头潜在注意力机制） | 学习笔记</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">学习笔记</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-首页"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-分类"><a href="/categories/" rel="section"><i class="fa fa-th-list fa-fw"></i>分类</a></li><li class="menu-item menu-item-归档"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link"><span class="nav-text">多头潜在注意力机制</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="nav-text">实验结果</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%B5%81%E7%A8%8B%E5%9B%BE"><span class="nav-text">流程图</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%85%AC%E5%BC%8F%E6%8E%A8%E5%AF%BC"><span class="nav-text">公式推导</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#1-KV-%E4%BD%8E%E7%BB%B4%E5%8E%8B%E7%BC%A9"><span class="nav-text">1. KV 低维压缩</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#2-Query%E3%80%81Key%E3%80%81Value-%E6%98%A0%E5%B0%84"><span class="nav-text">2. Query、Key、Value 映射</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#3-%E4%BC%A0%E7%BB%9F%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%AE%A1%E7%AE%97"><span class="nav-text">3. 传统注意力计算</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#4-Key-Absorption%EF%BC%88%E7%9F%A9%E9%98%B5%E5%90%B8%E6%94%B6%EF%BC%89"><span class="nav-text">4. Key Absorption（矩阵吸收）</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#5-Value-Absorption"><span class="nav-text">5. Value Absorption</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#6-KV-Cache"><span class="nav-text">6. KV Cache</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#7-%E6%A0%B8%E5%BF%83%E6%80%BB%E7%BB%93"><span class="nav-text">7. 核心总结</span></a></li></ol></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96"><span class="nav-text">推理优化</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%97%8B%E8%BD%AC%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="nav-text">旋转位置编码</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%8E%8B%E7%BC%A9%E6%95%88%E6%9E%9C"><span class="nav-text">压缩效果</span></a></li></ol></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description">编程、算法与机器学习的公开笔记</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">13</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://uphome.github.io/notes/mla/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学习笔记">
+      <meta itemprop="description" content="编程、算法与机器学习的公开笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="MLA（多头潜在注意力机制） | 学习笔记">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          MLA（多头潜在注意力机制）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-08-12 18:57:03" itemprop="dateCreated datePublished" datetime="2026-08-12T18:57:03+08:00">2026-08-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">模型架构</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1>多头潜在注意力机制</h1>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1BYXRYWEMj/">DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili</a></p>
+<p><a target="_blank" rel="noopener" href="https://ml.cs.tsinghua.edu.cn/~jianfei/static/11-MLA.pdf">11-MLA.pdf</a>  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。</p>
+<p><a target="_blank" rel="noopener" href="https://arxiv.org/pdf/2405.04434">2405.04434</a></p>
+</blockquote>
+<p>Multi-Head Latent Attention，MLA。</p>
+<p>长上下文的话 传统的KVchache 会占好多多的显存。deepseek，对这个KVchache进行了压缩。</p>
+<h4 id="实验结果">实验结果</h4>
+<blockquote>
+<p>MLA会减少参数，因此，为了满足参数相等，会通过增加层数的方式增加参数量来保持参数量公平一致。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<hr>
+<h4 id="流程图">流程图</h4>
+<p>［原图未公开］</p>
+<ul>
+<li>上面的$W^{DKV}$​ 是压缩矩阵，D是压缩的意思。</li>
+<li>缓存的时候，只用缓存上面这个 <strong>中间橙色cache</strong>部分了。即是<strong>缓存X的压缩向量。</strong></li>
+<li>需要KV的时候，通过 $W^{UK} W^{UV}$​** 重新 拓展回 KV 。**</li>
+<li>同时，这个Q也进行了压缩，解压的这一过程。</li>
+</ul>
+<p><strong>总的来说</strong></p>
+<p>通过两个下采样矩阵（作为模型参数）将 tansfoermer的输入Token，进行了压缩，得到隐向量。</p>
+<p>然后，<strong>每个token只用存储这个隐 向量</strong>。因为，这个隐向量可以通过两个上采样矩阵（作为模型参数）得到KV。</p>
+<p>但是，Q的话，只能通过这个传统注意力的方式一样，通过一个矩阵从输入Token计算得到Q。</p>
+<p>然后，说回到注意力计算。可以通过这个矩阵乘法的交换律的方式，**将上采样矩阵与Q的变换矩阵乘在一起。**这样根本不用恢复出KV。</p>
+<p>然后，再到注意力加权的地方。也能通过乘法交换律，先在隐向量那里进行一个加权，然后再进行投影。</p>
+<h4 id="公式推导">公式推导</h4>
+<h5 id="1-KV-低维压缩">1. KV 低维压缩</h5>
+<p>将输入隐藏状态映射到低维 KV latent 空间：<br>
+$$<br>
+C=HW^{DKV}<br>
+$$</p>
+<h5 id="2-Query、Key、Value-映射">2. Query、Key、Value 映射</h5>
+<p>Query 由输入隐藏状态直接映射得到：<br>
+$$<br>
+Q=HW^Q<br>
+$$<br>
+Key 和 Value 则由低维 KV latent 上投影得到：<br>
+$$<br>
+K=CW^{UK}<br>
+$$</p>
+<p>$$<br>
+V=CW^{UV}<br>
+$$</p>
+<h5 id="3-传统注意力计算">3. 传统注意力计算</h5>
+<p>传统 Attention 的注意力分数为：<br>
+$$<br>
+S=QK^T<br>
+$$<br>
+代入 Query 和 Key 的表达式：<br>
+$$<br>
+S=HW^Q(CW^{UK})^T<br>
+$$</p>
+<blockquote>
+<p>这里认为这个Q是直接从H进行计算得来，但是下面的结构图表明也是从隐向量计算得来的。</p>
+<p>但是这个隐向量与KV的隐向量又不一样。</p>
+<p><strong>Query 压缩主要是为了减少大规模 Query 投影的参数量和计算开销，而不是为了减少 KV Cache。</strong></p>
+</blockquote>
+<p>展开转置：<br>
+$$<br>
+S=HW^Q(W^{UK})^TC^T<br>
+$$</p>
+<h5 id="4-Key-Absorption（矩阵吸收）">4. Key Absorption（矩阵吸收）</h5>
+<p>根据矩阵乘法结合律，将 Key 上投影矩阵吸收到 Query 侧。</p>
+<p>定义组合转换矩阵：<br>
+$$<br>
+W^{Abs}=W^Q(W^{UK})^T<br>
+$$<br>
+因此：<br>
+$$<br>
+\boxed{S=HW^{Abs}C^T}<br>
+$$</p>
+<blockquote>
+<p>如果这里Q也被压缩了的话，这里就不是H了，而是Q的隐向量，然后乘上Q的上采样矩阵。</p>
+<p>这个是通过H*Q的转换矩阵表示Q。如果Q压缩的话，就是Q的隐向量 乘于上采样矩阵表示Q。</p>
+</blockquote>
+<p>也可以定义：<br>
+$$<br>
+\widetilde Q=HW^{Abs}<br>
+$$<br>
+得到：<br>
+$$<br>
+\boxed{S=\widetilde Q C^T}<br>
+$$</p>
+<h5 id="5-Value-Absorption">5. Value Absorption</h5>
+<p>原始注意力输出为：<br>
+$$<br>
+O=AV<br>
+$$<br>
+代入 Value 的表达式：<br>
+$$<br>
+O=ACW^{UV}<br>
+$$<br>
+根据矩阵乘法结合律：<br>
+$$<br>
+\boxed{O=(AC)W^{UV}}<br>
+$$<br>
+其中注意力权重为：<br>
+$$<br>
+A=Softmax\left(\frac{S}{\sqrt{d_k}}\right)<br>
+$$</p>
+<h5 id="6-KV-Cache">6. KV Cache</h5>
+<p>传统 MHA 缓存完整的 Key 和 Value：<br>
+$$<br>
+KVCache=(K,V)<br>
+$$<br>
+MLA 缓存低维 KV latent，以及独立的 RoPE Key 分支：<br>
+$$<br>
+\boxed{KVCache=(C,k^R)}<br>
+$$</p>
+<h5 id="7-核心总结">7. 核心总结</h5>
+<p>Key Absorption：<br>
+$$<br>
+\boxed{<br>
+S=QK^T<br>
+=HW^Q(W^{UK})^TC^T<br>
+=HW^{Abs}C^T<br>
+}<br>
+$$<br>
+Value Absorption：<br>
+$$<br>
+\boxed{O=(AC)W^{UV}}<br>
+$$<br>
+MLA 的核心思想是：<strong>通过低维 KV latent 压缩，以及 Key、Value 上投影的矩阵吸收，改变注意力计算顺序，使推理阶段无需为历史 Token 缓存完整的 Key 和 Value，从而降低 KV Cache 的存储开销。</strong></p>
+<p><strong>注：</strong> 上述公式为便于理解的简化形式，暂未展开多头结构和 Decoupled RoPE。<strong>训练时保留原始可学习参数 $W^Q$、$W^{UK}$ 和 $W^{UV}$，推理部署时可以预先计算固定的组合矩阵 $W^{Abs}$。</strong></p>
+<hr>
+<h4 id="推理优化">推理优化</h4>
+<blockquote>
+<p>在训练的时候，这个矩阵合并是不能得。</p>
+</blockquote>
+<p>KVcache的设计就是为了在decode阶段进行计算的时候，少计算之前已经计算过的KV。</p>
+<p>但是MLA现在是**通过缓存X的压缩向量来达到这个目的的。**但是，相比于普通的KVcahche的直接读取，这里直接换成了矩阵计算。</p>
+<blockquote>
+<p>这个X就是transformer的输入。</p>
+</blockquote>
+<blockquote>
+<p>在自己写推理引擎的过程中，我也发现了这里attention的计算是带宽受限型。</p>
+<p>矩阵算的比这个读取的快，更别说还是小矩阵了。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p>从上面这个ppt我们可以看到，它将矩阵进行了合并。<strong>将X得到Q要乘的矩阵与X压缩向量得到K的那个矩阵（解压缩）进行了融合</strong>。这样就可以在推理阶段少计算这个解压缩的过程。（这个矩阵可以提前算出来）。</p>
+<p>同时，对于要<strong>解压缩的V向量，其矩阵也可以与$W^O$​​矩阵融合。</strong></p>
+<blockquote>
+<p>上面矩阵融合的<strong>没有考虑 旋转位置编码。</strong></p>
+</blockquote>
+<hr>
+<h4 id="旋转位置编码">旋转位置编码</h4>
+<p>RoPE 旋转操作不能和线性投影矩阵合并。</p>
+<blockquote>
+<p>旋转是线性变换，但是<strong>RoPE是与位置相关的线性变换的。</strong></p>
+</blockquote>
+<p>deepseek为了解决这个问题，专门使用一<strong>个向量来存储这个旋转位置编码，不通过压缩解压这个步骤。</strong></p>
+<p>［原图未公开］</p>
+<p>我们可以很清晰地看到，这个<strong>Q的旋转编码是从Q的压缩向量</strong>来的。并且<strong>每个Q头 是自己都有个 旋转编码向量</strong>。</p>
+<p>然后，<strong>K头的位置编码向量 是直接从 h（原始向量）出发的。是共享的。</strong></p>
+<p>但是，如果按照上面的方法，计算出KQ的位置编码与KQ解压之后的凭借在一起之后再来计算注意力分数的话，<strong>会出现上面提到的推理时矩阵无法融合计算的情况。</strong></p>
+<p>［原图未公开］</p>
+<blockquote>
+<p>因为，这个rope是与token位置相关的。无法融合的。 可以 看到 i j 嘛。</p>
+</blockquote>
+<p>［原图未公开］</p>
+<blockquote>
+<p>这个说的真好啊。</p>
+<p>简单问题让豆包小姐来帮帮忙~</p>
+</blockquote>
+<hr>
+<h4 id="压缩效果">压缩效果</h4>
+<p>［原图未公开］</p>
+<ul>
+<li>Q的压缩向量不用缓存的。</li>
+<li>这个K位置编码要缓存是因为需要共享。</li>
+</ul>
+<blockquote>
+<p>但是这个 为什么Q不从X算呢？以及整个K位置编码要共享呢？</p>
+</blockquote>
+<p>［原图未公开］</p>
+<p>这个是个可能正确的回答吧。主要是权衡了<strong>表达能力以及计算效率。</strong></p>
+<p>这里提到了共享，这个共享是<strong>指多头共享同一份隐向量。</strong></p>
+<p>［原图未公开］</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/notes/lora/" rel="prev" title="LoRA">
+                  <i class="fa fa-angle-left"></i> LoRA
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/notes/deepseek-sparse-attention/" rel="next" title="DeepSeek Sparse Attention（DSA）">
+                  DeepSeek Sparse Attention（DSA） <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">John Doe</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>
