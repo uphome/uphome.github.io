@@ -66,6 +66,11 @@
 
 
 
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">true</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+
+
 
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
@@ -598,10 +603,9 @@
 <p>先执行过期清理。</p>
 </li>
 <li>
-<p><strong>混合评分</strong>：对每条记忆计算<strong>一个综合分数，并按分数降序返回前 <code>limit</code> 条</strong>。评分公式为：<br>
-$$<br>
-(相似度 × 时间衰减) × (0.8 + 重要性 × 0.4)<br>
-$$</p>
+<p><strong>混合评分</strong>：对每条记忆计算<strong>一个综合分数，并按分数降序返回前 <code>limit</code> 条</strong>。评分公式为：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mtext>相似度</mtext><mo>×</mo><mtext>时间衰减</mtext><mo stretchy="false">)</mo><mo>×</mo><mo stretchy="false">(</mo><mn>0.8</mn><mo>+</mo><mtext>重要性</mtext><mo>×</mo><mn>0.4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(相似度 × 时间衰减) × (0.8 + 重要性 × 0.4)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord cjk_fallback">相似度</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord cjk_fallback">时间衰减</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord cjk_fallback">重要性</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.4</span><span class="mclose">)</span></span></span></span></span></p>
 <ul>
 <li><code>base_relevance</code>：若 TF-IDF 检索有结果，则 <code>0.7 × vector_score + 0.3 × keyword_score</code>；否则直接用 <code>keyword_score</code>。</li>
 <li><code>time_decay</code>：基于<strong>记忆时间戳的衰减系数</strong>（越新的记忆分数越高）。</li>
@@ -702,11 +706,10 @@ $$</p>
 <li><strong>图检索（关系推理）</strong>：利用<strong>查询中的关键词或实体</strong>，在 Neo4j 中进行<strong>图遍历</strong>，找出相关联的 <code>limit * 2</code> 条记忆（例如查询“苹果公司”，图检索可能还会返回“乔布斯”）。</li>
 </ul>
 <p>评分算法</p>
-<p>这个评分算法也很巧妙：<br>
-$$<br>
-最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)<br>
-$$<br>
-可以看到这个向量得分权重与图权重差比很大。</p>
+<p>这个评分算法也很巧妙：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>最终得分</mtext><mo>=</mo><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mtext>向量得分</mtext><mo>×</mo><mn>0.7</mn><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mtext>图得分</mtext><mo>×</mo><mn>0.3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>×</mo><mo stretchy="false">(</mo><mn>0.8</mn><mo>+</mo><mtext>重要性</mtext><mo>×</mo><mn>0.4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord cjk_fallback">最终得分</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[(</span><span class="mord cjk_fallback">向量得分</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.7</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord cjk_fallback">图得分</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.3</span><span class="mclose">)]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord cjk_fallback">重要性</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.4</span><span class="mclose">)</span></span></span></span></span></p>
+<p>可以看到这个向量得分权重与图权重差比很大。</p>
 <p>语义记忆以<strong>语义理解为主</strong>。如果一条<strong>记忆与查询在字面/语义上高度匹配</strong>（向量分高），它就是<strong>首要结果。<strong>然后，图搜索的结果只是一个辅助，用来发现</strong>那些字面不匹配但是逻辑相关的隐藏知识。</strong></p>
 <blockquote>
 <p>这里的<strong>向量得分</strong>是通过<strong>计算语义相似度</strong>，然后<strong>图得分</strong>一般是通过 <strong>图拓扑距离</strong>以及<strong>Neo4J全文索引</strong>来计算相似度</p>
@@ -730,11 +733,10 @@ $$<br>
 <blockquote>
 <p>这些<strong>语义相近的，不同模态的数据在向量空间中都是相近的。</strong></p>
 </blockquote>
-<p><strong>评分计算</strong><br>
-$$<br>
-(向量相似度 × 0.8 + 时间近因性 × 0.2) × (0.8 + 重要性 × 0.4)<br>
-$$<br>
-上面的时间近因性就是<strong>模拟的人类遗忘曲线。</strong></p>
+<p><strong>评分计算</strong></p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mtext>向量相似度</mtext><mo>×</mo><mn>0.8</mn><mo>+</mo><mtext>时间近因性</mtext><mo>×</mo><mn>0.2</mn><mo stretchy="false">)</mo><mo>×</mo><mo stretchy="false">(</mo><mn>0.8</mn><mo>+</mo><mtext>重要性</mtext><mo>×</mo><mn>0.4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(向量相似度 × 0.8 + 时间近因性 × 0.2) × (0.8 + 重要性 × 0.4)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord cjk_fallback">向量相似度</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord cjk_fallback">时间近因性</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord cjk_fallback">重要性</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.4</span><span class="mclose">)</span></span></span></span></span></p>
+<p>上面的时间近因性就是<strong>模拟的人类遗忘曲线。</strong></p>
 <p><strong>重要性权重的“钳制”设计（0.8 ~ 1.2）</strong>：<br>
 代码没有将重要性直接乘进去（如 <code>importance * 2</code>），而是使用 <code>0.8 + (importance * 0.4)</code>。这使得重要性得分被<strong>钳制在 [0.8, 1.2]</strong> 的极小范围内。</p>
 <blockquote>

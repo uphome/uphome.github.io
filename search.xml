@@ -428,7 +428,7 @@ Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili
 (10 封私信 / 48 条消息) deepseek技术解读(1)-彻底理解MLA（Multi-Head Latent Attention） - 知乎
 12-sparse-linear-attn.pdf
 
-self attention的时间复杂度在$O(N^2D)$，空间复杂度在 $O(N^2)$。 （$N$是序列长度，$D$是隐藏层维度）
+self attention的时间复杂度在O(N2D)O(N^2D)O(N2D)，空间复杂度在 O(N2)O(N^2)O(N2)。 （NNN是序列长度，DDD是隐藏层维度）
 对于显存和算力的需求大，无法满足长序列。
 
 Generating Long Sequences with Sparse Transformers
@@ -451,7 +451,7 @@ c 是 固定的注意力机制。一个token做注意力的时候，是按照一
 
 Deepseek Sparse Attention
 
-DSA 在注意力层中采用**两阶段“索引器+$top-K$”流水线，**以基于内容的动态$top-K$选择取代了暴力的$O(L^2)$ 全对全交互。
+DSA 在注意力层中采用**两阶段“索引器+top−Ktop-Ktop−K”流水线，**以基于内容的动态top−Ktop-Ktop−K选择取代了暴力的O(L2)O(L^2)O(L2) 全对全交互。
 
 上面提到的稀疏注意力全部都是有规则性的，deepseek使用的是具有可学习性的稀疏注意力机制。
 即在进行注意力之前，先快速计算一个重要性，然后top-K，最后进行计算注意力。
@@ -465,9 +465,8 @@ DSA通过先筛选后计算来优化这个场景，扫描历史token，计算重
 
 Lightning Indexer
 为每个Query Token快速扫描历史Token，计算&quot;重要性代理分数&quot;，它是一个轻量级的网络，使用一个远少于主模型的注意力头，以FP8低精度运行，快速扫描所有历史token，计算得分。
-$$
-I_{t,s} = \sum_{j=1}^{H^I} w_{t,j} \operatorname{ReLU}\big(q_{t,j}\cdot k_s\big)
-$$
+It,s=∑j=1HIwt,jReLU⁡(qt,j⋅ks)I_{t,s} = \sum_{j=1}^{H^I} w_{t,j} \operatorname{ReLU}\big(q_{t,j}\cdot k_s\big)
+It,s​=j=1∑HI​wt,j​ReLU(qt,j​⋅ks​)
 
 
 
@@ -477,35 +476,35 @@ $$
 
 
 
-$I_{t,s}$
+It,sI_{t,s}It,s​
 索引分数：Query 位置t，对 Key 位置s的粗筛相似度得分。分数越高，s越有可能被选进候选集合，后续做精细注意力计算。
 
 
-$H^I$
+HIH^IHI
 索引头数量（Indexer heads），专门做粗筛的多头，不是主注意力头。
 
 
-$j$
+jjj
 遍历每一个索引头，j=1…HI。
 
 
-$w_{t,j}$
+wt,jw_{t,j}wt,j​
 可学习权重：位置t，第j个索引头的权重，学习每个索引头对最终得分的贡献。 由T个的token的 ht隐向量得到。
 
 
-$q_{t,j}$
+qt,jq_{t,j}qt,j​
 在 token 位置t，第j个索引头的查询向量。不同头不同Q向量。
 
 
-$k_s$
+ksk_sks​
 token 位置s的键向量。 由 第S个token的 ht 隐向量得到。
 
 
-$q_{t,j} \cdot k_s$
+qt,j⋅ksq_{t,j} \cdot k_sqt,j​⋅ks​
 向量点积，衡量两个向量相似度。
 
 
-$\text{ReLU}(\cdot)$
+ReLU(⋅)\text{ReLU}(\cdot)ReLU(⋅)
 把负的点积直接置 0。只有相似度 &gt; 0，才对总分数有贡献；负相似度直接抹掉。
 
 
@@ -530,15 +529,14 @@ w只看「我是谁（当前 query 位置t）、用哪个索引头j」，跟要�
 
 这一步其实就是很简单的，计算一个相似度。然后选择相似度比较高的进行注意力。这里有**多个索引头，不同的索引头从不同的特征子空间衡量当前 Token 与历史 Token 的相关性，让检索更加全面。**并且，不同的头还拥有不同的权重。
 Top-K
-$$
-u_t=\mathrm{Attn}\big(h_t,,{c_s \mid I_{t,s}\in \mathrm{Top\text{-}k}(I_{t,\cdot})}\big)
-$$
+ut=Attn(ht, {cs∣It,s∈Top-k(It,⋅)})u_t=\mathrm{Attn}\big(h_t,\,\{c_s \mid I_{t,s}\in \mathrm{Top\text{-}k}(I_{t,\cdot})\}\big)
+ut​=Attn(ht​,{cs​∣It,s​∈Top-k(It,⋅​)})
 选出Top-K个之后，将选出来的候选集token 进行标准的多头注意力机制。
-这里的$C_s$是 历史位置s对应的完整 KV 缓存对（Key‑Value）。
+这里的CsC_sCs​是 历史位置s对应的完整 KV 缓存对（Key‑Value）。
 
 这里其实选取的 K对 token。
 
-将 计算复杂度 从  $O(N^2)$到了 $O(N*K)$​了。
+将 计算复杂度 从  O(N2)O(N^2)O(N2)到了 O(N∗K)O(N*K)O(N∗K)​了。
 量化
 这个索引计算也是 计算的所有token之间的关系。
 这边是使用的量化加速。量化到FP8位。
@@ -553,18 +551,17 @@ $$
 经过 Hadamard 变换之后，数值分布更均匀，FP8 量化误差大幅降低，Top‑k 排序更准。
 
 哈达玛变换也是一个矩阵，但是可以使用FWHT快速迭代使用加减法来逼近。
-$$
-W_4 = \frac{1}{\sqrt{4}}
+W4=14[11111−11−111−1−11−1−11]W_4 = \frac{1}{\sqrt{4}}
 \begin{bmatrix}
-1 &amp; 1 &amp; 1 &amp; 1 \
-1 &amp; -1 &amp; 1 &amp; -1 \
-1 &amp; 1 &amp; -1 &amp; -1 \
+1 &amp; 1 &amp; 1 &amp; 1 \\
+1 &amp; -1 &amp; 1 &amp; -1 \\
+1 &amp; 1 &amp; -1 &amp; -1 \\
 1 &amp; -1 &amp; -1 &amp; 1
 \end{bmatrix}
-$$
+W4​=4​1​​1111​1−11−1​11−1−1​1−1−11​​
 
 位置编码
-使用与MLA同样的位置编码方式，索引 Q/K 做分段 RoPE，只旋转部分分量，用于算$I_{t,s}$​打分筛选 token。
+使用与MLA同样的位置编码方式，索引 Q/K 做分段 RoPE，只旋转部分分量，用于算It,sI_{t,s}It,s​​打分筛选 token。
 
 上面的方法叫做 部分ROPE。
 
@@ -918,9 +915,8 @@ retrieve(query, limit=5)
 
 
 混合评分：对每条记忆计算一个综合分数，并按分数降序返回前 limit 条。评分公式为：
-$$
-(相似度 × 时间衰减) × (0.8 + 重要性 × 0.4)
-$$
+(相似度×时间衰减)×(0.8+重要性×0.4)(相似度 × 时间衰减) × (0.8 + 重要性 × 0.4)
+(相似度×时间衰减)×(0.8+重要性×0.4)
 
 base_relevance：若 TF-IDF 检索有结果，则 0.7 × vector_score + 0.3 × keyword_score；否则直接用 keyword_score。
 time_decay：基于记忆时间戳的衰减系数（越新的记忆分数越高）。
@@ -1022,9 +1018,8 @@ Neo4j（图库）：负责**“逻辑推理”。存储实体（节点）和关�
 
 评分算法
 这个评分算法也很巧妙：
-$$
+最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)
 最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)
-$$
 可以看到这个向量得分权重与图权重差比很大。
 语义记忆以语义理解为主。如果一条记忆与查询在字面/语义上高度匹配（向量分高），它就是首要结果。然后，图搜索的结果只是一个辅助，用来发现那些字面不匹配但是逻辑相关的隐藏知识。
 
@@ -1050,9 +1045,8 @@ recency_score = exp(-0.1 * age_hours / 24)
 这些语义相近的，不同模态的数据在向量空间中都是相近的。
 
 评分计算
-$$
-(向量相似度 × 0.8 + 时间近因性 × 0.2) × (0.8 + 重要性 × 0.4)
-$$
+(向量相似度×0.8+时间近因性×0.2)×(0.8+重要性×0.4)(向量相似度 × 0.8 + 时间近因性 × 0.2) × (0.8 + 重要性 × 0.4)
+(向量相似度×0.8+时间近因性×0.2)×(0.8+重要性×0.4)
 上面的时间近因性就是模拟的人类遗忘曲线。
 重要性权重的“钳制”设计（0.8 ~ 1.2）：
 代码没有将重要性直接乘进去（如 importance * 2），而是使用 0.8 + (importance * 0.4)。这使得重要性得分被钳制在 [0.8, 1.2] 的极小范围内。
@@ -1197,6 +1191,234 @@ MCP 协议的一个重要特性是传输层无关性（Transport Agnostic）。�
 ]]></content>
       <categories>
         <category>Agent 与 RAG</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>LoRA</title>
+    <url>/notes/lora/</url>
+    <content><![CDATA[LoRa
+LoRA 无悔 - Thinking Machines Lab — LoRA Without Regret - Thinking Machines Lab
+]]></content>
+      <categories>
+        <category>模型训练</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>mHC</title>
+    <url>/notes/mhc/</url>
+    <content><![CDATA[Manifold-Constrained Hyper-Connections（mHC）
+
+DeepSeek最新论文，Manifold-Constrained Hyper-Connections（mHC）核心思想解读 - 知乎
+学习DSA  CSA  HCA 的时候看到的一个眼熟的技术。专门学习了解一下。
+
+［原图未公开］
+左边的是 **传统的残差网络。**核心公式是：
+xl+1=xl+f(xl,wl)x_{l+1} = x_{l}+f(x_l,w_l)
+xl+1​=xl​+f(xl​,wl​)
+该设计的革命性在于**恒等映射（identity mapping）** 特性——浅层特征可无修改地直接传递至深层。
+直接解决了深层网络会出现梯度消失和爆炸的问题。
+
+Hyper-Connections（HC）
+传统的残差连接都是只有一条路径，路径十分单一。学习空间也比较有限。因此，在残差路径中将残差流进行了拓宽。原本只有一个D维的，现在拓宽成了多个的残差流。公式如下：
+xl+1=Hlresxl+Hlpost⊤F(Hlprexl,Wl)x_{l+1} = \mathcal{H}_l^{\mathrm{res}} x_l + \mathcal{H}_l^{\mathrm{post}\top} \mathcal{F}\big(\mathcal{H}_l^{\mathrm{pre}} x_l, \mathcal{W}_l\big)
+xl+1​=Hlres​xl​+Hlpost⊤​F(Hlpre​xl​,Wl​)
+
+HresH_{res}Hres​​实现了多流残差内部的特征混合，增强路径多样性；
+HpreH_{pre}Hpre​ 将n个残差流的特征聚合为单层 Transformer的输入维度CCC。
+HpostH_{post}Hpost​ 将单层输出映射回n个残差流，维持多流结构。
+
+HC 不需要增加 Attention 和 FFN 等主要计算单元的计算规模，就能通过扩展残差流数量、增加流间连接和信息交互方式，提高 Transformer 的信息传递拓扑复杂度，从而探索多流残差结构带来的性能收益。
+但是缺点也很明显。
+
+
+恒等性被无约束矩阵给破坏了，导致学习不在稳定了。
+
+deepSeek 在 mHC 论文中指出，HC 的残差映射缺少约束，多个映射矩阵连续相乘时，可能导致信号放大或衰减，限制其在大规模模型中的扩展。
+
+
+
+多流特征的矩阵增加了大量的内存I/O开销，降低了效率。
+HC的总I/O成本为(8n+2)C+2n2+4n(8n+2)C+2n^2+4n(8n+2)C+2n2+4n，而标准残差连接仅为3C3C3C。
+
+在现代GPU中，内存带宽是主要瓶颈（&quot;内存墙&quot;问题），过高的I/O成本会显著降低训练吞吐量
+
+
+
+
+mHC
+HC破坏了这个恒等性，mHC通过给矩阵添加数学约束：让特征混合矩阵Hlres\mathcal{H}_l^{\mathrm{res}}Hlres​成为一个双随机矩阵。
+解决恒等映射
+［原图未公开］
+解决系统级开销
+［原图未公开］
+
+感觉这些是关于Infra的一些东西啊，还是比较难得哈。
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>MoE（混合专家）</title>
+    <url>/notes/moe/</url>
+    <content><![CDATA[MoE 混合专家模型
+MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。
+在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。
+因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低的特点。
+y=∑i∈TGi(x)Ei(x)y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)
+y=i∈T∑​Gi​(x)Ei​(x)
+
+Gi(x)G_i(x)Gi​(x): 门控函数给第iii个专家分配的权重，一般都是被softmax的。
+Ei(x)E_i(x)Ei​(x): 第i i i个专家网络的输出。
+T\mathcal{T}T:这是被激活的专家集合。
+
+Tips：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC…）形式，而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择。
+［原图未公开］
+Tips：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为一种由条件计算引入的优化不一致性问题。
+
+路由器
+这个就是一层线性层，输入是Token，输出就是每个专家的Logits。
+zt=Wrxt\boxed{z_t=W_rx_t}
+zt​=Wr​xt​​
+然后通过softmax转换概率，最后选取 Top-K 个的专家。
+
+如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。
+
+路由完成后，系统会把分配给同一个专家的 Token 聚集起来，批量送入对应 FFN。
+
+这里是批量选择，批量并行计算的。
+
+一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。
+这也是为什么 MoE 需要专门设计 **Token Dispatch（分发）和 Combine（结果合并）**机制。
+
+后续学习这个哈。
+
+TC EC
+这里还有一个知识点，路由层有两种方式。 分别是 TC（Token Choice）  和  EC（Expert Choice）。
+一个是从Token的视角来选 专家，一个是从专家的视角来选Token。
+TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。
+例如：
+S=[0.90.20.80.70.30.9]S= \begin{bmatrix} 0.9 &amp; 0.2\\ 0.8 &amp; 0.7\\ 0.3 &amp; 0.9 \end{bmatrix}
+S=​0.90.80.3​0.20.70.9​​
+
+列数是专家数，行数是Token数。这里有2个专家 3个token。
+
+TC：按行进行 Top-K:这里是对矩阵的每一行做 Top-K。
+EC：按列进行 Top-K：对矩阵的每一列做 Top-K。
+
+专家来选Token，因此EC方便控制每个专家使用多少Token。
+
+主流得Moe 都使用得 TC。
+为什么，不使用EC呢？因为EC确保了专家得负载均很，但是Token侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。
+［原图未公开］
+
+Hash路由
+除了可学习的路由，还有这么一种方式，是通过的计算输入向量的Hash值来确认分配到某个专家的。
+
+语义相近的Token在空间中的分布是相近的。
+
+并且，天然具备较好的负载均衡和低开销实现。，但是在精细化分工和语义灵活性上不好。
+［原图未公开］
+
+负载均衡
+Router 是通过训练学习出来的，它并不会天然保证每个专家收到相同数量的 Token。
+不均衡的分配会有下面的几个问题。
+
+
+专家计算负载不均衡
+
+
+GPU 资源利用率下降
+如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。
+
+
+Expert Capacity 溢出
+有些 MoE 会为每个专家设置最大 Token 容量。
+
+
+Auxiliary Load Balancing Loss
+Laux=αN∑i=1NfiPi
+
+
+
+
+ \boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i } 
+Laux​=αNi=1∑N​fi​Pi​​
+
+
+fi=分配该专家的Token数/总Token数f_i = 分配该专家的Token数/总Token数fi​=分配该专家的Token数/总Token数 这是当前专家获得的Token在所有的Token的占比。
+
+
+Pi=1T∑t=1Tpt,i P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} Pi​=T1​∑t=1T​pt,i​
+这个是 专家i在整个batch中收到的平均路由概率。
+专家在每个Token的时候，都会有一个被选择的概率，这个就是将这些概率全部加起来然后取平均。
+
+
+这里第一个 fif_ifi​ 是没有梯度的，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。
+这个损失项是 主要惩罚的是这两个都变大的情况，此时专家负载会过度集中。
+训练时：
+Ltotal=LLM+Laux\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }
+Ltotal​=LLM​+Laux​​
+
+在deepseek中还有一个辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。
+这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。
+这个是利用一个可学习的专家级别的偏置项，用来调整路由分数的。
+st,i=ut,i+bis_{t,i}=u_{t,i}+b_i
+st,i​=ut,i​+bi​
+
+ut,iu_{t,i}ut,i​：原始路由分数。
+bib_ibi​：专家 iii​ 的动态偏置。
+
+如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置
+偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。
+
+Expert Capacity
+这个方式，是为每个专家在一个batch中固定上限的Token数目。
+比如在一个batch中，最多只能接受200个token，多出来的就需要处理。
+
+Dropping：丢弃超出容量的 Token，或者让它们走残差路径。
+Rerouting：尝试分配给其他专家。
+Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。
+
+
+DeepseekMoE（V3）
+DeepSeekMoE是一种创新的专家混合模型，其目标是实现极致的专家专业化，以解决传统MoE模型中存在的知识混合和知识重复问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。
+
+
+知识混合：**分配给某个专家的token可能多样化即涵盖多种不同类型的知识。**就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。
+
+
+知识重复：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。
+
+
+［原图未公开］
+
+
+细粒度专家分割
+在保持总模型参数不变的情况下，**减少每个专家的参数，增加专家数量。**每个专家的分工会更加明细。
+
+
+保持计算成本恒定的激活策略
+同时，专家更小的话，激活的数量会增加。 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。
+同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。
+
+
+共享专家
+在细分的专家外，添加一些常存的共享专家。所有的Token都会经过。
+
+当共享专家和激活的领域化专家保持大约1:3的比例时，在基准任务上效果最好。
+
+
+
+并且， 在负载均衡方面还有一个Loss影响深刻。
+如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。
+在训练的时候，浅层的Moe会出现梯度突变，训练不是很稳定情况。
+所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
       </categories>
   </entry>
   <entry>
@@ -2289,17 +2511,15 @@ OOV（Out-of-Vocabulary）未登录词：**指在模型训练时没有出现在�
 
 混合检索的核心就是：**同时用多种检索方法（如稀疏检索 BM25 和密集向量语义检索）分别得到各自的结果（分数或排名），然后通过一个融合策略将这些异构的结果合并成一个统一的、最终的排名列表。**下面有两种方式。
 倒数排序融合（RRF）
-$$
-\operatorname{RRFscore}(d) = \sum_{i=1}^{k} \frac{1}{\mathrm{rank}_i(d)+c}
-$$
+RRFscore⁡(d)=∑i=1k1ranki(d)+c\operatorname{RRFscore}(d) = \sum_{i=1}^{k} \frac{1}{\mathrm{rank}_i(d)+c}
+RRFscore(d)=i=1∑k​ranki​(d)+c1​
 其中 cc 通常取 60，用于平滑排名靠前文档的权重。
 **思路：**一个文档如果在两种检索方法中都排得很靠前（例如第 1、第 2），它的 RRF 得分就会很高；如果只有一种方法排得高，另一种排得很靠后，得分就会明显降低。
 **优点：**不需要对原始得分进行归一化，对得分尺度不敏感，实现简单且效果稳定。
 加权线性组合
-$$
-\operatorname{Hybridscore} = \alpha \cdot \operatorname{Densescore} + (1-\alpha)\cdot\operatorname{Sparsescore}
-$$
-其中 $α*∈[0,1]$是权重参数。
+Hybridscore⁡=α⋅Densescore⁡+(1−α)⋅Sparsescore⁡\operatorname{Hybridscore} = \alpha \cdot \operatorname{Densescore} + (1-\alpha)\cdot\operatorname{Sparsescore}
+Hybridscore=α⋅Densescore+(1−α)⋅Sparsescore
+其中 α∗∈[0,1]α*∈[0,1]α∗∈[0,1]是权重参数。
 思想：通过调整 αα，你可以自由控制语义匹配和关键词匹配的重要程度。
 优点：灵活、可解释，能根据业务场景手动调节。
 混合检索的优势与局限
@@ -2902,68 +3122,170 @@ Phoenix
       </categories>
   </entry>
   <entry>
-    <title>LoRA</title>
-    <url>/notes/lora/</url>
-    <content><![CDATA[LoRa
-LoRA 无悔 - Thinking Machines Lab — LoRA Without Regret - Thinking Machines Lab
-]]></content>
-      <categories>
-        <category>模型训练</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>mHC</title>
-    <url>/notes/mhc/</url>
-    <content><![CDATA[Manifold-Constrained Hyper-Connections（mHC）
+    <title>MLA（多头潜在注意力机制）</title>
+    <url>/notes/mla/</url>
+    <content><![CDATA[多头潜在注意力机制
 
-DeepSeek最新论文，Manifold-Constrained Hyper-Connections（mHC）核心思想解读 - 知乎
-学习DSA  CSA  HCA 的时候看到的一个眼熟的技术。专门学习了解一下。
+DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili
+11-MLA.pdf  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。
+2405.04434
+
+Multi-Head Latent Attention，MLA。
+长上下文的话 传统的KVchache 会占好多多的显存。deepseek，对这个KVchache进行了压缩。
+实验结果
+
+MLA会减少参数，因此，为了满足参数相等，会通过增加层数的方式增加参数量来保持参数量公平一致。
 
 ［原图未公开］
-左边的是 传统的残差网络。核心公式是：
-$$
-x_{l+1} = x_{l}+f(x_l,w_l)
-$$
-该设计的革命性在于恒等映射（identity mapping） 特性——浅层特征可无修改地直接传递至深层。
-直接解决了深层网络会出现梯度消失和爆炸的问题。
 
-Hyper-Connections（HC）
-传统的残差连接都是只有一条路径，路径十分单一。学习空间也比较有限。因此，在残差路径中将残差流进行了拓宽。原本只有一个D维的，现在拓宽成了多个的残差流。公式如下：
-$$
-x_{l+1} = \mathcal{H}_l^{\mathrm{res}} x_l + \mathcal{H}_l^{\mathrm{post}\top} \mathcal{F}\big(\mathcal{H}_l^{\mathrm{pre}} x_l, \mathcal{W}_l\big)
-$$
-
-$H_{res}$​实现了多流残差内部的特征混合，增强路径多样性；
-$H_{pre}$ 将n个残差流的特征聚合为单层 Transformer的输入维度$C$。
-$H_{post}$ 将单层输出映射回n个残差流，维持多流结构。
-
-HC 不需要增加 Attention 和 FFN 等主要计算单元的计算规模，就能通过扩展残差流数量、增加流间连接和信息交互方式，提高 Transformer 的信息传递拓扑复杂度，从而探索多流残差结构带来的性能收益。
-但是缺点也很明显。
-
-
-恒等性被无约束矩阵给破坏了，导致学习不在稳定了。
-
-deepSeek 在 mHC 论文中指出，HC 的残差映射缺少约束，多个映射矩阵连续相乘时，可能导致信号放大或衰减，限制其在大规模模型中的扩展。
-
-
-
-多流特征的矩阵增加了大量的内存I/O开销，降低了效率。
-HC的总I/O成本为$(8n+2)C+2n^2+4n$，而标准残差连接仅为$3C$。
-
-在现代GPU中，内存带宽是主要瓶颈（&quot;内存墙&quot;问题），过高的I/O成本会显著降低训练吞吐量
-
-
-
-
-mHC
-HC破坏了这个恒等性，mHC通过给矩阵添加数学约束：让特征混合矩阵$\mathcal{H}_l^{\mathrm{res}}$成为一个双随机矩阵。
-解决恒等映射
-［原图未公开］
-解决系统级开销
+流程图
 ［原图未公开］
 
-感觉这些是关于Infra的一些东西啊，还是比较难得哈。
+上面的WDKVW^{DKV}WDKV​ 是压缩矩阵，D是压缩的意思。
+缓存的时候，只用缓存上面这个 中间橙色cache部分了。即是缓存X的压缩向量。
+需要KV的时候，通过 WUKWUVW^{UK} W^{UV}WUKWUV​** 重新 拓展回 KV 。**
+同时，这个Q也进行了压缩，解压的这一过程。
 
+总的来说
+通过两个下采样矩阵（作为模型参数）将 tansfoermer的输入Token，进行了压缩，得到隐向量。
+然后，每个token只用存储这个隐 向量。因为，这个隐向量可以通过两个上采样矩阵（作为模型参数）得到KV。
+但是，Q的话，只能通过这个传统注意力的方式一样，通过一个矩阵从输入Token计算得到Q。
+然后，说回到注意力计算。可以通过这个矩阵乘法的交换律的方式，**将上采样矩阵与Q的变换矩阵乘在一起。**这样根本不用恢复出KV。
+然后，再到注意力加权的地方。也能通过乘法交换律，先在隐向量那里进行一个加权，然后再进行投影。
+公式推导
+1. KV 低维压缩
+将输入隐藏状态映射到低维 KV latent 空间：
+C=HWDKVC=HW^{DKV}
+C=HWDKV
+2. Query、Key、Value 映射
+Query 由输入隐藏状态直接映射得到：
+Q=HWQQ=HW^Q
+Q=HWQ
+Key 和 Value 则由低维 KV latent 上投影得到：
+K=CWUKK=CW^{UK}
+K=CWUK
+V=CWUVV=CW^{UV}
+V=CWUV
+3. 传统注意力计算
+传统 Attention 的注意力分数为：
+S=QKTS=QK^T
+S=QKT
+代入 Query 和 Key 的表达式：
+S=HWQ(CWUK)TS=HW^Q(CW^{UK})^T
+S=HWQ(CWUK)T
+
+这里认为这个Q是直接从H进行计算得来，但是下面的结构图表明也是从隐向量计算得来的。
+但是这个隐向量与KV的隐向量又不一样。
+Query 压缩主要是为了减少大规模 Query 投影的参数量和计算开销，而不是为了减少 KV Cache。
+
+展开转置：
+S=HWQ(WUK)TCTS=HW^Q(W^{UK})^TC^T
+S=HWQ(WUK)TCT
+4. Key Absorption（矩阵吸收）
+根据矩阵乘法结合律，将 Key 上投影矩阵吸收到 Query 侧。
+定义组合转换矩阵：
+WAbs=WQ(WUK)TW^{Abs}=W^Q(W^{UK})^T
+WAbs=WQ(WUK)T
+因此：
+S=HWAbsCT\boxed{S=HW^{Abs}C^T}
+S=HWAbsCT​
+
+如果这里Q也被压缩了的话，这里就不是H了，而是Q的隐向量，然后乘上Q的上采样矩阵。
+这个是通过H*Q的转换矩阵表示Q。如果Q压缩的话，就是Q的隐向量 乘于上采样矩阵表示Q。
+
+也可以定义：
+Q~=HWAbs\widetilde Q=HW^{Abs}
+Q​=HWAbs
+得到：
+S=Q~CT\boxed{S=\widetilde Q C^T}
+S=Q​CT​
+5. Value Absorption
+原始注意力输出为：
+O=AVO=AV
+O=AV
+代入 Value 的表达式：
+O=ACWUVO=ACW^{UV}
+O=ACWUV
+根据矩阵乘法结合律：
+O=(AC)WUV\boxed{O=(AC)W^{UV}}
+O=(AC)WUV​
+其中注意力权重为：
+A=Softmax(Sdk)A=Softmax\left(\frac{S}{\sqrt{d_k}}\right)
+A=Softmax(dk​​S​)
+6. KV Cache
+传统 MHA 缓存完整的 Key 和 Value：
+KVCache=(K,V)KVCache=(K,V)
+KVCache=(K,V)
+MLA 缓存低维 KV latent，以及独立的 RoPE Key 分支：
+KVCache=(C,kR)\boxed{KVCache=(C,k^R)}
+KVCache=(C,kR)​
+7. 核心总结
+Key Absorption：
+S=QKT=HWQ(WUK)TCT=HWAbsCT\boxed{
+S=QK^T
+=HW^Q(W^{UK})^TC^T
+=HW^{Abs}C^T
+}
+S=QKT=HWQ(WUK)TCT=HWAbsCT​
+Value Absorption：
+O=(AC)WUV\boxed{O=(AC)W^{UV}}
+O=(AC)WUV​
+MLA 的核心思想是：通过低维 KV latent 压缩，以及 Key、Value 上投影的矩阵吸收，改变注意力计算顺序，使推理阶段无需为历史 Token 缓存完整的 Key 和 Value，从而降低 KV Cache 的存储开销。
+注： 上述公式为便于理解的简化形式，暂未展开多头结构和 Decoupled RoPE。训练时保留原始可学习参数 WQW^QWQ、WUKW^{UK}WUK 和 WUVW^{UV}WUV，推理部署时可以预先计算固定的组合矩阵 WAbsW^{Abs}WAbs。
+
+推理优化
+
+在训练的时候，这个矩阵合并是不能得。
+
+KVcache的设计就是为了在decode阶段进行计算的时候，少计算之前已经计算过的KV。
+但是MLA现在是**通过缓存X的压缩向量来达到这个目的的。**但是，相比于普通的KVcahche的直接读取，这里直接换成了矩阵计算。
+
+这个X就是transformer的输入。
+
+
+在自己写推理引擎的过程中，我也发现了这里attention的计算是带宽受限型。
+矩阵算的比这个读取的快，更别说还是小矩阵了。
+
+［原图未公开］
+从上面这个ppt我们可以看到，它将矩阵进行了合并。将X得到Q要乘的矩阵与X压缩向量得到K的那个矩阵（解压缩）进行了融合。这样就可以在推理阶段少计算这个解压缩的过程。（这个矩阵可以提前算出来）。
+同时，对于要解压缩的V向量，其矩阵也可以与WOW^OWO​​矩阵融合。
+
+上面矩阵融合的没有考虑 旋转位置编码。
+
+
+旋转位置编码
+RoPE 旋转操作不能和线性投影矩阵合并。
+
+旋转是线性变换，但是RoPE是与位置相关的线性变换的。
+
+deepseek为了解决这个问题，专门使用一个向量来存储这个旋转位置编码，不通过压缩解压这个步骤。
+［原图未公开］
+我们可以很清晰地看到，这个Q的旋转编码是从Q的压缩向量来的。并且每个Q头 是自己都有个 旋转编码向量。
+然后，K头的位置编码向量 是直接从 h（原始向量）出发的。是共享的。
+但是，如果按照上面的方法，计算出KQ的位置编码与KQ解压之后的凭借在一起之后再来计算注意力分数的话，会出现上面提到的推理时矩阵无法融合计算的情况。
+［原图未公开］
+
+因为，这个rope是与token位置相关的。无法融合的。 可以 看到 i j 嘛。
+
+［原图未公开］
+
+这个说的真好啊。
+简单问题让豆包小姐来帮帮忙~
+
+
+压缩效果
+［原图未公开］
+
+Q的压缩向量不用缓存的。
+这个K位置编码要缓存是因为需要共享。
+
+
+但是这个 为什么Q不从X算呢？以及整个K位置编码要共享呢？
+
+［原图未公开］
+这个是个可能正确的回答吧。主要是权衡了表达能力以及计算效率。
+这里提到了共享，这个共享是指多头共享同一份隐向量。
+［原图未公开］
 ]]></content>
       <categories>
         <category>模型架构</category>
@@ -3270,10 +3592,10 @@ SFT dense（官方）
 温度越低，输出越稳定。输出越高，输出越有差异化。
 但是，这个与之而来的还有一个问题。
 
-平常LLM直接输出除于一个T没有什么问题。但是，在蒸馏中，直接除于一个T，会导致整体的梯度变小$T^2$。
+平常LLM直接输出除于一个T没有什么问题。但是，在蒸馏中，直接除于一个T，会导致整体的梯度变小T2T^2T2。
 
-所以，我们需要将Loss* $T^2$来归一化这个变小的梯度，从而保证更换T的时候，梯度变化稳定。
-规则：做 logit 蒸馏，softmax(logits/T) + loss ($\times T^2$​) 必须成对出现。
+所以，我们需要将Loss* T2T^2T2来归一化这个变小的梯度，从而保证更换T的时候，梯度变化稳定。
+规则：做 logit 蒸馏，softmax(logits/T) + loss (×T2\times T^2×T2​) 必须成对出现。
 
 黑盒蒸馏
 
@@ -3307,10 +3629,9 @@ SFT dense（官方）
 蒸馏的目的是“全盘继承”，所以必须用前向 KL。
 
 训练实现
-但是在实际训练的过程中，不只是是有KD的，还有CE。意思是，除了教师模型的输出，还有真实标签。真实标签用来计算CE损失。
-$$
-L = \alpha L_{CE} + (1-\alpha)T^2 \mathrm{KL}(p_t^T | p_s^T)
-$$
+但是在实际训练的过程中，不只是是有KD的，还有CE。意思是，**除了教师模型的输出，还有真实标签。**真实标签用来计算CE损失。
+L=αLCE+(1−α)T2KL(ptT∥psT)L = \alpha L_{CE} + (1-\alpha)T^2 \mathrm{KL}(p_t^T \| p_s^T)
+L=αLCE​+(1−α)T2KL(ptT​∥psT​)
 KD 是额外的监督信号，不是替代任务损失。
 可能有三种训练方式：
 
@@ -3364,9 +3685,8 @@ RLHF的做法是，人工标注那些回答更好的数据，然后通过这些�
 三阶段
 SFT
 使用人类写好的高质量回答，对预训练模型进行监督微调。得到的模型是
-$$
-\pi_\mathrm{ref}
-$$
+πref\pi_\mathrm{ref}
+πref​
 
 
 提供基本指令遵循能力；
@@ -3382,60 +3702,53 @@ $$
 
 KL是散度。用于来衡量两个概率分布差的有多远。
 离散情况下：
-$$
-\mathrm{KL}(P|Q) = \sum_{x} P(x)\log\frac{P(x)}{Q(x)}
-$$
+KL(P∥Q)=∑xP(x)log⁡P(x)Q(x) \mathrm{KL}(P\|Q) = \sum_{x} P(x)\log\frac{P(x)}{Q(x)}
+KL(P∥Q)=x∑​P(x)logQ(x)P(x)​
 更直观的期望写法：
-$$
-\mathrm{KL}(P|Q) = \mathbb{E}_{x\sim P}\big[\log P(x)-\log Q(x)\big]
-$$
-从 $P$ 里采样，看 $P$和 $Q$​对这些样本的对数概率差多少，然后求平均。
+KL(P∥Q)=Ex∼P[log⁡P(x)−log⁡Q(x)] \mathrm{KL}(P\|Q) = \mathbb{E}_{x\sim P}\big[\log P(x)-\log Q(x)\big]
+KL(P∥Q)=Ex∼P​[logP(x)−logQ(x)]
+从 PPP 里采样，看 PPP和 QQQ​对这些样本的对数概率差多少，然后求平均。
 同时这个KL并不对称，这不是距离。
-$$
-\mathrm{KL}(P|Q) \neq \mathrm{KL}(Q|P)
-$$
+KL(P∥Q)≠KL(Q∥P)\mathrm{KL}(P\|Q) \neq \mathrm{KL}(Q\|P)
+KL(P∥Q)=KL(Q∥P)
 
 
 
 
 训练奖励模型
 使用相同的提示词，使用LLM生成多种回答，人工标注哪些更好。
-得到偏好对$$ (x, y_w, y_l) $$​。
-X是提示词，$y_w$ 是人类更喜欢。 $y_l$是人类不喜欢。
+得到偏好对(x,yw,yl) (x, y_w, y_l) (x,yw​,yl​)
+​。
+X是提示词，ywy_wyw​ 是人类更喜欢。 yly_lyl​是人类不喜欢。
 
 奖励模型一般都是SFT模型的输出头换成了一个标量输出头，输入 提示词和回答，输出一个标量分数。
-$$
-r_\phi(x,y) \in \mathbb{R}
-$$
+rϕ(x,y)∈Rr_\phi(x,y) \in \mathbb{R}
+rϕ​(x,y)∈R
 
 损失函数
 Bradley-Terry 概率公式：
-$$
-P(y_w \succ y_l \mid x) = \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)
-$$
+P(yw≻yl∣x)=σ(rϕ(x,yw)−rϕ(x,yl))P(y_w \succ y_l \mid x) = \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)
+P(yw​≻yl​∣x)=σ(rϕ​(x,yw​)−rϕ​(x,yl​))
 
 排序损失。
 
 最小化奖励模型损失函数：
-$$
-\mathcal{L}\mathrm{RM} = -\mathbb{E}{(x,y_w,y_l)}\Big[\log \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)\Big]
-$$
+LRM=−E(x,yw,yl)[log⁡σ(rϕ(x,yw)−rϕ(x,yl))]\mathcal{L}_\mathrm{RM} = -\mathbb{E}_{(x,y_w,y_l)}\Big[\log \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)\Big]
+LRM​=−E(x,yw​,yl​)​[logσ(rϕ​(x,yw​)−rϕ​(x,yl​))]
 让 chosen 的分数比 rejected 高。差得越大，sigmoid 越接近 1，损失越小。
 
 RL训练LLM模型
 有了奖励模型， 将这个奖励模型 当成环境给语言模型打分。
 目标函数（Max）
-$$
-J(\theta) = \mathbb{E}{x\sim D,,y\sim\pi\theta}\left[ r(x,y) - \beta \log \frac{\pi_\theta(y|x)}{\pi_\mathrm{ref}(y|x)} \right]
-$$
+J(θ)=Ex∼D, y∼πθ[r(x,y)−βlog⁡πθ(y∣x)πref(y∣x)]J(\theta) = \mathbb{E}_{x\sim D,\,y\sim\pi_\theta}\left[ r(x,y) - \beta \log \frac{\pi_\theta(y|x)}{\pi_\mathrm{ref}(y|x)} \right] 
+J(θ)=Ex∼D,y∼πθ​​[r(x,y)−βlogπref​(y∣x)πθ​(y∣x)​]
 这里有两项，第一个是 奖励函数打的分，第二个是KL散度惩罚项，惩罚LLM为了高分偏离参考模型太远。
 
 X是数据集中的提示词，Y是LLM的输出。r是奖励函数的分数。
 KL散度惩罚项可以写成如下：
-$$
-\mathrm{KL}(\pi_\theta | \pi_\mathrm{ref}) = \mathbb{E}{y\sim\pi\theta}\left[ \log \frac{\pi_\theta(y|x)}{\pi_\mathrm{ref}(y|x)} \right]
-$$
-这里的$E_t$不是期望值，而是 经验平均。
+KL(πθ∥πref)=Ey∼πθ[log⁡πθ(y∣x)πref(y∣x)]\mathrm{KL}(\pi_\theta \| \pi_\mathrm{ref}) = \mathbb{E}_{y\sim\pi_\theta}\left[ \log \frac{\pi_\theta(y|x)}{\pi_\mathrm{ref}(y|x)} \right]
+KL(πθ​∥πref​)=Ey∼πθ​​[logπref​(y∣x)πθ​(y∣x)​]
+这里的EtE_tEt​不是期望值，而是 经验平均。
 ［原图未公开］
 
 
@@ -3452,19 +3765,19 @@ PPO 全称：Proximal Policy Optimization，近端策略优化。
 
 
 
-Actor / 策略模型 $\pi_\theta$
+Actor / 策略模型 πθ\pi_\thetaπθ​
 正在训练的语言模型
 
 
-Critic / 价值模型 $V_\psi$
+Critic / 价值模型 VψV_\psiVψ​
 估计状态价值，算优势
 
 
-Reward / 奖励模型 $r_\phi$  冻结
+Reward / 奖励模型 rϕr_\phirϕ​  冻结
 给完整回答打分
 
 
-Reference / 参考模型 $\pi_\mathrm{ref}$  冻结
+Reference / 参考模型 πref\pi_\mathrm{ref}πref​  冻结
 冻结的 SFT 模型，算 KL
 
 
@@ -3493,25 +3806,21 @@ KL惩罚
 优势估计
 用价值模型和GAE来估计每个token的优势。
 
-PPO 用了一个叫 GAE（Generalized Advantage Estimation，广义优势估计） 的方法来计算这个 $A_t$
+PPO 用了一个叫 GAE（Generalized Advantage Estimation，广义优势估计） 的方法来计算这个 AtA_tAt​
 
 GAE 的核心是：
-$$
-\delta_t = R_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)
-$$
+δt=Rt+γVψ(st+1)−Vψ(st)\delta_t = R_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)
+δt​=Rt​+γVψ​(st+1​)−Vψ​(st​)
 ［原图未公开］
-$$
-A_t = \delta_t + \gamma\lambda A_{t+1}
-$$
+At=δt+γλAt+1A_t = \delta_t + \gamma\lambda A_{t+1}
+At​=δt​+γλAt+1​
 
 
 ［原图未公开］
-它利用价值模型 $V_\psi$ 的预测和实际的奖励，通过 GAE 公式 ($\delta_t$ 和 $A_t$​) 平滑地估计出每个 token 对最终结果的贡献，从而指导 PPO 更新语言模型。
+它利用价值模型 VψV_\psiVψ​ 的预测和实际的奖励，通过 GAE 公式 (δt\delta_tδt​ 和 AtA_tAt​​) 平滑地估计出每个 token 对最终结果的贡献，从而指导 PPO 更新语言模型。
 
-总损失函数
-$$
-\mathcal{L} = -L^{\text{CLIP}} + c_1 \mathcal{L}^{\text{VF}} - c_2 \mathcal{H}
-$$
+总损失函数L=−LCLIP+c1LVF−c2H\mathcal{L} = -L^{\text{CLIP}} + c_1 \mathcal{L}^{\text{VF}} - c_2 \mathcal{H}
+L=−LCLIP+c1​LVF−c2​H
 ［原图未公开］
 
 价值模型也会在强化学习的时候进行更新。
@@ -3534,17 +3843,15 @@ GAE：广义优势估计
 
 让当前步优势最高，和让未来步优势最高都不好，必须比较好同时满足这两者。
 
-至于为什么要从未来计算回来，是因为如果沿着时间顺序计算的话，计算当前步的奖励，还需要未来$T+1$的奖励，然后，计算$T+1$的奖励还需要$T+2$的奖励。
+至于为什么要从未来计算回来，是因为如果沿着时间顺序计算的话，计算当前步的奖励，还需要未来T+1T+1T+1的奖励，然后，计算T+1T+1T+1的奖励还需要T+2T+2T+2的奖励。
 所以，需要**从末尾开始计算。**因为，最后一步的下一步奖励是=0。
 TD误差
 &lt;!–code￼12–&gt;
-$$
-\delta_t = r_t - V_t + \gamma V_{t+1}
-$$
+δt=rt−Vt+γVt+1\delta_t = r_t - V_t + \gamma V_{t+1} 
+δt​=rt​−Vt​+γVt+1​
 这是 实际得到奖励-原本的预期 算的是**相对奖励。**是当前这一步的奖励，如果只看这个Loss的话，模型会短视，所以还需要加上未来的奖励。
-$$
-\hat{A}t = \delta_t + \gamma \lambda \hat{A}{t+1}
-$$
+A^t=δt+γλA^t+1\hat{A}_t = \delta_t + \gamma \lambda \hat{A}_{t+1}
+A^t​=δt​+γλA^t+1​
 这就是不只是看了我们这一步的优势，还看了下一步的优势，并将后者打折之后加在我们身上。
 优势白化
 &lt;!–code￼13–&gt;
@@ -3564,27 +3871,23 @@ DPO算法
 因为，没有奖励模型，就是没有在线生成的这么一个过程，就不存在奖励延迟的过程。
 
 具体的公式不太懂。意思就是RLHF的目标函数中，能将最优策略直接使用闭式最优解写出来。
-$$
-\pi^*(y|x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y|x) \exp\left( \frac{r(x,y)}{\beta} \right)
-$$
+π∗(y∣x)=1Z(x)πref(y∣x)exp⁡(r(x,y)β)\pi^*(y|x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y|x) \exp\left( \frac{r(x,y)}{\beta} \right)
+π∗(y∣x)=Z(x)1​πref​(y∣x)exp(βr(x,y)​)
 
 本质是 把式子凑成一个KL散度+一个常数的配置。最后根据KL的性质，求出最优策略的解。
 
 然后将隐式奖励从上面的式子提出来：
-$$
-r(x,y) = \beta \log \frac{\pi^*(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)
-$$
-人类选 $y_w$而不选$y_l$的概率，取决于它们奖励的差值:
-$$
-P(y_w \succ y_l \mid x) = \sigma\big(r(x,y_w) - r(x,y_l)\big)
-$$
+r(x,y)=βlog⁡π∗(y∣x)πref(y∣x)+βlog⁡Z(x)r(x,y) = \beta \log \frac{\pi^*(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)
+r(x,y)=βlogπref​(y∣x)π∗(y∣x)​+βlogZ(x)
+人类选 ywy_wyw​而不选yly_lyl​的概率，取决于它们奖励的差值:
+P(yw≻yl∣x)=σ(r(x,yw)−r(x,yl))P(y_w \succ y_l \mid x) = \sigma\big(r(x,y_w) - r(x,y_l)\big)
+P(yw​≻yl​∣x)=σ(r(x,yw​)−r(x,yl​))
 
-其中，$\sigma$是非线性激活函数。
-$$
-z = r(x, y_w) - r(x, y_l)
-$$
-$z$：好回答与坏回答的奖励差值
-如果好回答奖励 &gt; 坏回答奖励，$z &gt; 0,\ \sigma(z) &gt; 0.5$，模型预测“$y_w$更好”的概率大于 50%；
+其中，σ\sigmaσ是非线性激活函数。
+z=r(x,yw)−r(x,yl)z = r(x, y_w) - r(x, y_l)
+z=r(x,yw​)−r(x,yl​)
+zzz：好回答与坏回答的奖励差值
+如果好回答奖励 &gt; 坏回答奖励，z&gt;0, σ(z)&gt;0.5z &gt; 0,\ \sigma(z) &gt; 0.5z&gt;0, σ(z)&gt;0.5，模型预测“ywy_wyw​更好”的概率大于 50%；
 差值越大，输出概率越接近 1；差值越小，概率趋近 0.5。
 
 分别算出好的选择和坏的选择的概率：
@@ -3592,7 +3895,7 @@ $z$：好回答与坏回答的奖励差值
 相关数据
 &lt;!–code￼15–&gt;
 实测关键性质：抽样 86 条，chosen[:-1] == rejected[:-1]（前缀完全相同）的比例是 86/86。
-这条性质极其重要：DPO 的推导依赖&quot;两个回答共享同一个 prompt $x$&quot;（否则 $Z(x)$​抵消不掉）。
+这条性质极其重要：DPO 的推导依赖&quot;两个回答共享同一个 prompt xxx&quot;（否则 Z(x)Z(x)Z(x)​抵消不掉）。
 如果数据里 chosen/rejected 的问题都不一样，DPO 就退化成&quot;学两个不同问题的回答&quot;，是错的。这样就无法绕过奖励模型了。
 代码实现
 这个很重要的，也很简单的。
@@ -3603,9 +3906,8 @@ $z$：好回答与坏回答的奖励差值
 ［原图未公开］
 
 核心公式：
-$$
-\mathcal{L}{\text{DPO}} = -\mathbb{E}{(x,y_w,y_l)}\left[\log\sigma\left(\beta \log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]
-$$
+LDPO=−E(x,yw,yl)[log⁡σ(βlog⁡πθ(yw∣x)πref(yw∣x)−βlog⁡πθ(yl∣x)πref(yl∣x))]\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x,y_w,y_l)}\left[\log\sigma\left(\beta \log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]
+LDPO​=−E(x,yw​,yl​)​[logσ(βlogπref​(yw​∣x)πθ​(yw​∣x)​−βlogπref​(yl​∣x)πθ​(yl​∣x)​)]
 这里的概率并不是softmax出来的概率，而是需要Log之后的概率。
 &lt;!–code￼16–&gt;
 
@@ -3646,7 +3948,7 @@ by deepseek。
 ［原图未公开］
 几个特点：不需要在显存中存储多个模型，但是通过多次采样的方法，会有更多的推理开销。
 另外，会出现退化的情况，这个退化的情况就是 问题太简单或者太难，需要有的对有的错才会有梯度传播。
-并且还有一个比较大的问题是，梯度截断。GRPO会限制每次更新的梯度大小，如果太大，会将这个幅度$r_t$截断为 常数，梯度为0。这个token就不能继续更新了。
+并且还有一个比较大的问题是，梯度截断。GRPO会限制每次更新的梯度大小，如果太大，会将这个幅度rtr_trt​截断为 常数，梯度为0。这个token就不能继续更新了。
 
 为什么梯度变为0。梯度断裂。
 ［原图未公开］
@@ -3669,27 +3971,24 @@ K3估计量
 我们可以看到上的KL散度并不是传统意义上的形式。
 
 令：
-$$
-d = \log \pi_{ref} - \log \pi_\theta
-$$
+d=log⁡πref−log⁡πθd = \log \pi_{ref} - \log \pi_\theta
+d=logπref​−logπθ​
 
 这个就是传统意义上的KL散度。 可能会出现负数的。
 
 那么：
-$$
-\exp(d) - d - 1 = \frac{\pi_{ref}}{\pi_\theta} - \log\frac{\pi_{ref}}{\pi_\theta} - 1
-$$
+exp⁡(d)−d−1=πrefπθ−log⁡πrefπθ−1\exp(d) - d - 1 = \frac{\pi_{ref}}{\pi_\theta} - \log\frac{\pi_{ref}}{\pi_\theta} - 1
+exp(d)−d−1=πθ​πref​​−logπθ​πref​​−1
 
-K3估计量有两大优势，通过对上面的进行求导，K3的值域一直大于0。任意一个样本，$x-log_x-1$永远大于等于0的。
+K3估计量有两大优势，通过对上面的进行求导，K3的值域一直大于0。任意一个样本，x−logx−1x-log_x-1x−logx​−1永远大于等于0的。
 
 逐样本非负（Non-negative）：不会出现负的情况，使得模型反向跑偏。
-方差更低（Lower Variance）：K3 估计量用$exp(d)$把极端大或者极端小的概率比给平滑了，使得单步梯度的更新非常平稳。
+方差更低（Lower Variance）：K3 估计量用exp(d)exp(d)exp(d)把极端大或者极端小的概率比给平滑了，使得单步梯度的更新非常平稳。
 
 
-在 $\pi_\theta$​ 下取期望：
-$$
-\mathbb{E}{\pi\theta}\left[ \frac{\pi_{ref}}{\pi_\theta} - \log\frac{\pi_{ref}}{\pi_\theta} - 1 \right] = \text{KL}(\pi_\theta \Vert \pi_{ref})
-$$
+在 πθ\pi_\thetaπθ​​ 下取期望：
+Eπθ[πrefπθ−log⁡πrefπθ−1]=KL(πθ∥πref)\mathbb{E}_{\pi_\theta}\left[ \frac{\pi_{ref}}{\pi_\theta} - \log\frac{\pi_{ref}}{\pi_\theta} - 1 \right] = \text{KL}(\pi_\theta \Vert \pi_{ref})
+Eπθ​​[πθ​πref​​−logπθ​πref​​−1]=KL(πθ​∥πref​)
 CISPO
 ［原图未公开］
 &lt;!–code￼21–&gt;
@@ -3778,18 +4077,17 @@ Agentic RL（智能体强化学习）
 
 公式定义
 一条用于训练的样本可以被记作：
-$$
-(x, \mathcal{T}, gt)
-$$
+(x,T,gt)(x, \mathcal{T}, gt)
+(x,T,gt)
 
 
-$x$：用户任务 / 初始对话。
+xxx：用户任务 / 初始对话。
 
 这是最开始的时候的提示词。比如帮我计算什么。
 
 
 
-$\mathcal{T}$：可用工具集合
+T\mathcal{T}T：可用工具集合
 
 
 gt：最终校验目标（ground truth）
@@ -3798,37 +4096,34 @@ gt：最终校验目标（ground truth）
 
 
 
-每个动作$a_t$进行采样的时候：
-$$
-a_t \sim \pi_\theta(\cdot \mid s_t, \mathcal{T})
-$$
+每个动作ata_tat​进行采样的时候：
+at∼πθ(⋅∣st,T)a_t \sim \pi_\theta(\cdot \mid s_t, \mathcal{T})
+at​∼πθ​(⋅∣st​,T)
 
 
-$\sim$ 的意思是 动作采样于/服从分布 策略 $\pi_\theta$。
+∼\sim∼ 的意思是 动作采样于/服从分布 策略 πθ\pi_\thetaπθ​。
 
 
-$s_t$：当前上下文（历史对话 + 工具返回结果）
+sts_tst​：当前上下文（历史对话 + 工具返回结果）
 
 
-若 $a_t$ 包含工具调用，执行工具，得到观测 $o_t$；将 $o_t$ 拼入上下文，进入下一轮.
+若 ata_tat​ 包含工具调用，执行工具，得到观测 oto_tot​；将 oto_tot​ 拼入上下文，进入下一轮.
 
 这个将工具的输出拼入上下文就相当于 环境的反馈。
 
 
 
 然后，每个任务的轨迹定义于：
-$$
-% 轨迹
+τ=(a1,o1,a2,o2,…,aT)% 轨迹
 \tau = (a_1,o_1,a_2,o_2,\dots,a_T)
-$$
+τ=(a1​,o1​,a2​,o2​,…,aT​)
 
 可以看到一个动作都有一个输出，进入轨迹。
 
 整个任务的目标在于优化下面的目标：
-$$
-% 优化目标
-J(\theta) = \mathbb{E}{\tau \sim \pi\theta}\big[R(\tau)\big]
-$$
+J(θ)=Eτ∼πθ[R(τ)]% 优化目标
+J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[R(\tau)\big]
+J(θ)=Eτ∼πθ​​[R(τ)]
 但实际训练不是直接最大化 RR，而是：
 
 同一道题采样多条轨迹；
@@ -3863,1097 +4158,6 @@ $$
 ]]></content>
       <categories>
         <category>模型训练</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>MLA（多头潜在注意力机制）</title>
-    <url>/notes/mla/</url>
-    <content><![CDATA[多头潜在注意力机制
-
-DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili
-11-MLA.pdf  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。
-2405.04434
-
-Multi-Head Latent Attention，MLA。
-长上下文的话 传统的KVchache 会占好多多的显存。deepseek，对这个KVchache进行了压缩。
-实验结果
-
-MLA会减少参数，因此，为了满足参数相等，会通过增加层数的方式增加参数量来保持参数量公平一致。
-
-［原图未公开］
-
-流程图
-［原图未公开］
-
-上面的$W^{DKV}$​ 是压缩矩阵，D是压缩的意思。
-缓存的时候，只用缓存上面这个 中间橙色cache部分了。即是缓存X的压缩向量。
-需要KV的时候，通过 $W^{UK} W^{UV}$​** 重新 拓展回 KV 。**
-同时，这个Q也进行了压缩，解压的这一过程。
-
-总的来说
-通过两个下采样矩阵（作为模型参数）将 tansfoermer的输入Token，进行了压缩，得到隐向量。
-然后，每个token只用存储这个隐 向量。因为，这个隐向量可以通过两个上采样矩阵（作为模型参数）得到KV。
-但是，Q的话，只能通过这个传统注意力的方式一样，通过一个矩阵从输入Token计算得到Q。
-然后，说回到注意力计算。可以通过这个矩阵乘法的交换律的方式，**将上采样矩阵与Q的变换矩阵乘在一起。**这样根本不用恢复出KV。
-然后，再到注意力加权的地方。也能通过乘法交换律，先在隐向量那里进行一个加权，然后再进行投影。
-公式推导
-1. KV 低维压缩
-将输入隐藏状态映射到低维 KV latent 空间：
-$$
-C=HW^{DKV}
-$$
-2. Query、Key、Value 映射
-Query 由输入隐藏状态直接映射得到：
-$$
-Q=HW^Q
-$$
-Key 和 Value 则由低维 KV latent 上投影得到：
-$$
-K=CW^{UK}
-$$
-$$
-V=CW^{UV}
-$$
-3. 传统注意力计算
-传统 Attention 的注意力分数为：
-$$
-S=QK^T
-$$
-代入 Query 和 Key 的表达式：
-$$
-S=HW^Q(CW^{UK})^T
-$$
-
-这里认为这个Q是直接从H进行计算得来，但是下面的结构图表明也是从隐向量计算得来的。
-但是这个隐向量与KV的隐向量又不一样。
-Query 压缩主要是为了减少大规模 Query 投影的参数量和计算开销，而不是为了减少 KV Cache。
-
-展开转置：
-$$
-S=HW^Q(W^{UK})^TC^T
-$$
-4. Key Absorption（矩阵吸收）
-根据矩阵乘法结合律，将 Key 上投影矩阵吸收到 Query 侧。
-定义组合转换矩阵：
-$$
-W^{Abs}=W^Q(W^{UK})^T
-$$
-因此：
-$$
-\boxed{S=HW^{Abs}C^T}
-$$
-
-如果这里Q也被压缩了的话，这里就不是H了，而是Q的隐向量，然后乘上Q的上采样矩阵。
-这个是通过H*Q的转换矩阵表示Q。如果Q压缩的话，就是Q的隐向量 乘于上采样矩阵表示Q。
-
-也可以定义：
-$$
-\widetilde Q=HW^{Abs}
-$$
-得到：
-$$
-\boxed{S=\widetilde Q C^T}
-$$
-5. Value Absorption
-原始注意力输出为：
-$$
-O=AV
-$$
-代入 Value 的表达式：
-$$
-O=ACW^{UV}
-$$
-根据矩阵乘法结合律：
-$$
-\boxed{O=(AC)W^{UV}}
-$$
-其中注意力权重为：
-$$
-A=Softmax\left(\frac{S}{\sqrt{d_k}}\right)
-$$
-6. KV Cache
-传统 MHA 缓存完整的 Key 和 Value：
-$$
-KVCache=(K,V)
-$$
-MLA 缓存低维 KV latent，以及独立的 RoPE Key 分支：
-$$
-\boxed{KVCache=(C,k^R)}
-$$
-7. 核心总结
-Key Absorption：
-$$
-\boxed{
-S=QK^T
-=HW^Q(W^{UK})^TC^T
-=HW^{Abs}C^T
-}
-$$
-Value Absorption：
-$$
-\boxed{O=(AC)W^{UV}}
-$$
-MLA 的核心思想是：通过低维 KV latent 压缩，以及 Key、Value 上投影的矩阵吸收，改变注意力计算顺序，使推理阶段无需为历史 Token 缓存完整的 Key 和 Value，从而降低 KV Cache 的存储开销。
-注： 上述公式为便于理解的简化形式，暂未展开多头结构和 Decoupled RoPE。训练时保留原始可学习参数 $W^Q$、$W^{UK}$ 和 $W^{UV}$，推理部署时可以预先计算固定的组合矩阵 $W^{Abs}$。
-
-推理优化
-
-在训练的时候，这个矩阵合并是不能得。
-
-KVcache的设计就是为了在decode阶段进行计算的时候，少计算之前已经计算过的KV。
-但是MLA现在是**通过缓存X的压缩向量来达到这个目的的。**但是，相比于普通的KVcahche的直接读取，这里直接换成了矩阵计算。
-
-这个X就是transformer的输入。
-
-
-在自己写推理引擎的过程中，我也发现了这里attention的计算是带宽受限型。
-矩阵算的比这个读取的快，更别说还是小矩阵了。
-
-［原图未公开］
-从上面这个ppt我们可以看到，它将矩阵进行了合并。将X得到Q要乘的矩阵与X压缩向量得到K的那个矩阵（解压缩）进行了融合。这样就可以在推理阶段少计算这个解压缩的过程。（这个矩阵可以提前算出来）。
-同时，对于要解压缩的V向量，其矩阵也可以与$W^O$​​矩阵融合。
-
-上面矩阵融合的没有考虑 旋转位置编码。
-
-
-旋转位置编码
-RoPE 旋转操作不能和线性投影矩阵合并。
-
-旋转是线性变换，但是RoPE是与位置相关的线性变换的。
-
-deepseek为了解决这个问题，专门使用一个向量来存储这个旋转位置编码，不通过压缩解压这个步骤。
-［原图未公开］
-我们可以很清晰地看到，这个Q的旋转编码是从Q的压缩向量来的。并且每个Q头 是自己都有个 旋转编码向量。
-然后，K头的位置编码向量 是直接从 h（原始向量）出发的。是共享的。
-但是，如果按照上面的方法，计算出KQ的位置编码与KQ解压之后的凭借在一起之后再来计算注意力分数的话，会出现上面提到的推理时矩阵无法融合计算的情况。
-［原图未公开］
-
-因为，这个rope是与token位置相关的。无法融合的。 可以 看到 i j 嘛。
-
-［原图未公开］
-
-这个说的真好啊。
-简单问题让豆包小姐来帮帮忙~
-
-
-压缩效果
-［原图未公开］
-
-Q的压缩向量不用缓存的。
-这个K位置编码要缓存是因为需要共享。
-
-
-但是这个 为什么Q不从X算呢？以及整个K位置编码要共享呢？
-
-［原图未公开］
-这个是个可能正确的回答吧。主要是权衡了表达能力以及计算效率。
-这里提到了共享，这个共享是指多头共享同一份隐向量。
-［原图未公开］
-]]></content>
-      <categories>
-        <category>模型架构</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>现代 LLM 架构</title>
-    <url>/notes/modern-llm-architecture/</url>
-    <content><![CDATA[NanoGPT
-
-主要是学习教程，然后看看nanoGPT的源码，是为了了解LLM底层是怎么实现的。以及transformer是怎么工作的。
-【珍藏】从头开始用代码构建GPT - 大神Andrej Karpathy 的“神经网络从Zero到Hero 系列”之七_哔哩哔哩_bilibili
-同时，还补充了点现代LLM的知识。
-wyann22/aios
-第 4 章 语言模型架构和训练的技术细节 | Diy-LLM
-
-字节到向量
-这个是将文本变化为向量。分为了文本 ，ID，向量的阶段。分别经过了 tokennizer以及embedding模型。
-划分方式有2种，字符级划分，字符字词划分(BPE)方式。
-
-这个教程使用的是 字符级划分。
-这样会导致一句话会用较长的序列来表示一段话，这样词表比较小。如果使用子词划分的话，会用较短的序列来表示一段话，但是词表会比较大。
-
-
-你关注的是序列长度和维度，但还有一个更本质的权衡：
-
-小词表 + 长序列 → 模型要把大部分算力花在&quot;把字符拼成词&quot;上（低层 Attention 做字符组合） 大词表 + 短序列 → token 自带语义，模型把算力花在&quot;理解句子&quot;上
-
-这就是为什么 BPE 在实践中更好——不是维度的问题，而是把&quot;组词&quot;这件事从模型里剥离出去了，让 Transformer 专心做高层语义理解。char-rnn 时代（2015 年）LSTM 要同时学会拼词和理解句子，100 万字符的 Shakespeare 就要训很久；GPT-2 用 BPE 后同样的架构能处理 90 亿 token 的 WebText。
-
-这里有几个开源教程。
-
-
-https://www.youtube.com/watch?v=zduSFxRajkE: 从零实现 BPE，亲眼看到词表怎么构建、怎么存储、怎么查
-https://github.com/openai/tiktoken/blob/main/tiktoken/_educational.py: tiktoken 仓库里有一个教学版实现，只有 ~200 行，把 BPE 编码/解码逻辑写得非常清楚，比读生产代码友好得多。
-
-
-上面就是得到了token ID。但是这个ID只是位置，并没有语义信息。我们使用训练好的embedding模型将这个token ID转为有语义的向量。
-
-Token ID 是&quot;地址&quot;，Embedding 是&quot;内容&quot;。ID 本身没有任何语义，它只是一个整数——语义全部存储在 Embedding 矩阵的那一行向量里。
-
-最后向量的维度多少就是取决于这个 Embedding模型的输出维度了。
-
-输入到transformer
-一个网络的输入的维度一般都是 [B,T,C]。 B是批次数，T是时间长度，C是特征维度
-T 时间长度
-在训练的时候，并不是直接将所有的文本全部送入到transformer中。而是有一个最大的blocksize块的。
-训练时并不是把整个语料一次性送入 Transformer，而是每次随机取 block_size 长度的窗口（=1024 个 token），作为一次前向传播的输入。
-&lt;!–code￼0–&gt;
-［原图未公开］
-我们可以发现，**这是根据前面的token来推断后面的这个token。**这个也是transformer乃至LLM的原理。
-同时，不同长度的输入会让transformer学会不同上下文预测一个字符。不同长度的上下文让 Transformer 学会在任意可用上下文中做预测——不一定要 1024 个 token，1 个也行，500 个也行。
-当输入超出最大块大小的时候，transformer的输入就必须截断。
-
-输入超出 block_size 时，首先位置编码表装不下会直接报错。即使绕过这个硬限制，模型也从未在训练中见过超长距离的 attention，输出不可靠。所以必须截断——这既是硬性约束也是安全措施。
-
-B 批次数
-**多个批次在训练的会一起挤在一个张量中。**这样是为了让GPU忙碌。同时，他们之间是高度并行且没有信息互通。
-&lt;!–code￼1–&gt;
-将上面随机提取到的token全部堆叠在一个张量中去。
-
-结构进化
-这个教程或许会从下面的角度来说明GPT的优势。我们来看看。
-&lt;!–code￼2–&gt;
-我们一步一步来看。
-
-bigram
-Bigram（二元语言模型） 是最简单的语言模型——它只根据 当前这一个 token 来预测下一个 token。
-$$
-P(\text{下一个词} \mid \text{全部历史}) \approx P(\text{下一个词} \mid \text{当前这一个词})
-$$
-“Bi-gram” = “两个词的组合”（当前词 + 下一个词）。
-&lt;!–code￼3–&gt;
-Bigram 没有 Transformer、没有 Attention、没有隐藏层。整个模型就是一个 nn.Embedding 查表操作。
-&lt;!–code￼4–&gt;
-每次只用序列最后一个 token 预测下一词（Bigram 二元语言模型特性）。
-不贪心取最大值，多项式采样保证生成多样性。
-**自回归生成：**生成的新 token 立刻拼回上下文，作为下一轮输入。
-
-训练
-&lt;!–code￼5–&gt;
-上面这个模型的输出，只能是根据最后一个token来预测新的token。没有看到上下文的所有细节。
-所以，我们可以添加其他的使其能够看到其他上下文token的东西。
-
-Attention
-这里引入了注意力机制，使得这个token能够看见其他的token。但是当前时刻的toekn只能看见过去时刻的token，不能看见未来的。
-前置tricks
-前 T个Token求平均。
-&lt;!–code￼6–&gt;
-这是简单的求前t个token平均值的代码，只是教学用的，在实际使用中这样速度很慢。实际中，都是使用的矩阵来进行计算。
-这里使用下三角矩阵以及内积来使用矩阵并行计算前Ttoken的平均值。
-&lt;!–code￼7–&gt;
-weights.sum(1, keepdim=True)  是在第 1 维（行内横向求和），并且加上keepdim=True来保持整个维度不减。
-
-这里是固定均分权重做前文均值；
-Transformer 自注意力中权重不是固定矩阵，而是由 token 相似度计算得到attention_score，同样会做 softmax 归一化（和这里行归一化逻辑一致），再加权聚合上下文。
-下三角掩码 + 行归一化，是因果语言模型（GPT 系列）最核心的基础操作。
-
-但是上面的代码只能进行均值聚合，**无法进行拓展。**因此采用下面的方式进行实现。
-&lt;!–code￼8–&gt;
-wei中存的数值其实就是当前Token与这些位置的Token的相似度。未来的token存的负无穷代表当前时刻的token与未来时刻的token 是绝对没有关系的。
-
-位置编码
-Self-Attention 是&quot;无序&quot;的——把它丢给一堆 token，它看不出谁在前谁在后。位置编码就是给每个 token 标上序号。
-
-由于 Transformer 的核心是自注意力机制，它本身不具备对输入顺序的感知能力，如果直接将词向量输入模型，那么“我爱你”和“你爱我”会被视为相同的集合。
-
-每个 token 只有自己的语义信息，并没有自己的位置信息，位置编码就是告诉 attention token 的位置信息。
-&lt;!–code￼9–&gt;
-
-
-为什么这里使用的是可以学习的位置编码
-
-
-
-维度
-Sinusoidal（原始论文）
-Learned（你的代码）
-
-
-
-
-生成方式
-用 sin/cos 函数按固定公式算
-当做可训练参数，随机初始化后梯度更新
-
-
-参数数量
-0（不增加参数）
-BLOCK_SIZE × n_embed（256×32=8192 个参数）
-
-
-是否需要训练
-不需要
-需要
-
-
-外推到更长序列
-理论上可以（用公式算出训练时没见过的位置）
-不能——训练时最多 256，推理时超过 256 就查不到
-
-
-实际效果
-GPT-1 用 learned，效果和 sinusoidal 差不多
-GPT-2/GPT-3 都用 learned，在实践中成为主流
-
-
-
-关键权衡：
-
-Sinusoidal 的优势是外推能力——公式能算出任意位置的编码，理论上模型可以处理比训练时更长的序列（虽然实践中效果有限）
-Learned 的优势是灵活性——模型自己学**“什么位置信息对任务有用”，而不是被 sin/cos 的固定模式限制**。但对你的训练窗口（256）来说，它不能处理第 257 个位置
-
-
-GPT-2 和 GPT-3 都选择了 learned positional embedding。OpenAI 在实践中发现效果足够好，且实现更简单。
-
-
-
-为什么Token向量与位置嵌入向量是直接加在一起的
-相加 ≠ 混淆，而是&quot;叠加信号&quot;，前提条件是嵌入维度足够大，两个信号可以在不同的&quot;子空间&quot;里各自表达。
-直觉类比：就像两张半透明的图叠加在一起——总图里你能同时看清两张图的轮廓，因为它们利用了不同的&quot;频段&quot;。
-数学上：32 维空间很大。token 嵌入主要占据某些维度方向，位置嵌入占据另一些维度方向。训练过程中梯度会自然地让两者在不需要共享的维度上分离。
-这不是什么巧妙的工程技巧——网络自己会学会用不同维度表达不同信息，只要你给了足够大的嵌入空间。
-
-类比：FFT 可以把音频分解成不同频率成分——一个复杂信号在&quot;频域&quot;里是多个独立分量的叠加。相加在高维空间里并不会让信息丢失。
-
-但是还是有不足的，即attention无法区分 这两个token语义相近是因为 语义还是位置。
-
-
-位置编码矩阵的每一行在学什么？
-直觉：每个位置的编码向量，本质是网络为&quot;第 k 个位置&quot;学到的&quot;身份指纹&quot;。
-
-相邻位置（第 5 和第 6）的向量相似度远高于远距离位置（第 5 和第 200）——说明网络学到了&quot;距离信息&quot;。
-这个矩阵不是均匀的——开头几个位置的向量变化剧烈（因为序列起点的 token 分布特殊），中间趋于平滑。
-和 sinusoidal 不同，learned embedding 不受 sin/cos 周期约束，可以学到任务特有的位置模式。
-
-
-位置编码在整个嵌入空间中通常是一个低秩结构——256 个位置向量其实分布在远小于 32 维的子空间里。这暗示网络不需要为每个位置学完全独立的信息，而是学一个&quot;位置之间如何相对关联&quot;的模式。
-
-
-
-
-RoPE
-现代的LLM都使用的是RoPE编码方式了。
-上面的可学习位置编码，说到底都是绝对位置编码。有三个缺陷，长度限定了，学不到相对距离。
-
-长度限定：位置 1025 的 token 没有对应行，直接越界。要扩到 4096 得重新训练整个 wpe 矩阵。
-学不到相对位置：Attention 的 Q·K 内积里，wpe[5] 和 wpe[100] 只反映&quot;位置 5 的 token 喜欢关注位置 100 的 token&quot;——这是一个统计结论。&quot;距离 95 的依赖关系&quot;无法被表达，因为每个位置对 (5,100)、(10,105)、(200,295) 学到的东西无法共享。
-
-RoPE 是根据不同的位置差给不同的token的Q，K进行旋转，使其能够看到相对位置。
-并且，对于QK，不同维度用不同的频率旋转。低维度旋转慢。高维旋转快。
-
-是为了防止所有维度只用一个旋转角度，使得所有维度产生相同的相位差。
-这些维度在训练地位是平等的，但是在训练之后，RoPE给其不同的旋转角度，使得其对不同的相对距离敏感。从而使其能够理解句子到全文的范围。
-
-&lt;!–code￼10–&gt;
-RoPE 的核心设定：不对整个 d 维向量做旋转，而是把 d 维拆成 d/2 个互不干扰的 2D 子空间，每个子空间单独转。
-［原图未公开］
-代码实现
-
-
-预计算所有位置所有维度对的cos与sin值
-&lt;!–code￼11–&gt;
-后面会大量使用这个，即提前预计算，使用空间换时间的方法。
-
-
-对Q和K施加旋转。
-&lt;!–code￼12–&gt;
-这是**提前将所有的向量进行旋转。**然后再进行内积，不同的维度有不同的旋转角度。
-
-
-Attention中使用
-&lt;!–code￼13–&gt;
-
-
-先旋转，再内积的数学依据是什么呢？
-&lt;!–code￼14–&gt;
-这样就将绝对位置变换为了相对位置，attention能够注意到两个token的相对位置了。
-同时RoPE具有外推性。
-之前的遇到比最大上下文长度的就不行了，但是使用RoPE可以通过位置缩放（位置插值）把位置索引缩回到训练范围内，让外推更稳。
-&lt;!–code￼15–&gt;
-这就是 LLaMA 能支持 128K 上下文的原理——不是重新训练，就是缩放一下位置索引。
-
-GPT-2 的 wpe 是在一张固定的表里查&quot;位置 5 是什么&quot;，RoPE 是在问&quot;距离 5 意味着什么&quot;。第二种问法的答案在任何长度下都成立。
-
-总结
-为什么大家都喜欢用RoPE：
-首先它是显式相对位置，内积仅依赖相对距离，符合注意力本质；而且它可以无限外推，正交旋转可无限延伸；还是无参高效的，零额外参数，计算开销可忽略。
-［原图未公开］
-
-RoPE计算优化方法
-
-相比原始论文中的正弦余弦嵌入，这里的不同之处在于：RoPE会在实际的注意力层中运作，而非在底层添加位置嵌入。每当进行注意力计算时，都会在该层进行干预，从而获得位置信息。所以每次注意力都得计算这个，这个也是优化的方向。
-
-上面是显式的拆开计算。要拆成两个 64 维张量、分别算、再 cat 拼回——多一次 reshape/拼接和 kernel 启动。
-但是还有一种一次性通过向量完成拼装的方法。
-每个token根据自己的位置都有不同地角度，然后每个token又有很多的维度，在维度中取两两一对。不同的对数的频率不一样。
-$$
-\begin{cases}
-x’ = x\cdot\cos\theta - y\cdot\sin\theta \quad (1)\
-y’ = x\cdot\sin\theta + y\cdot\cos\theta \quad (2)
-\end{cases}
-$$
-这是两对向量的核心公式。
-**之前的操作是将两个向量拆开分别计算，然后再cat在一起。**速度慢了。
-现在是使用向量，直接对拼在一起的（x,y）进行旋转。
-上面的公式整理一下就可以得到
-$$
-\begin{cases}
-x’{2i} = x{2i}\cdot\cos(m\theta_i) - x_{2i+1}\cdot\sin(m\theta_i) \quad (3) \quad \text{偶数位}\[4pt]
-x’{2i+1} = x{2i}\cdot\sin(m\theta_i) + x_{2i+1}\cdot\cos(m\theta_i) \quad (4) \quad \text{奇数位}
-\end{cases}
-$$
-变换一下
-$$
-\begin{aligned}
-x’{2i} &amp;= \underbrace{x{2i}\cdot\cos\theta}{自己} + \underbrace{(-x{2i+1})\cdot\sin\theta}{变换项}\[6pt]
-x’{2i+1} &amp;= \underbrace{x_{2i+1}\cdot\cos\theta}{自己} + \underbrace{x{2i}\cdot\sin\theta}_{变换项}
-\end{aligned}
-$$
-旋转后的分量 = 原分量 × cosθ + 变换后的分量 × sinθ
-然后找到变换后的分量与原分量的区别。
-
-(x,y)逆时针旋转90度 就变成了（-y，x）。刚好对应上了。
-
-平面直角坐标系中，点$(x,y)$逆时针旋转90°的坐标变换公式：
-$$
-\begin{cases} x’ = -y \ y’ = x \end{cases}
-$$
-将向量相邻维度$(x_{2i},,x_{2i+1})$当作二维坐标$(x,y)$，旋转输出$(-x_{2i+1},,x_{2i})$​​，和上述变换项完全吻合。
-$$
-\boldsymbol{x’} = x\cos\theta + \mathrm{rot90}(x)\cdot\sin\theta
-$$
-&lt;!–code￼16–&gt;
-
-Self-Attention
-Self-Attention 解决的就是这个：让序列中每两个 token 之间都能直接&quot;对话&quot;。“sat” 可以回头看到 “the cat”，从而知道主语是单数，下一个词可能是 “on” 而不是 “and”。
-$$
-\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{Q K^{T}}{\sqrt{d_{k}}}\right) V
-$$
-这里使用的是自注意力机制，即 QKV都是由 输入的Token得来的。
-
-
-
-概念
-直觉
-形状
-
-
-
-
-Q（Query，查询）
-“我正在找什么？”——你脑子里的需求
-(T, head_dim)
-
-
-K（Key，键）
-“这本书讲什么？”——每本书的标签
-(T, head_dim)
-
-
-V（Value，值）
-“书里的实际内容”
-(T, head_dim)
-
-
-
-&lt;!–code￼17–&gt;
-&lt;!–code￼18–&gt;
-这里是用的自注意力机制。即每个Token都会通过同一个线形层扮演三种角色。
-&lt;!–code￼19–&gt;
-**同一个输入 x，用同一个 Linear 层投影出 Q/K/V 三个副本。**这意味着：
-
-“cat” 的 Q 在问：“序列里谁跟我有关系？”
-“cat” 的 K 在答：“我就是 cat，我的特征是这样的”
-其他 token 通过 Q·K^T 找到 “cat”，然后从它的 V 里提取信息
-
-关键直觉：训练之后，不同 token 的 Q 和 K 会自然地&quot;对齐&quot;——语义相关的 token（比如 “cat” 和 “sat”）的 Q·K 内积很大，模型学会把信息从相关 token 的 V 汇总过来。
-
-Attention 就是在一个有向完全图上做消息传递
-把序列中的 T 个 token 看作 T 个节点，attention 权重矩阵 wei（T×T）就是这个图的邻接矩阵：
-&lt;!–code￼20–&gt;
-每一步前向传播都在动态构造一张新图：
-&lt;!–code￼21–&gt;
-
-
-QK-norm
-当这个模型非常大了之后，Q 和 K 的数值范围会逐渐漂移。Q·K^T 产生巨大值 → softmax 变 one-hot → attention 只盯一个 token → 训练崩溃。
-QK-Norm 强制每次 attention 计算前把 Q、K 拉到统一尺度，防止深层 attention logits 爆炸。
-&lt;!–code￼22–&gt;
-
-softmax
-加上softmax主要是为了训练稳定以及放大差异。
-如果，没有softmax，那么一个特别大的分数会让输出被一个 token 主导；一正一负会互相抵消让信息丢失。而且不同 batch 里分数范围不一样，模型训练非常不稳定。
-加上softmax之后，会让每个token恰好有一份注意力预算。**必须分配给前面的 token。**你想多看 t0？那 t2 就得少分点。零和竞争迫使模型学会&quot;谁更重要&quot;。
-**指数函数的非线性让&quot;稍微相关&quot;和&quot;非常相关&quot;的差距被拉大。**模型可以做出&quot;我就是想从 t5 拿信息，其他人少来&quot;的干脆决策，而不是平均主义。
-
-注意力缩放 √d
-**Q 和 K 的每个元素均值 0、方差 1（假设初始化良好）。**两个向量做内积：16 个乘法结果加起来，方差会膨胀到 16。
-因此，需要除于就是把方差拉回 1，让 softmax 处在&quot;非饱和区&quot;。
-&lt;!–code￼23–&gt;
-防止点积过大导致 softmax 退化成 one-hot。
-
-概率论中，d个独立项求和的话，方差会累加起来。因此需要将方差拉回到1来。
-
-为什么是除于√d
-$$
-\mathrm{Var}(bX)=\sum (bx - b\mu)^2 f(x)=b^2\mathrm{Var}(X)
-$$
-常数值变大 d倍，则方差 变大 d平方倍。，如果想让方差从 d倍变为1 ,那么X就要变为1/√d倍。
-
-多头注意力
-单头版本，每个 token 学出来的注意力分布是唯一的：
-&lt;!–code￼24–&gt;
-但是同一句话中的关联不止一种。
-
-&lt;!–code￼25–&gt;
-一个注意力头要同时处理：
-
-&quot;猫&quot;和&quot;它&quot;的指代关系（共指消解）
-&quot;坐&quot;和&quot;在…上&quot;的句法搭配
-&quot;舒服&quot;和&quot;猫&quot;的远距离语义关联
-
-
-但是，单头注意力预算只有1份。因此使用多头进行并行。
-每个头有自己独立的 Q/K/V 投影，算出自己的一张注意力图：
-&lt;!–code￼26–&gt;
-四个头没有直接通信——每个头只在自己的 8 维子空间算 Q·K^T，互不干扰。单头内部的预算约束仍然存在，但不同的头可以有不同的&quot;预算分配方案&quot;。
-［原图未公开］
-最后将所有头的输出凭借起来，经过一层投影送回去。
-&lt;!–code￼27–&gt;
-4 个头各自在 8 维子空间独立算 Attention，算完在末尾拼成 32 维。 因此，每个注意力头的维度都是有讲究的。
-
-
-
-变量
-你的值
-含义
-
-
-
-
-n_embed
-32
-嵌入总维度
-
-
-num_heads
-4
-头数
-
-
-head_size
-8
-每个头的维度 = 32/4
-
-
-
-约束：head_size × num_heads = n_embed。这样拼回去维度不变，可以直接喂给下游（lm_head）。
-
-GQA 分组注意力机制
-上面我们使用的是多头注意力机制。多头注意力机制意味着 **每个 Q 分别对应着 自己的一个 K以及V。**不同Q的KV之间有大量的相同信息。
-因此，想到了这些KV之间是否能够共享？提出了分组注意力机制，即GQA。Q多组，KV少组。
-
-这里的图片有好几种注意力机制。
-左边的是传统的多头注意力机制，每个Q分配一个KV矩阵。
-右边的是多查询注意力机制，所有的Q共享一个KV矩阵。
-然后就是中间，分组注意力机制，站中间串两边。 每KV进行分组，然后Q对应一个KV组别。
-
-［原图未公开］
-
-每组内 4 个 Q 头各从不同角度向同一组 K 发起查询——就像 4 个人看同一份资料，每个人发现不同的重点。
-
-&lt;!–code￼28–&gt;
-这个需要配合后面的KV-cache一起使用才更有效。
-算术强度提升
-模型的推理阶段是decode阶段，这是 带宽受限阶段，因为需要读取大量的KV cache，然后进行自回归生成。
-这有一个关键的指标  算术强度: 每读取 1 Byte 数据，能够执行多少次计算。
-GQA的明显是大于。因为在执行相同的计算的情况下，需要运行的数据更少。 但是之所以更喜欢GQA，而不是MQA，是因为，太少的KV也会损失一定的表达能力。
-［原图未公开］
-
-残差
-&lt;!–code￼29–&gt;
-然后上面使用了大量的**残差连接。**因为，多个block会让网络深度变的足够多了。所以，加上残差连接防止 梯度消失和爆炸。
-［原图未公开］
-
-Layernorm
-LayerNorm 把每一层的输入&quot;压&quot;到统一的数值范围，让深层网络不跑偏。
-现在的网络有 3 层 Block，每层里有 Attention + FFN，中间经过多次矩阵乘法。每次乘法都在改变数据的分布。
-叠 3 层之后，前面层参数的微小变化被逐层放大，梯度要么消失要么爆炸。这叫做**“内部协变量偏移”**（internal covariate shift）。
-并且 Layernorm层具有可学习的变量 gamma 和 beta。直接归一化到标准正态分布太暴力——会丢掉有用信息。gamma 和 beta 让网络自己学&quot;哪些维度可以缩，哪些维度该放大&quot;。
-&lt;!–code￼30–&gt;
-
-残差连接:  管 “梯度能不能传到底层”  → 让深层网络能训练
-LayerNorm: 管 “数值会不会跑偏”      → 让深层网络训练稳定
-
-与batchnorm区别
-BatchNorm 沿纵向（同一个特征，跨样本）归一化；LayerNorm 沿横向（同一个样本，跨特征）归一化。
-BatchNorm：揪出所有 token 的第 0 维，凑一起算均值/方差，归一化。然后第 1 维，以此类推。
-
-这个是一个batch中的所有token的第0维，进行计算一个均值/方差，进行batch级归一化。
-
-LayerNorm：揪出一个 token 的 32 个数，凑一起算均值/方差。每个 token 独立归一化。
-
-这是一个token所有的维度进行归一化。
-
-RMSnorm
-但是在现代的LLM中使用的是RMSnorm。
-
-只留了&quot;缩放到单位 RMS&quot;，把&quot;减均值&quot;和&quot;加偏置 β&quot;全扔了：
-直接计算输入特征的均方根（Root Mean Square）,所以这就是为什么叫 RMS。
-并且，注意LN是除于的标准差，是方差开方。这个是均方根。这两者不一样哈。
-
-归一化的效能主要是来自于缩放，而不是中心化。
-&lt;!–code￼31–&gt;
-$$
-\begin{aligned}
-\mathrm{RMS}(x) &amp;= \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2 + \epsilon} \
-y_i &amp;= \gamma_i \frac{x_i}{\mathrm{RMS}(x)}
-\end{aligned}
-$$
-&lt;!–code￼32–&gt;
-
-dim=-1：沿最后一个特征维度计算 RMS。
-keepdim=True：保留维度，方便广播。
-torch.rsqrt()：计算平方根的倒数。
-self.weight：可学习的缩放参数 (\gamma)。
-
-
-直觉1：残差连接让均值天然趋于零。 每个 Transformer 层的输出是 x + f(x)。由于 f(x) 是多层非线性变换（FFN）和 Attention 的产物，输出值围绕 x 波动——经过多层累积，激活值的均值为零是一个自然涌现的统计规律。
-直觉 2：p-norm 的好处。 论文证明了 LayerNorm 的成功主要来自 重新缩放不变性（re-scaling invariance），而不是重新中心化不变性（re-centering invariance）。换句话说，让所有样本的激活值大小一致远比让它们对称地分布在零周围重要。
-直觉 3：去掉 β 是独立决策。 很多模型中 bias 被证明贡献很小甚至有害（你 model.py 里的 bias=False 也是同样的思路）。去掉 β = 每个归一化层少 n_embd 个参数。
-
-RMSNorm的效果与LayerNorm的效果一样，但是代码更加简洁，参数越少，速度更快。
-RMSNorm能有效降低算术强度极低的操作负载，从而带来显著的加速效果。
-
-预归一化和后归一化
-关于pre-norm以及post-norm。
-［原图未公开］
-位置上：Post-LN（原始论文设计，后归一化） 左边图
-结构：子层 -&gt; 残差连接 -&gt; 层归一化
-$$
-X = \mathrm{LayerNorm}\big(X + \mathrm{Sublayer}(X)\big)
-$$
-
-这是先进行了残差连接，然后再在两者的和得基础上进行的 层归一化。
-
-更加的依赖于warm up。因为 Post-LN 的归一化位于残差相加之后，初始化阶段的梯度传播对网络各层的状态更加敏感。
-较大的初始学习率可能引起较大的参数更新，进一步放大训练不稳定性。
-
-**位置上：Pre-LN（现代主流，预归一化）**右边图
-结构：层归一化 -&gt; 子层 -&gt; 残差连接
-$$
-X = X + \mathrm{Sublayer}\big(\mathrm{LayerNorm}(X)\big)
-$$
-
-对进行残差分支的输入进行的归一化，然后再合并的。
-
-Pre-LN最大的优势就是：保留一条直接的残差通路。
-最初的输入$x_0$​可以通过残差连接直接连接传递到最后一层，不需要经过中间每一层的Layernorm。 这就是干净的残差流**（Clean Residual Stream）**。
-反向梯度传播的时候也是。
-但是，前归一化也有缺陷，会出现激活值持续增长的问题。因为，没有将残差流进行归一化，可能被多个子模块输入给累加，尺度增长很快。
-［原图未公开］
-
-前馈网络(Feed Forward)
-［原图未公开］
-这个也是FFN，是由MLP组成的。
-［原图未公开］
-Attention是用来进行注意力，扮演的是到处看的角色。 然后FFN就是根据每个Token进行变换的，提高了特征表达空间的。存储更多的知识。
-我们可以看到一个上面的传统的FFN网络是具有偏置项的。
-$$
-\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2
-$$
-但是现代的也将这个偏置给删除了，理由与RMS一样。
-$$
-\mathrm{FFN}(x) = \max(0, xW_1)W_2
-$$
-
-激活函数
-MLP 的&quot;投影&quot;不是为了降低维度，而是为了在更高维度空间中做非线性变换，让每个 token 能基于 Attention 收集来的上下文信息进行独立推理。
-&lt;!–code￼33–&gt;
-这是当前的，使用的激活函数是 ReLU。
-ReLU 的问题：负值全部归零。有些负值是有信息的——比如&quot;这个特征不重要，但不是完全无关&quot;。
-［原图未公开］
-
-计算简单，但是在负半轴梯度为0，可能出现神经元长期不激活的情况，出现dead ReLU的情况。
-并且在0处不可导。但是可以采用次梯度进行训练。
-
-GELU 的改进：负值不全归零，而是按概率平滑衰减。
-$$
-\mathrm{GeLU}(x) = x,\Phi(x)
-$$
-
-$\Phi(x)$​是标准正态分布的累积分布函数（CDF)。
-
-［原图未公开］
-Swish / SiLU
-$$
-\begin{aligned}
-\mathrm{Swish}(x) &amp;= x\cdot \sigma(\beta x) \
-\sigma(x) &amp;= \frac{1}{1+e^{-x}} \
-\mathrm{SiLU}(x) &amp;= x\cdot \sigma(x) \quad(\beta=1)
-\end{aligned}
-$$
-这是下文的SwiGLU的重要组成部分。
-［原图未公开］
-但两者有一个共同缺陷：没有&quot;选择&quot;机制。输入一股脑全过激活函数，不能有选择地让某些信息通过、某些信息阻断。
-SwiGLU
-
-GLU（Gated Linear Unit，门控线性单元）
-
-现代LLM使用带有门控机制的激活函数。
-之前的激活函数就只有一条路可走。正数保留，负数直接舍去。舍弃了很多信息。因此，现在提出的激活函数走了两条路线。
-一条原样，表达当前token的信息。一条输出范围为(-0.28, ∞)，表示这个信息是否重要，是否需要削弱和加强。
-$$
-a &amp;= xW + b \
-g &amp;= xV + c \
-\mathrm{GLU}(x) &amp;= a \odot \sigma(g)
-$$
-［原图未公开］
-SwiGLU的公式就为这样的:
-$$
-\mathrm{SwiGLU}(x) = \mathrm{SiLU}(xW) \odot (xV)
-$$
-
-SiLU 提供平滑的非线性变换。
-逐元素乘法提供输入依赖的特征调节。
-
-&lt;!–code￼34–&gt;
-核心操作是 门控*内容。
-
-阀门是动态的——同一个 token 不同特征维度门开度不同，不同 token 同一个维度门开度也不同。全部由 gate_proj 根据输入自己决定。
-阀门激活函数使用的是Swish激活函数。
-Swish 保留了 GELU 的平滑性，但给了 SwiGLU 额外的灵活性——门可以&quot;微开&quot;（x 略负时输出一个很小的负值），不是简单的开/关。
-
-
-Dorpout
-这是为了对抗过拟合。在训练的时候，将某些神经元的概率随机置0。是为了防止神经元在学习的时候依靠固定通路。
-
-当20%的神经元被置0的时候，剩下的神经元的权重是需要进行等比例缩放的。保证权重加起来为1。
-
-
-Nano总结
-这个教程只有相当于大模型的预训练。
-预训练就相当于让大模型学会token之间的语义信息。这样所需要的数据集是非常多的。
-&lt;!–code￼35–&gt;
-大模型从零开始训练一直到我们使用的。需要经过大致这三个阶段。预训练 微调 RLHF。
-
-
-
-阶段
-做什么
-数据量
-数据形式
-
-
-
-
-预训练
-让模型学会语言——语法、事实、推理
-TB 级
-原始文本，“下一个 token 预测”
-
-
-SFT 微调
-让模型学会对话格式——“问什么答什么”
-万 ~ 十万条
-问答对（prompt → 期望回答）
-
-
-RLHF
-让回答更符合人的偏好——安全、有帮助、拒绝有害请求
-万条
-人工排序（回答 A 比 B 好）
-
-
-
-
-这个主要是让我对整个大模型训练的流程有了一定的认知。
-以及对tansformer的认知加深了。
-
-
-SFT
-前面的naoGPT只能是训练出一个预测下一个token的模型。
-前面只是一个**预训练。**但是真正的大模型的训练阶段拥有的是 从预训练，SFT，到后面的强化学习。
-SFT的主要工作就是使其能够一问一答,而不是预测下一个token。
-&lt;!–code￼36–&gt;
-不谈就内容质量，整体的效果很好。接下来我们来看看代码细节以及数据集细节。
-
-数据集
-数据集是使用的Alpaca 数据集。**总共有 52K的指令与对话。**质量算是很高的了。
-
-覆盖了：写作、分类、解释、编程、菜谱设计、数据分析、头脑风暴、语法修改——几乎覆盖了日常对话的所有任务类型。
-
-Alpaca只有两种格式
-&lt;!–code￼37–&gt;
-上面这个&quot;可选的输入（input）&quot;可有可无，
-但是目前主流的都是 **三轮对话格式。**分别是 system，user，assistant。
-
-
-
-角色
-含义
-Alpaca 有吗
-
-
-
-
-system
-设定 AI 的行为边界、语气、角色
-❌
-
-
-user
-用户的问题/指令
-instruction + input
-
-
-assistant
-AI 的回答
-output
-
-
-
-&lt;!–code￼38–&gt;
-还有一点很重要的没有说：关于prompt的。
-&lt;!–code￼39–&gt;
-Alpaca中的所有对话都是上面这个架构 ，### Instruction后面是问题， ### Response后面是答案。
-如果在预测的时候，将这两个标记符去除了，那么LLM的预测会崩溃。
-
-这也是为什么 LLM 领域有个研究叫&quot;Prompt Engineering&quot;——微调完的模型，你给它指令的方式（措辞、顺序、符号）都会影响输出质量。甚至加不加 \n 都有差异。
-
-代码实现
-代码准备，在数据集尾部加上**休止符。**使得模型知道这里是结尾了。
-&lt;!–code￼40–&gt;
-将这些问答的末尾插上了一个休止符之后，拼成一个长链。然后，模型在上面进行窗口采样训练。
-
-为什么拼成一条链表，不逐条训练?
-逐条训练会导致每条指令只在开头被看到——模型的 BLOCK_SIZE=512，每次随机切一个窗口。52K 条全拼在一起，窗口可以跨越两条指令的边界，模型学会&quot;在 ### Response: 之后接 &lt;|endoftext|&gt; 然后开始下一条指令&quot;，这和推理时的格式切换完全一致。
-
-模型不&quot;理解&quot;什么叫&quot;一个问题的答案&quot;——它只学会了在某个模式后面紧跟着 EOS 的概率接近 1。EOS 只是一个普通 token（50256），在模型眼里跟 “the” 一样，只是它出现在 ### Response: xxx 之后的频率决定了&quot;这里该停了&quot;的行为。
-
-训练细节
-这个SFT的与预训练的差别没有多少。主要是损失函数，以及学习率的区别。
-超参数
-&lt;!–code￼41–&gt;
-微调 lr=3e-5 的原因：预训练模型已经 “懂语言” 了，大 lr 会把学到的知识冲掉。微调只需小幅挪动权重。
-这里的学习率使用的是 余弦退火学习率。
-$$
-\eta_t = \eta_{\text{min}} + \frac{1}{2}\big(\eta_{\text{max}} - \eta_{\text{min}}\big)\left(1 + \cos\left(\frac{t}{T}\pi\right)\right)
-$$
-
-$\eta_t$：第 $t$ 迭代步的当前学习率
-$\eta_{\text{max}}$：周期内最大学习率
-$\eta_{\text{min}}$：周期内最小学习率
-$T$：单次退火周期总迭代步数
-$t$：当前迭代步数
-
-这个学习率需要与warm up一起使用。学习率随迭代步数平滑从最大值下降至最小值。
-比线性下降更加平滑一点的。
-
-余弦退火重启（Cosine Annealing with Restarts，SGDR）,走完 T 步后，学习率重新回升到最大值，再次余弦下降。适合需要周期性跳出局部最优的场景
-
-
-损失函数
-&lt;!–code￼42–&gt;
-上面因为数据集太大了。所以也需要使用随机采样组成测试集来计算Loss。
-
-自回归代码生成
-&lt;!–code￼43–&gt;
-
-
-上面这个prompt不能改变。关键的 \### Instruction:与  \### Response:不能改变。需要与AlPace一样的格式。
-
-
-温度：是通过将所有预测的token的概率值来除于这个 temperature从而改变各个token之间的差距。
-&lt;!–code￼44–&gt;
-
-
-按概率加权随机采样
-argmax（贪心）：永远选概率最高的 token
-优点：稳定；缺点：容易出现重复循环、句式单调（“重复陷阱”）
-multinomial：每个 token 被抽中的机会 = 它的概率
-优点：带来随机性，句子更多变；缺点：有可能偶尔抽到低概率怪异 token
-
-
-
-multinomial 本身不改变概率分布形态！
-它只是 “按照已经算好的 probs 抽签”。
-温度是用来调整这个 probs 分布，multinomial 负责执行抽签。
-
-工业界中还有两个举措： Top-p / Top-k。
-
-SFT也是微调。那么全量微调与LoRa的区别在什么呢？
-
-LoRA消费级显卡都能实现。并且需要的数据集规模不需要多大。只用指令对齐，垂直领域微调。
-全量适合大量充足算力，同时很多的数据集，可以深度改造模型行为，能产出全新的模型。
-
-
-]]></content>
-      <categories>
-        <category>模型架构</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>MoE（混合专家）</title>
-    <url>/notes/moe/</url>
-    <content><![CDATA[MoE 混合专家模型
-MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。
-在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。
-因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低的特点。
-$$
-y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)
-$$
-
-$G_i(x)$: 门控函数给第$i$个专家分配的权重，一般都是被softmax的。
-$E_i(x)$: 第$ i $个专家网络的输出。
-$\mathcal{T}$:这是被激活的专家集合。
-
-Tips：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC…）形式，而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择。
-［原图未公开］
-Tips：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为一种由条件计算引入的优化不一致性问题。
-
-路由器
-这个就是一层线性层，输入是Token，输出就是每个专家的Logits。
-$$
-\boxed{z_t=W_rx_t}
-$$
-然后通过softmax转换概率，最后选取 Top-K 个的专家。
-
-如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。
-
-路由完成后，系统会把分配给同一个专家的 Token 聚集起来，批量送入对应 FFN。
-
-这里是批量选择，批量并行计算的。
-
-一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。
-这也是为什么 MoE 需要专门设计 **Token Dispatch（分发）和 Combine（结果合并）**机制。
-
-后续学习这个哈。
-
-TC EC
-这里还有一个知识点，路由层有两种方式。 分别是 TC（Token Choice）  和  EC（Expert Choice）。
-一个是从Token的视角来选 专家，一个是从专家的视角来选Token。
-TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。
-例如：
-$$
-S= \begin{bmatrix} 0.9 &amp; 0.2\ 0.8 &amp; 0.7\ 0.3 &amp; 0.9 \end{bmatrix}
-$$
-
-列数是专家数，行数是Token数。这里有2个专家 3个token。
-
-TC：按行进行 Top-K:这里是对矩阵的每一行做 Top-K。
-EC：按列进行 Top-K：对矩阵的每一列做 Top-K。
-
-专家来选Token，因此EC方便控制每个专家使用多少Token。
-
-主流得Moe 都使用得 TC。
-为什么，不使用EC呢？因为EC确保了专家得负载均很，但是Token侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。
-［原图未公开］
-
-Hash路由
-除了可学习的路由，还有这么一种方式，是通过的计算输入向量的Hash值来确认分配到某个专家的。
-
-语义相近的Token在空间中的分布是相近的。
-
-并且，天然具备较好的负载均衡和低开销实现。，但是在精细化分工和语义灵活性上不好。
-［原图未公开］
-
-负载均衡
-Router 是通过训练学习出来的，它并不会天然保证每个专家收到相同数量的 Token。
-不均衡的分配会有下面的几个问题。
-
-
-专家计算负载不均衡
-
-
-GPU 资源利用率下降
-如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。
-
-
-Expert Capacity 溢出
-有些 MoE 会为每个专家设置最大 Token 容量。
-
-
-Auxiliary Load Balancing Loss
-$$
-\boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i }
-$$
-
-
-$f_i = 分配该专家的Token数/总Token数$ 这是当前专家获得的Token在所有的Token的占比。
-
-
-$ P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} $
-这个是 专家i在整个batch中收到的平均路由概率。
-专家在每个Token的时候，都会有一个被选择的概率，这个就是将这些概率全部加起来然后取平均。
-
-
-这里第一个 $f_i$ 是没有梯度的，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。
-这个损失项是 主要惩罚的是这两个都变大的情况，此时专家负载会过度集中。
-训练时：
-$$
-\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }
-$$
-
-在deepseek中还有一个辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。
-这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。
-这个是利用一个可学习的专家级别的偏置项，用来调整路由分数的。
-$$
-s_{t,i}=u_{t,i}+b_i
-$$
-
-$u_{t,i}$：原始路由分数。
-$b_i$：专家 $i$​ 的动态偏置。
-
-如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置
-偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。
-
-Expert Capacity
-这个方式，是为每个专家在一个batch中固定上限的Token数目。
-比如在一个batch中，最多只能接受200个token，多出来的就需要处理。
-
-Dropping：丢弃超出容量的 Token，或者让它们走残差路径。
-Rerouting：尝试分配给其他专家。
-Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。
-
-
-DeepseekMoE（V3）
-DeepSeekMoE是一种创新的专家混合模型，其目标是实现极致的专家专业化，以解决传统MoE模型中存在的知识混合和知识重复问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。
-
-
-知识混合：**分配给某个专家的token可能多样化即涵盖多种不同类型的知识。**就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。
-
-
-知识重复：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。
-
-
-［原图未公开］
-
-
-细粒度专家分割
-在保持总模型参数不变的情况下，**减少每个专家的参数，增加专家数量。**每个专家的分工会更加明细。
-
-
-保持计算成本恒定的激活策略
-同时，专家更小的话，激活的数量会增加。 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。
-同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。
-
-
-共享专家
-在细分的专家外，添加一些常存的共享专家。所有的Token都会经过。
-
-当共享专家和激活的领域化专家保持大约1:3的比例时，在基准任务上效果最好。
-
-
-
-并且， 在负载均衡方面还有一个Loss影响深刻。
-如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。
-在训练的时候，浅层的Moe会出现梯度突变，训练不是很稳定情况。
-所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。
-
-]]></content>
-      <categories>
-        <category>模型架构</category>
       </categories>
   </entry>
   <entry>
@@ -5160,6 +4364,725 @@ ID 本身确实是独一无二的，但这个“独一无二”只限于同一�
 ]]></content>
       <categories>
         <category>Agent 与 RAG</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>现代 LLM 架构</title>
+    <url>/notes/modern-llm-architecture/</url>
+    <content><![CDATA[NanoGPT
+
+主要是学习教程，然后看看nanoGPT的源码，是为了了解LLM底层是怎么实现的。以及transformer是怎么工作的。
+【珍藏】从头开始用代码构建GPT - 大神Andrej Karpathy 的“神经网络从Zero到Hero 系列”之七_哔哩哔哩_bilibili
+同时，还补充了点现代LLM的知识。
+wyann22/aios
+第 4 章 语言模型架构和训练的技术细节 | Diy-LLM
+
+字节到向量
+这个是将文本变化为向量。分为了文本 ，ID，向量的阶段。分别经过了 tokennizer以及embedding模型。
+划分方式有2种，字符级划分，字符字词划分(BPE)方式。
+
+这个教程使用的是 字符级划分。
+这样会导致一句话会用较长的序列来表示一段话，这样词表比较小。如果使用子词划分的话，会用较短的序列来表示一段话，但是词表会比较大。
+
+
+你关注的是序列长度和维度，但还有一个更本质的权衡：
+
+小词表 + 长序列 → 模型要把大部分算力花在&quot;把字符拼成词&quot;上（低层 Attention 做字符组合） 大词表 + 短序列 → token 自带语义，模型把算力花在&quot;理解句子&quot;上
+
+这就是为什么 BPE 在实践中更好——不是维度的问题，而是把&quot;组词&quot;这件事从模型里剥离出去了，让 Transformer 专心做高层语义理解。char-rnn 时代（2015 年）LSTM 要同时学会拼词和理解句子，100 万字符的 Shakespeare 就要训很久；GPT-2 用 BPE 后同样的架构能处理 90 亿 token 的 WebText。
+
+这里有几个开源教程。
+
+
+https://www.youtube.com/watch?v=zduSFxRajkE: 从零实现 BPE，亲眼看到词表怎么构建、怎么存储、怎么查
+https://github.com/openai/tiktoken/blob/main/tiktoken/_educational.py: tiktoken 仓库里有一个教学版实现，只有 ~200 行，把 BPE 编码/解码逻辑写得非常清楚，比读生产代码友好得多。
+
+
+上面就是得到了token ID。但是这个ID只是位置，并没有语义信息。我们使用训练好的embedding模型将这个token ID转为有语义的向量。
+
+Token ID 是&quot;地址&quot;，Embedding 是&quot;内容&quot;。ID 本身没有任何语义，它只是一个整数——语义全部存储在 Embedding 矩阵的那一行向量里。
+
+最后向量的维度多少就是取决于这个 Embedding模型的输出维度了。
+
+输入到transformer
+一个网络的输入的维度一般都是 [B,T,C]。 B是批次数，T是时间长度，C是特征维度
+T 时间长度
+在训练的时候，并不是直接将所有的文本全部送入到transformer中。而是有一个最大的blocksize块的。
+训练时并不是把整个语料一次性送入 Transformer，而是每次随机取 block_size 长度的窗口（=1024 个 token），作为一次前向传播的输入。
+&lt;!–code￼0–&gt;
+［原图未公开］
+我们可以发现，**这是根据前面的token来推断后面的这个token。**这个也是transformer乃至LLM的原理。
+同时，不同长度的输入会让transformer学会不同上下文预测一个字符。不同长度的上下文让 Transformer 学会在任意可用上下文中做预测——不一定要 1024 个 token，1 个也行，500 个也行。
+当输入超出最大块大小的时候，transformer的输入就必须截断。
+
+输入超出 block_size 时，首先位置编码表装不下会直接报错。即使绕过这个硬限制，模型也从未在训练中见过超长距离的 attention，输出不可靠。所以必须截断——这既是硬性约束也是安全措施。
+
+B 批次数
+**多个批次在训练的会一起挤在一个张量中。**这样是为了让GPU忙碌。同时，他们之间是高度并行且没有信息互通。
+&lt;!–code￼1–&gt;
+将上面随机提取到的token全部堆叠在一个张量中去。
+
+结构进化
+这个教程或许会从下面的角度来说明GPT的优势。我们来看看。
+&lt;!–code￼2–&gt;
+我们一步一步来看。
+
+bigram
+Bigram（二元语言模型） 是最简单的语言模型——它只根据 当前这一个 token 来预测下一个 token。
+P(下一个词∣全部历史)≈P(下一个词∣当前这一个词)P(\text{下一个词} \mid \text{全部历史}) \approx P(\text{下一个词} \mid \text{当前这一个词})
+P(下一个词∣全部历史)≈P(下一个词∣当前这一个词)
+“Bi-gram” = “两个词的组合”（当前词 + 下一个词）。
+&lt;!–code￼3–&gt;
+Bigram 没有 Transformer、没有 Attention、没有隐藏层。整个模型就是一个 nn.Embedding 查表操作。
+&lt;!–code￼4–&gt;
+每次只用序列最后一个 token 预测下一词（Bigram 二元语言模型特性）。
+不贪心取最大值，多项式采样保证生成多样性。
+**自回归生成：**生成的新 token 立刻拼回上下文，作为下一轮输入。
+
+训练
+&lt;!–code￼5–&gt;
+上面这个模型的输出，只能是根据最后一个token来预测新的token。没有看到上下文的所有细节。
+所以，我们可以添加其他的使其能够看到其他上下文token的东西。
+
+Attention
+这里引入了注意力机制，使得这个token能够看见其他的token。但是当前时刻的toekn只能看见过去时刻的token，不能看见未来的。
+前置tricks
+前 T个Token求平均。
+&lt;!–code￼6–&gt;
+这是简单的求前t个token平均值的代码，只是教学用的，在实际使用中这样速度很慢。实际中，都是使用的矩阵来进行计算。
+这里使用下三角矩阵以及内积来使用矩阵并行计算前Ttoken的平均值。
+&lt;!–code￼7–&gt;
+weights.sum(1, keepdim=True)  是在第 1 维（行内横向求和），并且加上keepdim=True来保持整个维度不减。
+
+这里是固定均分权重做前文均值；
+Transformer 自注意力中权重不是固定矩阵，而是由 token 相似度计算得到attention_score，同样会做 softmax 归一化（和这里行归一化逻辑一致），再加权聚合上下文。
+下三角掩码 + 行归一化，是因果语言模型（GPT 系列）最核心的基础操作。
+
+但是上面的代码只能进行均值聚合，**无法进行拓展。**因此采用下面的方式进行实现。
+&lt;!–code￼8–&gt;
+wei中存的数值其实就是当前Token与这些位置的Token的相似度。未来的token存的负无穷代表当前时刻的token与未来时刻的token 是绝对没有关系的。
+
+位置编码
+Self-Attention 是&quot;无序&quot;的——把它丢给一堆 token，它看不出谁在前谁在后。位置编码就是给每个 token 标上序号。
+
+由于 Transformer 的核心是自注意力机制，它本身不具备对输入顺序的感知能力，如果直接将词向量输入模型，那么“我爱你”和“你爱我”会被视为相同的集合。
+
+每个 token 只有自己的语义信息，并没有自己的位置信息，位置编码就是告诉 attention token 的位置信息。
+&lt;!–code￼9–&gt;
+
+
+为什么这里使用的是可以学习的位置编码
+
+
+
+维度
+Sinusoidal（原始论文）
+Learned（你的代码）
+
+
+
+
+生成方式
+用 sin/cos 函数按固定公式算
+当做可训练参数，随机初始化后梯度更新
+
+
+参数数量
+0（不增加参数）
+BLOCK_SIZE × n_embed（256×32=8192 个参数）
+
+
+是否需要训练
+不需要
+需要
+
+
+外推到更长序列
+理论上可以（用公式算出训练时没见过的位置）
+不能——训练时最多 256，推理时超过 256 就查不到
+
+
+实际效果
+GPT-1 用 learned，效果和 sinusoidal 差不多
+GPT-2/GPT-3 都用 learned，在实践中成为主流
+
+
+
+关键权衡：
+
+Sinusoidal 的优势是外推能力——公式能算出任意位置的编码，理论上模型可以处理比训练时更长的序列（虽然实践中效果有限）
+Learned 的优势是灵活性——模型自己学**“什么位置信息对任务有用”，而不是被 sin/cos 的固定模式限制**。但对你的训练窗口（256）来说，它不能处理第 257 个位置
+
+
+GPT-2 和 GPT-3 都选择了 learned positional embedding。OpenAI 在实践中发现效果足够好，且实现更简单。
+
+
+
+为什么Token向量与位置嵌入向量是直接加在一起的
+相加 ≠ 混淆，而是&quot;叠加信号&quot;，前提条件是嵌入维度足够大，两个信号可以在不同的&quot;子空间&quot;里各自表达。
+直觉类比：就像两张半透明的图叠加在一起——总图里你能同时看清两张图的轮廓，因为它们利用了不同的&quot;频段&quot;。
+数学上：32 维空间很大。token 嵌入主要占据某些维度方向，位置嵌入占据另一些维度方向。训练过程中梯度会自然地让两者在不需要共享的维度上分离。
+这不是什么巧妙的工程技巧——网络自己会学会用不同维度表达不同信息，只要你给了足够大的嵌入空间。
+
+类比：FFT 可以把音频分解成不同频率成分——一个复杂信号在&quot;频域&quot;里是多个独立分量的叠加。相加在高维空间里并不会让信息丢失。
+
+但是还是有不足的，即attention无法区分 这两个token语义相近是因为 语义还是位置。
+
+
+位置编码矩阵的每一行在学什么？
+直觉：每个位置的编码向量，本质是网络为&quot;第 k 个位置&quot;学到的&quot;身份指纹&quot;。
+
+相邻位置（第 5 和第 6）的向量相似度远高于远距离位置（第 5 和第 200）——说明网络学到了&quot;距离信息&quot;。
+这个矩阵不是均匀的——开头几个位置的向量变化剧烈（因为序列起点的 token 分布特殊），中间趋于平滑。
+和 sinusoidal 不同，learned embedding 不受 sin/cos 周期约束，可以学到任务特有的位置模式。
+
+
+位置编码在整个嵌入空间中通常是一个低秩结构——256 个位置向量其实分布在远小于 32 维的子空间里。这暗示网络不需要为每个位置学完全独立的信息，而是学一个&quot;位置之间如何相对关联&quot;的模式。
+
+
+
+
+RoPE
+现代的LLM都使用的是RoPE编码方式了。
+上面的可学习位置编码，说到底都是绝对位置编码。有三个缺陷，长度限定了，学不到相对距离。
+
+长度限定：位置 1025 的 token 没有对应行，直接越界。要扩到 4096 得重新训练整个 wpe 矩阵。
+学不到相对位置：Attention 的 Q·K 内积里，wpe[5] 和 wpe[100] 只反映&quot;位置 5 的 token 喜欢关注位置 100 的 token&quot;——这是一个统计结论。&quot;距离 95 的依赖关系&quot;无法被表达，因为每个位置对 (5,100)、(10,105)、(200,295) 学到的东西无法共享。
+
+RoPE 是根据不同的位置差给不同的token的Q，K进行旋转，使其能够看到相对位置。
+并且，对于QK，不同维度用不同的频率旋转。低维度旋转慢。高维旋转快。
+
+是为了防止所有维度只用一个旋转角度，使得所有维度产生相同的相位差。
+这些维度在训练地位是平等的，但是在训练之后，RoPE给其不同的旋转角度，使得其对不同的相对距离敏感。从而使其能够理解句子到全文的范围。
+
+&lt;!–code￼10–&gt;
+RoPE 的核心设定：不对整个 d 维向量做旋转，而是把 d 维拆成 d/2 个互不干扰的 2D 子空间，每个子空间单独转。
+［原图未公开］
+代码实现
+
+
+预计算所有位置所有维度对的cos与sin值
+&lt;!–code￼11–&gt;
+后面会大量使用这个，即提前预计算，使用空间换时间的方法。
+
+
+对Q和K施加旋转。
+&lt;!–code￼12–&gt;
+这是**提前将所有的向量进行旋转。**然后再进行内积，不同的维度有不同的旋转角度。
+
+
+Attention中使用
+&lt;!–code￼13–&gt;
+
+
+先旋转，再内积的数学依据是什么呢？
+&lt;!–code￼14–&gt;
+这样就将绝对位置变换为了相对位置，attention能够注意到两个token的相对位置了。
+同时RoPE具有外推性。
+之前的遇到比最大上下文长度的就不行了，但是使用RoPE可以通过位置缩放（位置插值）把位置索引缩回到训练范围内，让外推更稳。
+&lt;!–code￼15–&gt;
+这就是 LLaMA 能支持 128K 上下文的原理——不是重新训练，就是缩放一下位置索引。
+
+GPT-2 的 wpe 是在一张固定的表里查&quot;位置 5 是什么&quot;，RoPE 是在问&quot;距离 5 意味着什么&quot;。第二种问法的答案在任何长度下都成立。
+
+总结
+为什么大家都喜欢用RoPE：
+首先它是显式相对位置，内积仅依赖相对距离，符合注意力本质；而且它可以无限外推，正交旋转可无限延伸；还是无参高效的，零额外参数，计算开销可忽略。
+［原图未公开］
+
+RoPE计算优化方法
+
+相比原始论文中的正弦余弦嵌入，这里的不同之处在于：RoPE会在实际的注意力层中运作，而非在底层添加位置嵌入。每当进行注意力计算时，都会在该层进行干预，从而获得位置信息。所以每次注意力都得计算这个，这个也是优化的方向。
+
+上面是显式的拆开计算。要拆成两个 64 维张量、分别算、再 cat 拼回——多一次 reshape/拼接和 kernel 启动。
+但是还有一种一次性通过向量完成拼装的方法。
+每个token根据自己的位置都有不同地角度，然后每个token又有很多的维度，在维度中取两两一对。不同的对数的频率不一样。
+{x′=x⋅cos⁡θ−y⋅sin⁡θ(1)y′=x⋅sin⁡θ+y⋅cos⁡θ(2)\begin{cases}
+x&#x27; = x\cdot\cos\theta - y\cdot\sin\theta \quad (1)\\
+y&#x27; = x\cdot\sin\theta + y\cdot\cos\theta \quad (2)
+\end{cases}
+{x′=x⋅cosθ−y⋅sinθ(1)y′=x⋅sinθ+y⋅cosθ(2)​
+这是两对向量的核心公式。
+**之前的操作是将两个向量拆开分别计算，然后再cat在一起。**速度慢了。
+现在是使用向量，直接对拼在一起的（x,y）进行旋转。
+上面的公式整理一下就可以得到
+{x2i′=x2i⋅cos⁡(mθi)−x2i+1⋅sin⁡(mθi)(3)偶数位x2i+1′=x2i⋅sin⁡(mθi)+x2i+1⋅cos⁡(mθi)(4)奇数位\begin{cases}
+x&#x27;_{2i} = x_{2i}\cdot\cos(m\theta_i) - x_{2i+1}\cdot\sin(m\theta_i) \quad (3) \quad \text{偶数位}\\[4pt]
+x&#x27;_{2i+1} = x_{2i}\cdot\sin(m\theta_i) + x_{2i+1}\cdot\cos(m\theta_i) \quad (4) \quad \text{奇数位}
+\end{cases}
+{x2i′​=x2i​⋅cos(mθi​)−x2i+1​⋅sin(mθi​)(3)偶数位x2i+1′​=x2i​⋅sin(mθi​)+x2i+1​⋅cos(mθi​)(4)奇数位​
+变换一下
+x2i′=x2i⋅cos⁡θ⏟自己+(−x2i+1)⋅sin⁡θ⏟变换项x2i+1′=x2i+1⋅cos⁡θ⏟自己+x2i⋅sin⁡θ⏟变换项\begin{aligned}
+x&#x27;_{2i} &amp;= \underbrace{x_{2i}\cdot\cos\theta}_{自己} + \underbrace{(-x_{2i+1})\cdot\sin\theta}_{变换项}\\[6pt]
+x&#x27;_{2i+1} &amp;= \underbrace{x_{2i+1}\cdot\cos\theta}_{自己} + \underbrace{x_{2i}\cdot\sin\theta}_{变换项}
+\end{aligned}
+x2i′​x2i+1′​​=自己x2i​⋅cosθ​​+变换项(−x2i+1​)⋅sinθ​​=自己x2i+1​⋅cosθ​​+变换项x2i​⋅sinθ​​​
+旋转后的分量 = 原分量 × cosθ + 变换后的分量 × sinθ
+然后找到变换后的分量与原分量的区别。
+
+(x,y)逆时针旋转90度 就变成了（-y，x）。刚好对应上了。
+
+平面直角坐标系中，点(x,y)(x,y)(x,y)逆时针旋转90°的坐标变换公式：
+{x′=−yy′=x\begin{cases} x&#x27; = -y \\ y&#x27; = x \end{cases}
+{x′=−yy′=x​
+将向量相邻维度(x2i, x2i+1)(x_{2i},\,x_{2i+1})(x2i​,x2i+1​)当作二维坐标(x,y)(x,y)(x,y)，旋转输出(−x2i+1, x2i)(-x_{2i+1},\,x_{2i})(−x2i+1​,x2i​)​​，和上述变换项完全吻合。
+x′=xcos⁡θ+rot90(x)⋅sin⁡θ\boldsymbol{x&#x27;} = x\cos\theta + \mathrm{rot90}(x)\cdot\sin\theta
+x′=xcosθ+rot90(x)⋅sinθ
+&lt;!–code￼16–&gt;
+
+Self-Attention
+Self-Attention 解决的就是这个：让序列中每两个 token 之间都能直接&quot;对话&quot;。“sat” 可以回头看到 “the cat”，从而知道主语是单数，下一个词可能是 “on” 而不是 “and”。
+Attention⁡(Q,K,V)=softmax⁡(QKTdk)V\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{Q K^{T}}{\sqrt{d_{k}}}\right) V
+Attention(Q,K,V)=softmax(dk​​QKT​)V
+这里使用的是自注意力机制，即 QKV都是由 输入的Token得来的。
+
+
+
+概念
+直觉
+形状
+
+
+
+
+Q（Query，查询）
+“我正在找什么？”——你脑子里的需求
+(T, head_dim)
+
+
+K（Key，键）
+“这本书讲什么？”——每本书的标签
+(T, head_dim)
+
+
+V（Value，值）
+“书里的实际内容”
+(T, head_dim)
+
+
+
+&lt;!–code￼17–&gt;
+&lt;!–code￼18–&gt;
+这里是用的自注意力机制。即每个Token都会通过同一个线形层扮演三种角色。
+&lt;!–code￼19–&gt;
+**同一个输入 x，用同一个 Linear 层投影出 Q/K/V 三个副本。**这意味着：
+
+“cat” 的 Q 在问：“序列里谁跟我有关系？”
+“cat” 的 K 在答：“我就是 cat，我的特征是这样的”
+其他 token 通过 Q·K^T 找到 “cat”，然后从它的 V 里提取信息
+
+关键直觉：训练之后，不同 token 的 Q 和 K 会自然地&quot;对齐&quot;——语义相关的 token（比如 “cat” 和 “sat”）的 Q·K 内积很大，模型学会把信息从相关 token 的 V 汇总过来。
+
+Attention 就是在一个有向完全图上做消息传递
+把序列中的 T 个 token 看作 T 个节点，attention 权重矩阵 wei（T×T）就是这个图的邻接矩阵：
+&lt;!–code￼20–&gt;
+每一步前向传播都在动态构造一张新图：
+&lt;!–code￼21–&gt;
+
+
+QK-norm
+当这个模型非常大了之后，Q 和 K 的数值范围会逐渐漂移。Q·K^T 产生巨大值 → softmax 变 one-hot → attention 只盯一个 token → 训练崩溃。
+QK-Norm 强制每次 attention 计算前把 Q、K 拉到统一尺度，防止深层 attention logits 爆炸。
+&lt;!–code￼22–&gt;
+
+softmax
+加上softmax主要是为了训练稳定以及放大差异。
+如果，没有softmax，那么一个特别大的分数会让输出被一个 token 主导；一正一负会互相抵消让信息丢失。而且不同 batch 里分数范围不一样，模型训练非常不稳定。
+加上softmax之后，会让每个token恰好有一份注意力预算。**必须分配给前面的 token。**你想多看 t0？那 t2 就得少分点。零和竞争迫使模型学会&quot;谁更重要&quot;。
+**指数函数的非线性让&quot;稍微相关&quot;和&quot;非常相关&quot;的差距被拉大。**模型可以做出&quot;我就是想从 t5 拿信息，其他人少来&quot;的干脆决策，而不是平均主义。
+
+注意力缩放 √d
+**Q 和 K 的每个元素均值 0、方差 1（假设初始化良好）。**两个向量做内积：16 个乘法结果加起来，方差会膨胀到 16。
+因此，需要除于就是把方差拉回 1，让 softmax 处在&quot;非饱和区&quot;。
+&lt;!–code￼23–&gt;
+防止点积过大导致 softmax 退化成 one-hot。
+
+概率论中，d个独立项求和的话，方差会累加起来。因此需要将方差拉回到1来。
+
+为什么是除于√d
+Var(bX)=∑(bx−bμ)2f(x)=b2Var(X) \mathrm{Var}(bX)=\sum (bx - b\mu)^2 f(x)=b^2\mathrm{Var}(X) 
+Var(bX)=∑(bx−bμ)2f(x)=b2Var(X)
+常数值变大 d倍，则方差 变大 d平方倍。，如果想让方差从 d倍变为1 ,那么X就要变为1/√d倍。
+
+多头注意力
+单头版本，每个 token 学出来的注意力分布是唯一的：
+&lt;!–code￼24–&gt;
+但是同一句话中的关联不止一种。
+
+&lt;!–code￼25–&gt;
+一个注意力头要同时处理：
+
+&quot;猫&quot;和&quot;它&quot;的指代关系（共指消解）
+&quot;坐&quot;和&quot;在…上&quot;的句法搭配
+&quot;舒服&quot;和&quot;猫&quot;的远距离语义关联
+
+
+但是，单头注意力预算只有1份。因此使用多头进行并行。
+每个头有自己独立的 Q/K/V 投影，算出自己的一张注意力图：
+&lt;!–code￼26–&gt;
+四个头没有直接通信——每个头只在自己的 8 维子空间算 Q·K^T，互不干扰。单头内部的预算约束仍然存在，但不同的头可以有不同的&quot;预算分配方案&quot;。
+［原图未公开］
+最后将所有头的输出凭借起来，经过一层投影送回去。
+&lt;!–code￼27–&gt;
+4 个头各自在 8 维子空间独立算 Attention，算完在末尾拼成 32 维。 因此，每个注意力头的维度都是有讲究的。
+
+
+
+变量
+你的值
+含义
+
+
+
+
+n_embed
+32
+嵌入总维度
+
+
+num_heads
+4
+头数
+
+
+head_size
+8
+每个头的维度 = 32/4
+
+
+
+约束：head_size × num_heads = n_embed。这样拼回去维度不变，可以直接喂给下游（lm_head）。
+
+GQA 分组注意力机制
+上面我们使用的是多头注意力机制。多头注意力机制意味着 **每个 Q 分别对应着 自己的一个 K以及V。**不同Q的KV之间有大量的相同信息。
+因此，想到了这些KV之间是否能够共享？提出了分组注意力机制，即GQA。Q多组，KV少组。
+
+这里的图片有好几种注意力机制。
+左边的是传统的多头注意力机制，每个Q分配一个KV矩阵。
+右边的是多查询注意力机制，所有的Q共享一个KV矩阵。
+然后就是中间，分组注意力机制，站中间串两边。 每KV进行分组，然后Q对应一个KV组别。
+
+［原图未公开］
+
+每组内 4 个 Q 头各从不同角度向同一组 K 发起查询——就像 4 个人看同一份资料，每个人发现不同的重点。
+
+&lt;!–code￼28–&gt;
+这个需要配合后面的KV-cache一起使用才更有效。
+算术强度提升
+模型的推理阶段是decode阶段，这是 带宽受限阶段，因为需要读取大量的KV cache，然后进行自回归生成。
+这有一个关键的指标  算术强度: 每读取 1 Byte 数据，能够执行多少次计算。
+GQA的明显是大于。因为在执行相同的计算的情况下，需要运行的数据更少。 但是之所以更喜欢GQA，而不是MQA，是因为，太少的KV也会损失一定的表达能力。
+［原图未公开］
+
+残差
+&lt;!–code￼29–&gt;
+然后上面使用了大量的**残差连接。**因为，多个block会让网络深度变的足够多了。所以，加上残差连接防止 梯度消失和爆炸。
+［原图未公开］
+
+Layernorm
+LayerNorm 把每一层的输入&quot;压&quot;到统一的数值范围，让深层网络不跑偏。
+现在的网络有 3 层 Block，每层里有 Attention + FFN，中间经过多次矩阵乘法。每次乘法都在改变数据的分布。
+叠 3 层之后，前面层参数的微小变化被逐层放大，梯度要么消失要么爆炸。这叫做**“内部协变量偏移”**（internal covariate shift）。
+并且 Layernorm层具有可学习的变量 gamma 和 beta。直接归一化到标准正态分布太暴力——会丢掉有用信息。gamma 和 beta 让网络自己学&quot;哪些维度可以缩，哪些维度该放大&quot;。
+&lt;!–code￼30–&gt;
+
+残差连接:  管 “梯度能不能传到底层”  → 让深层网络能训练
+LayerNorm: 管 “数值会不会跑偏”      → 让深层网络训练稳定
+
+与batchnorm区别
+BatchNorm 沿纵向（同一个特征，跨样本）归一化；LayerNorm 沿横向（同一个样本，跨特征）归一化。
+BatchNorm：揪出所有 token 的第 0 维，凑一起算均值/方差，归一化。然后第 1 维，以此类推。
+
+这个是一个batch中的所有token的第0维，进行计算一个均值/方差，进行batch级归一化。
+
+LayerNorm：揪出一个 token 的 32 个数，凑一起算均值/方差。每个 token 独立归一化。
+
+这是一个token所有的维度进行归一化。
+
+RMSnorm
+但是在现代的LLM中使用的是RMSnorm。
+
+只留了&quot;缩放到单位 RMS&quot;，把&quot;减均值&quot;和&quot;加偏置 β&quot;全扔了：
+直接计算输入特征的均方根（Root Mean Square）,所以这就是为什么叫 RMS。
+并且，注意LN是除于的标准差，是方差开方。这个是均方根。这两者不一样哈。
+
+归一化的效能主要是来自于缩放，而不是中心化。
+&lt;!–code￼31–&gt;
+RMS(x)=1d∑i=1dxi2+ϵyi=γixiRMS(x)\begin{aligned}
+\mathrm{RMS}(x) &amp;= \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2 + \epsilon} \\
+y_i &amp;= \gamma_i \frac{x_i}{\mathrm{RMS}(x)}
+\end{aligned}
+RMS(x)yi​​=d1​i=1∑d​xi2​+ϵ​=γi​RMS(x)xi​​​
+&lt;!–code￼32–&gt;
+
+dim=-1：沿最后一个特征维度计算 RMS。
+keepdim=True：保留维度，方便广播。
+torch.rsqrt()：计算平方根的倒数。
+self.weight：可学习的缩放参数 (\gamma)。
+
+
+直觉1：残差连接让均值天然趋于零。 每个 Transformer 层的输出是 x + f(x)。由于 f(x) 是多层非线性变换（FFN）和 Attention 的产物，输出值围绕 x 波动——经过多层累积，激活值的均值为零是一个自然涌现的统计规律。
+直觉 2：p-norm 的好处。 论文证明了 LayerNorm 的成功主要来自 重新缩放不变性（re-scaling invariance），而不是重新中心化不变性（re-centering invariance）。换句话说，让所有样本的激活值大小一致远比让它们对称地分布在零周围重要。
+直觉 3：去掉 β 是独立决策。 很多模型中 bias 被证明贡献很小甚至有害（你 model.py 里的 bias=False 也是同样的思路）。去掉 β = 每个归一化层少 n_embd 个参数。
+
+RMSNorm的效果与LayerNorm的效果一样，但是代码更加简洁，参数越少，速度更快。
+RMSNorm能有效降低算术强度极低的操作负载，从而带来显著的加速效果。
+
+预归一化和后归一化
+关于pre-norm以及post-norm。
+［原图未公开］
+位置上：Post-LN（原始论文设计，后归一化） 左边图
+结构：子层 -&gt; 残差连接 -&gt; 层归一化
+X=LayerNorm(X+Sublayer(X))X = \mathrm{LayerNorm}\big(X + \mathrm{Sublayer}(X)\big)
+X=LayerNorm(X+Sublayer(X))
+
+这是先进行了残差连接，然后再在两者的和得基础上进行的 层归一化。
+
+更加的依赖于warm up。因为 Post-LN 的归一化位于残差相加之后，初始化阶段的梯度传播对网络各层的状态更加敏感。
+较大的初始学习率可能引起较大的参数更新，进一步放大训练不稳定性。
+
+**位置上：Pre-LN（现代主流，预归一化）**右边图
+结构：层归一化 -&gt; 子层 -&gt; 残差连接
+X=X+Sublayer(LayerNorm(X))X = X + \mathrm{Sublayer}\big(\mathrm{LayerNorm}(X)\big)
+X=X+Sublayer(LayerNorm(X))
+
+对进行残差分支的输入进行的归一化，然后再合并的。
+
+Pre-LN最大的优势就是：保留一条直接的残差通路。
+最初的输入x0x_0x0​​可以通过残差连接直接连接传递到最后一层，不需要经过中间每一层的Layernorm。 这就是干净的残差流**（Clean Residual Stream）**。
+反向梯度传播的时候也是。
+但是，前归一化也有缺陷，会出现激活值持续增长的问题。因为，没有将残差流进行归一化，可能被多个子模块输入给累加，尺度增长很快。
+［原图未公开］
+
+前馈网络(Feed Forward)
+［原图未公开］
+这个也是FFN，是由MLP组成的。
+［原图未公开］
+Attention是用来进行注意力，扮演的是到处看的角色。 然后FFN就是根据每个Token进行变换的，提高了特征表达空间的。存储更多的知识。
+我们可以看到一个上面的传统的FFN网络是具有偏置项的。
+FFN(x)=max⁡(0,xW1+b1)W2+b2\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2
+FFN(x)=max(0,xW1​+b1​)W2​+b2​
+但是现代的也将这个偏置给删除了，理由与RMS一样。
+FFN(x)=max⁡(0,xW1)W2\mathrm{FFN}(x) = \max(0, xW_1)W_2
+FFN(x)=max(0,xW1​)W2​
+
+激活函数
+MLP 的&quot;投影&quot;不是为了降低维度，而是为了在更高维度空间中做非线性变换，让每个 token 能基于 Attention 收集来的上下文信息进行独立推理。
+&lt;!–code￼33–&gt;
+这是当前的，使用的激活函数是 ReLU。
+ReLU 的问题：负值全部归零。有些负值是有信息的——比如&quot;这个特征不重要，但不是完全无关&quot;。
+［原图未公开］
+
+计算简单，但是在负半轴梯度为0，可能出现神经元长期不激活的情况，出现dead ReLU的情况。
+并且在0处不可导。但是可以采用次梯度进行训练。
+
+GELU 的改进：负值不全归零，而是按概率平滑衰减。
+GeLU(x)=x Φ(x)\mathrm{GeLU}(x) = x\,\Phi(x)
+GeLU(x)=xΦ(x)
+
+Φ(x)\Phi(x)Φ(x)​是标准正态分布的累积分布函数（CDF)。
+
+［原图未公开］
+Swish / SiLU
+Swish(x)=x⋅σ(βx)σ(x)=11+e−xSiLU(x)=x⋅σ(x)(β=1)\begin{aligned}
+\mathrm{Swish}(x) &amp;= x\cdot \sigma(\beta x) \\
+\sigma(x) &amp;= \frac{1}{1+e^{-x}} \\
+\mathrm{SiLU}(x) &amp;= x\cdot \sigma(x) \quad(\beta=1)
+\end{aligned}
+Swish(x)σ(x)SiLU(x)​=x⋅σ(βx)=1+e−x1​=x⋅σ(x)(β=1)​
+这是下文的SwiGLU的重要组成部分。
+［原图未公开］
+但两者有一个共同缺陷：没有&quot;选择&quot;机制。输入一股脑全过激活函数，不能有选择地让某些信息通过、某些信息阻断。
+SwiGLU
+
+GLU（Gated Linear Unit，门控线性单元）
+
+现代LLM使用带有门控机制的激活函数。
+之前的激活函数就只有一条路可走。正数保留，负数直接舍去。舍弃了很多信息。因此，现在提出的激活函数走了两条路线。
+一条原样，表达当前token的信息。一条输出范围为(-0.28, ∞)，表示这个信息是否重要，是否需要削弱和加强。
+ParseError: KaTeX parse error: Expected &#039;EOF&#039;, got &#039;&amp;&#039; at position 3: a &amp;̲= xW + b \\
+g &amp;…
+［原图未公开］
+SwiGLU的公式就为这样的:
+SwiGLU(x)=SiLU(xW)⊙(xV)\mathrm{SwiGLU}(x) = \mathrm{SiLU}(xW) \odot (xV)
+SwiGLU(x)=SiLU(xW)⊙(xV)
+
+SiLU 提供平滑的非线性变换。
+逐元素乘法提供输入依赖的特征调节。
+
+&lt;!–code￼34–&gt;
+核心操作是 门控*内容。
+
+阀门是动态的——同一个 token 不同特征维度门开度不同，不同 token 同一个维度门开度也不同。全部由 gate_proj 根据输入自己决定。
+阀门激活函数使用的是Swish激活函数。
+Swish 保留了 GELU 的平滑性，但给了 SwiGLU 额外的灵活性——门可以&quot;微开&quot;（x 略负时输出一个很小的负值），不是简单的开/关。
+
+
+Dorpout
+这是为了对抗过拟合。在训练的时候，将某些神经元的概率随机置0。是为了防止神经元在学习的时候依靠固定通路。
+
+当20%的神经元被置0的时候，剩下的神经元的权重是需要进行等比例缩放的。保证权重加起来为1。
+
+
+Nano总结
+这个教程只有相当于大模型的预训练。
+预训练就相当于让大模型学会token之间的语义信息。这样所需要的数据集是非常多的。
+&lt;!–code￼35–&gt;
+大模型从零开始训练一直到我们使用的。需要经过大致这三个阶段。预训练 微调 RLHF。
+
+
+
+阶段
+做什么
+数据量
+数据形式
+
+
+
+
+预训练
+让模型学会语言——语法、事实、推理
+TB 级
+原始文本，“下一个 token 预测”
+
+
+SFT 微调
+让模型学会对话格式——“问什么答什么”
+万 ~ 十万条
+问答对（prompt → 期望回答）
+
+
+RLHF
+让回答更符合人的偏好——安全、有帮助、拒绝有害请求
+万条
+人工排序（回答 A 比 B 好）
+
+
+
+
+这个主要是让我对整个大模型训练的流程有了一定的认知。
+以及对tansformer的认知加深了。
+
+
+SFT
+前面的naoGPT只能是训练出一个预测下一个token的模型。
+前面只是一个**预训练。**但是真正的大模型的训练阶段拥有的是 从预训练，SFT，到后面的强化学习。
+SFT的主要工作就是使其能够一问一答,而不是预测下一个token。
+&lt;!–code￼36–&gt;
+不谈就内容质量，整体的效果很好。接下来我们来看看代码细节以及数据集细节。
+
+数据集
+数据集是使用的Alpaca 数据集。**总共有 52K的指令与对话。**质量算是很高的了。
+
+覆盖了：写作、分类、解释、编程、菜谱设计、数据分析、头脑风暴、语法修改——几乎覆盖了日常对话的所有任务类型。
+
+Alpaca只有两种格式
+&lt;!–code￼37–&gt;
+上面这个&quot;可选的输入（input）&quot;可有可无，
+但是目前主流的都是 **三轮对话格式。**分别是 system，user，assistant。
+
+
+
+角色
+含义
+Alpaca 有吗
+
+
+
+
+system
+设定 AI 的行为边界、语气、角色
+❌
+
+
+user
+用户的问题/指令
+instruction + input
+
+
+assistant
+AI 的回答
+output
+
+
+
+&lt;!–code￼38–&gt;
+还有一点很重要的没有说：关于prompt的。
+&lt;!–code￼39–&gt;
+Alpaca中的所有对话都是上面这个架构 ，### Instruction后面是问题， ### Response后面是答案。
+如果在预测的时候，将这两个标记符去除了，那么LLM的预测会崩溃。
+
+这也是为什么 LLM 领域有个研究叫&quot;Prompt Engineering&quot;——微调完的模型，你给它指令的方式（措辞、顺序、符号）都会影响输出质量。甚至加不加 \n 都有差异。
+
+代码实现
+代码准备，在数据集尾部加上**休止符。**使得模型知道这里是结尾了。
+&lt;!–code￼40–&gt;
+将这些问答的末尾插上了一个休止符之后，拼成一个长链。然后，模型在上面进行窗口采样训练。
+
+为什么拼成一条链表，不逐条训练?
+逐条训练会导致每条指令只在开头被看到——模型的 BLOCK_SIZE=512，每次随机切一个窗口。52K 条全拼在一起，窗口可以跨越两条指令的边界，模型学会&quot;在 ### Response: 之后接 &lt;|endoftext|&gt; 然后开始下一条指令&quot;，这和推理时的格式切换完全一致。
+
+模型不&quot;理解&quot;什么叫&quot;一个问题的答案&quot;——它只学会了在某个模式后面紧跟着 EOS 的概率接近 1。EOS 只是一个普通 token（50256），在模型眼里跟 “the” 一样，只是它出现在 ### Response: xxx 之后的频率决定了&quot;这里该停了&quot;的行为。
+
+训练细节
+这个SFT的与预训练的差别没有多少。主要是损失函数，以及学习率的区别。
+超参数
+&lt;!–code￼41–&gt;
+微调 lr=3e-5 的原因：预训练模型已经 “懂语言” 了，大 lr 会把学到的知识冲掉。微调只需小幅挪动权重。
+这里的学习率使用的是 余弦退火学习率。
+ηt=ηmin+12(ηmax−ηmin)(1+cos⁡(tTπ))\eta_t = \eta_{\text{min}} + \frac{1}{2}\big(\eta_{\text{max}} - \eta_{\text{min}}\big)\left(1 + \cos\left(\frac{t}{T}\pi\right)\right)
+ηt​=ηmin​+21​(ηmax​−ηmin​)(1+cos(Tt​π))
+
+ηt\eta_tηt​：第 ttt 迭代步的当前学习率
+ηmax\eta_{\text{max}}ηmax​：周期内最大学习率
+ηmin\eta_{\text{min}}ηmin​：周期内最小学习率
+TTT：单次退火周期总迭代步数
+ttt：当前迭代步数
+
+这个学习率需要与warm up一起使用。学习率随迭代步数平滑从最大值下降至最小值。
+比线性下降更加平滑一点的。
+
+余弦退火重启（Cosine Annealing with Restarts，SGDR）,走完 T 步后，学习率重新回升到最大值，再次余弦下降。适合需要周期性跳出局部最优的场景
+
+
+损失函数
+&lt;!–code￼42–&gt;
+上面因为数据集太大了。所以也需要使用随机采样组成测试集来计算Loss。
+
+自回归代码生成
+&lt;!–code￼43–&gt;
+
+
+上面这个prompt不能改变。关键的 \### Instruction:与  \### Response:不能改变。需要与AlPace一样的格式。
+
+
+温度：是通过将所有预测的token的概率值来除于这个 temperature从而改变各个token之间的差距。
+&lt;!–code￼44–&gt;
+
+
+按概率加权随机采样
+argmax（贪心）：永远选概率最高的 token
+优点：稳定；缺点：容易出现重复循环、句式单调（“重复陷阱”）
+multinomial：每个 token 被抽中的机会 = 它的概率
+优点：带来随机性，句子更多变；缺点：有可能偶尔抽到低概率怪异 token
+
+
+
+multinomial 本身不改变概率分布形态！
+它只是 “按照已经算好的 probs 抽签”。
+温度是用来调整这个 probs 分布，multinomial 负责执行抽签。
+
+工业界中还有两个举措： Top-p / Top-k。
+
+SFT也是微调。那么全量微调与LoRa的区别在什么呢？
+
+LoRA消费级显卡都能实现。并且需要的数据集规模不需要多大。只用指令对齐，垂直领域微调。
+全量适合大量充足算力，同时很多的数据集，可以深度改造模型行为，能产出全新的模型。
+
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
       </categories>
   </entry>
 </search>
