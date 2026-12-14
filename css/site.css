@@ -141,7 +141,11 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .topics { display: inline-block; margin-top: .5rem; color: var(--accent); font: .76rem var(--sans); }
 .empty { color: var(--muted); }
 
-.post { width: min(100%, 46rem); padding-block: 2rem 5rem; }
+.post-page .shell {
+  width: auto;
+  margin-inline: clamp(1rem, calc(14vw - 5rem), 18rem);
+}
+.post { min-width: 0; padding-block: 2rem 5rem; }
 .back { font: .83rem var(--sans); text-decoration: none; }
 .back:hover { text-decoration: underline; }
 .post-header { padding-block: clamp(2rem, 5vw, 3.5rem) 2rem; border-bottom: 1px solid var(--rule); }
