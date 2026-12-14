@@ -332,7 +332,7 @@
 <p><strong>属性 (Property)</strong>：属性是以键值对（Key-Value）形式存储在节点和关系上的详细信息。</p>
 </li>
 </ul>
-<p>&lt;!–code￼0–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">graph LR</span><br><span class="line">    A[&quot;Alice:Person &#123;name: &#x27;Alice&#x27;&#125;&quot;]</span><br><span class="line">    B[&quot;Bob:Person &#123;name: &#x27;Bob&#x27;&#125;&quot;]</span><br><span class="line">    A -- &quot;KNOWS &#123;since: 2020&#125;&quot; --&gt; B</span><br></pre></td></tr></table></figure></p>
 <blockquote>
 <p>在上图中，<code>Alice</code> 和 <code>Bob</code> 是 <strong>节点</strong>，<code>:Person</code> 是 <strong>标签</strong>，<code>{name: 'Alice'}</code> 是 <strong>属性</strong>，<code>KNOWS</code> 则是连接它们的 <strong>关系</strong> 类型，而 <code>{since: 2020}</code> 是这段关系上的 <strong>属性</strong>。</p>
 </blockquote>
@@ -348,9 +348,9 @@
 <li><strong>标签 (Label)</strong>: 如 <code>Ingredient</code>，用于对节点进行<strong>分类</strong>。</li>
 <li><strong>属性 (Properties)</strong>: 一个包含键值对的 map/字典，用于<strong>描述节点的具体信息</strong>。</li>
 </ul>
-<p>&lt;!–code￼1–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CREATE (pork:Ingredient &#123;name:&#x27;猪肉&#x27;, category:&#x27;肉类&#x27;, origin:&#x27;杭州&#x27;&#125;);</span><br></pre></td></tr></table></figure></p>
 <p>创建一个变量名为 pork ，类别是Ingredient ，属性 name:‘猪肉’, category:‘肉类’, origin:‘杭州’ 的节点。</p>
-<p>&lt;!–code￼2–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CREATE (pork:Ingredient &#123;name:&#x27;土豆&#x27;, category:&#x27;蔬菜&#x27;, origin:&#x27;北京&#x27;&#125;) RETURN pork;</span><br></pre></td></tr></table></figure></p>
 <p>在创建节点后，使用 <code>RETURN</code> 子句立即<strong>将其返回。<strong>这对于</strong>调试或确认节点是否按预期创建非常有用。</strong></p>
 <p><img src="/images/notes/neo4j/1-f680ac868cb1.webp" alt="插图"></p>
 <p>我们可以看见<strong>每个节点在Neo4J内部存储的结构以及信息。</strong></p>
@@ -362,7 +362,7 @@
 <hr>
 <h4 id="创建关系">创建关系</h4>
 <p>基本语法是： <code>(节点A)-[关系变量:关系类型 {属性}]-&gt;(节点B)</code></p>
-<p>&lt;!–code￼3–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(d1)-[:包含 &#123;amount:&#x27;250g&#x27;&#125;]-&gt;(rousi)  //没有指定关系变量 其实应该指定的</span><br></pre></td></tr></table></figure></p>
 <ul>
 <li>起点：<code>d1</code> (鱼香肉丝)</li>
 <li>终点：<code>rousi</code> (猪里脊)</li>
@@ -372,39 +372,39 @@
 </ul>
 <hr>
 <p>同时还能全部组合在一条语句中实现<strong>批量执行语句。</strong></p>
-<p>&lt;!–code￼4–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">CREATE</span><br><span class="line">  // 节点</span><br><span class="line">  (rousi:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;),</span><br><span class="line">  (d1:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),</span><br><span class="line">  // 关系</span><br><span class="line">  (d1)-[:包含]-&gt;(rousi),</span><br><span class="line">  (rousi)-[:被用于]-&gt;(d1)</span><br></pre></td></tr></table></figure></p>
 <p>上面的还同时包含了<strong>正向与反向</strong>关系，同时，<strong>关系的变量名以及属性都可以不用写的。</strong></p>
 <p>对于<strong>这种多批次执行所有操作在一个事务中完成，要么全部成功，要么全部失败，保证了数据一致性。</strong></p>
 <hr>
 <h4 id="节点查找">节点查找</h4>
 <p>查询<strong>任意节点</strong></p>
-<p>&lt;!–code￼5–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MATCH (n)  //这里 n 代表着的是 所有节点 </span><br><span class="line">RETURN n</span><br><span class="line">LIMIT 25;</span><br></pre></td></tr></table></figure></p>
 <p>之所以要加LIMIT 25 限制数据量是因为 Neo4j是生产环境中的数据库。可能有数万条或者几十万条数据。需要限制。</p>
-<p>&lt;!–code￼6–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">// 匹配所有标签为 Ingredient，且名字为&#x27;猪里脊&#x27;的节点</span><br><span class="line">MATCH (n:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;) RETURN n;</span><br></pre></td></tr></table></figure></p>
 <h4 id="条件查询">条件查询</h4>
 <p><code>WHERE</code> 子句对 <code>MATCH</code> 找到的节点/关系进一步过滤，支持比标签+属性简写<strong>更丰富的逻辑判断。</strong></p>
-<p>&lt;!–code￼7–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MATCH (n:Ingredient)</span><br><span class="line">WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]</span><br><span class="line">RETURN n;</span><br></pre></td></tr></table></figure></p>
 <ul>
 <li><code>MATCH (n:Ingredient)</code> 先找出<strong>所有标签为 <code>Ingredient</code> 的节点。</strong></li>
 <li><code>WHERE n.name IN ['猪里脊','鸡蛋']</code> 进一步筛选，<strong>要求 <code>n.name</code> 属性的值必须在给定的列表中。</strong></li>
 </ul>
 <p>还能通过<strong>逻辑符号（AND OR）实现符合条件查询。</strong></p>
-<p>&lt;!–code￼8–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MATCH (n:Ingredient)</span><br><span class="line">WHERE n.name IN [&#x27;猪肉&#x27;, &#x27;猪里脊&#x27;, &#x27;鸡蛋&#x27;] AND n.category = &#x27;肉类&#x27;</span><br><span class="line">RETURN n;</span><br></pre></td></tr></table></figure></p>
 <ul>
 <li><code>AND</code> 要求两个条件<strong>同时满足</strong>。<code>OR</code>只用满足一个。</li>
 </ul>
 <p>前面的 <code>RETURN n；</code>会返回整个节点对象，但是。平常使用并不需要这么多的信息。</p>
 <p><strong>我们可以只返回节点的特定属性，并使用AS作为返回的列起别名。</strong></p>
-<p>&lt;!–code￼9–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MATCH (n:Ingredient)</span><br><span class="line">WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]</span><br><span class="line">RETURN n.name AS 食材名称, n.category AS 类别;</span><br></pre></td></tr></table></figure></p>
 <h4 id="关联查询">关联查询</h4>
 <p>图数据库最强大的地方是<strong>节点的关系的查询。</strong></p>
-<p>&lt;!–code￼10–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MATCH (d:Dish)-[:包含]-&gt;(i:Ingredient)</span><br><span class="line">WHERE d.name IN [&#x27;鱼香肉丝&#x27;, &#x27;木须肉&#x27;]</span><br><span class="line">RETURN d.name AS 菜品, collect(i.name) AS 食材列表;</span><br></pre></td></tr></table></figure></p>
 <blockquote>
 <p><code>collect()</code> 是一个聚合函数，可以将匹配到的多个同类结果（这里是食材名称 <code>i.name</code>）收集到一个列表中。</p>
 </blockquote>
 <h4 id="查询并创建">查询并创建</h4>
 <p>在实际应用中，<strong>一个常见的操作是先找到图中已经存在的节点，然后为它们添加新的关系。<strong>这可以通过组合</strong>使用 <code>MATCH</code> 和 <code>CREATE</code> 来实现。</strong></p>
-<p>&lt;!–code￼11–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">MATCH</span><br><span class="line">    (d:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),</span><br><span class="line">    (i:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;)</span><br><span class="line">MERGE  //避免重复的关系</span><br><span class="line">    (d)-[r:主要食材]-&gt;(i)</span><br><span class="line">RETURN d, i, r;</span><br></pre></td></tr></table></figure></p>
 <blockquote>
 <p>上面的操作 我们可以注意到 起的变量名非常随意。</p>
 <p>事实上这个 变量名是临时的、自定义的，<strong>只在当前查询中有效</strong>，作用是让你能引用匹配到的图元素进行后续操作（如创建关系、返回、过滤等）。</p>
@@ -412,14 +412,14 @@
 </blockquote>
 <h4 id="排序">排序</h4>
 <p>可以使用 <code>ORDER BY</code> 子句对返回的结果进行排序**。默认是升序 (<code>ASC</code>)，也可以指定为降序 (<code>DESC</code>)。**</p>
-<p>&lt;!–code￼12–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">// 查询所有食材，并按名称升序排序</span><br><span class="line">MATCH (i:Ingredient)</span><br><span class="line">RETURN i.name, i.category</span><br><span class="line">ORDER BY i.name ASC;</span><br></pre></td></tr></table></figure></p>
 <hr>
 <h4 id="更新">更新</h4>
 <p>cypher支持对于使用<code>set</code>来给<strong>已经找到的节点和关系修改属性</strong>。</p>
-<p>&lt;!–code￼13–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">MATCH (i:Ingredient &#123;name:&#x27;猪肉&#x27;&#125;)</span><br><span class="line">SET</span><br><span class="line">    i.is_frozen = true,</span><br><span class="line">    i.origin = &#x27;金华&#x27;</span><br><span class="line">RETURN i;</span><br></pre></td></tr></table></figure></p>
 <p>给匹配到的节点，<strong>更换其属性。</strong></p>
 <p>如果，查找的节点在MERGE中并没有的话，使用上面的语句可能会报错。因此我们可以使用 <code>MERGE</code>来专门解决**“有则更新，没有则创建“**的场景，来避免重复插入相同的节点或关系。</p>
-<p>&lt;!–code￼14–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">MERGE (n:Ingredient &#123;name: &#x27;大蒜&#x27;&#125;)</span><br><span class="line">ON CREATE SET  //如果没有找到 则创建。</span><br><span class="line">    n.created = timestamp(),</span><br><span class="line">    n.stock = 100</span><br><span class="line">ON MATCH SET   //如果找到，则进行修改属性。</span><br><span class="line">    n.stock = coalesce(n.stock, 0) - 1,</span><br><span class="line">    n.counter = coalesce(n.counter, 0) + 1,</span><br><span class="line">    n.accessTime = timestamp()</span><br><span class="line">RETURN n;</span><br></pre></td></tr></table></figure></p>
 <p><code>coalesce(property, defaultValue)</code> 会先看属性 <code>property</code> 是否为 <code>null</code>：</p>
 <ul>
 <li>如果属性有值，直接返回那个值；</li>
@@ -429,9 +429,9 @@
 <h4 id="删除">删除</h4>
 <p>对于数据库来说删除也是很重要的。</p>
 <p><code>REMOVE</code> 用来<strong>把节点或关系上的某个属性彻底去掉</strong>，相当于 <code>SET</code> 的反向操作。<strong>它不能删除节点或关系本身，只能删属性。</strong></p>
-<p>&lt;!–code￼15–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)</span><br><span class="line">REMOVE i.created</span><br><span class="line">RETURN i;</span><br></pre></td></tr></table></figure></p>
 <p>如果，需要<strong>删除某个节点和关系</strong>的话，需要使用<code>DELETE</code>。</p>
-<p>&lt;!–code￼16–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)-[r]-()</span><br><span class="line">DELETE r, i;</span><br></pre></td></tr></table></figure></p>
 <ul>
 <li><code>(i)-[r]-()</code> 匹配“大蒜”节点上<strong>任意方向</strong>的所有关系。</li>
 <li><code>DELETE r, i</code> <strong>一次性把匹配到的关系 <code>r</code> 和节点 <code>i</code> 都删掉。</strong></li>
@@ -441,24 +441,24 @@
 如果节点还有任何关系存在，直接 <code>DELETE</code> 该节点会报错。</p>
 </blockquote>
 <p>还能使用 <code>DETACH DELETE</code> ，它会自动<strong>先删除该节点上所有相连的关系，再删除节点本身</strong>。</p>
-<p>&lt;!–code￼17–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)</span><br><span class="line">DETACH DELETE i;</span><br></pre></td></tr></table></figure></p>
 <blockquote>
 <p>上面的是标准做法。</p>
 </blockquote>
 <p>每个节点都有一个iD，我们能够获得节点的ID,<strong>并进行精确定位并删除某个节点。</strong></p>
-<p>&lt;!–code￼18–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MATCH (i:Ingredient)</span><br><span class="line">WHERE id(i) = 5</span><br><span class="line">DETACH DELETE i;</span><br></pre></td></tr></table></figure></p>
 <blockquote>
 <p>注意，<strong>这个ID在不同的时间节点可能会被重用。</strong></p>
 <p><strong>ID 本身确实是独一无二的，但这个“独一无二”只限于同一时间点。</strong> 当一个节点被物理删除后，它占用的内部 ID 就会被释放，未来新建节点时，这个 ID 可能会被再次分配出去。所以，它并不是“永久、全局、永不重复”的。</p>
 </blockquote>
 <p>然后就是<strong>删库跑路</strong>之类的了。</p>
-<p>&lt;!–code￼19–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">MATCH (n)  		  //匹配所有的节点</span><br><span class="line">DETACH DELETE n;  //删除所有的节点</span><br></pre></td></tr></table></figure></p>
 <p>但是，在真实的环境中，<strong>物理删除（硬删除）风险很高</strong>。所以真实的更常见的做法是<strong>软删除</strong>，不真正的移除数据，<strong>而是打一个”已删除“的标记。</strong></p>
-<p>&lt;!–code￼20–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">MATCH (i:Ingredient &#123;name:&#x27;木耳&#x27;&#125;)</span><br><span class="line">SET i.is_active = false;  //这个属性值就是被删除的标志</span><br></pre></td></tr></table></figure></p>
 <blockquote>
 <p>这种并不是数据库自带的，而是每个节点自己带有一个属性。<strong>通过设定属性的值，来实现软删除。</strong></p>
 </blockquote>
-<p>&lt;!–code￼21–&gt;</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MATCH (i:Ingredient)</span><br><span class="line">WHERE i.is_active = true  //后续的业务必须加上这个</span><br><span class="line">RETURN i;</span><br></pre></td></tr></table></figure></p>
 <p>这样，<strong>被软删除的节点就不会出现在正常业务结果中，但数据仍然保留在数据库里</strong>，随时可以恢复（只需将 <code>is_active</code> 改回 <code>true</code>）或用于审计。</p>
 <blockquote>
 <p><strong>软删除是生产环境下的安全实践</strong>，它把“删除”从物理破坏降级为逻辑隐藏，极大地提高了容错性。</p>
