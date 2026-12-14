@@ -37,8 +37,7 @@
     <h1>MoE（混合专家）</h1>
     
   </header>
-  <div class="prose"><h1>MoE 混合专家模型</h1>
-<p>MoE是一种稀疏激活架构，其基本思想是将 Transformer 中<strong>原本的单一FFN 替换为多个并行的专家网络（Experts）</strong>，并引入<strong>一个路由器</strong>来决定每个输入 token 应该由哪些专家进行处理。</p>
+  <div class="prose"><p>MoE是一种稀疏激活架构，其基本思想是将 Transformer 中<strong>原本的单一FFN 替换为多个并行的专家网络（Experts）</strong>，并引入<strong>一个路由器</strong>来决定每个输入 token 应该由哪些专家进行处理。</p>
 <p>在一次前向传播过程中，每个 token 通常只会<strong>激活少量专家（如 Top-1 或 Top-2）</strong>，其余专家保持不参与计算。</p>
 <p>因此，虽然整个模型拥有庞大的参数规模，但<strong>每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低</strong>的特点。</p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi mathvariant="script">T</mi></mrow></munder><msub><mi>G</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><msub><mi>E</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)
