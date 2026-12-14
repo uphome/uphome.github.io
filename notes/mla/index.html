@@ -27,10 +27,20 @@
 <meta property="og:site_name" content="学习笔记">
 <meta property="og:description" content="多头潜在注意力机制  DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili 11-MLA.pdf  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。 2405.04434  Multi-Head Latent Attention，MLA。 长上下文的话 传统的KVchache 会占好多多的显存。deepseek，对这个KVchache进行了压缩。 实验结果  ML">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://uphome.github.io/images/notes/mla/1-b35aabac10e8.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/mla/2-3d2d42c667dd.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/mla/3-ba99292ebeed.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/mla/4-0361ed3ea3d5.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/mla/5-81642064c751.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/mla/6-26ed83e663a4.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/mla/7-ceac28950e04.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/mla/8-003b05634cd2.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/mla/9-97b622b20ffd.webp">
 <meta property="article:published_time" content="2026-08-12T10:57:03.000Z">
-<meta property="article:modified_time" content="2026-12-14T07:57:38.717Z">
+<meta property="article:modified_time" content="2026-12-14T09:06:16.106Z">
 <meta property="article:author" content="John Doe">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://uphome.github.io/images/notes/mla/1-b35aabac10e8.webp">
 
 
 <link rel="canonical" href="https://uphome.github.io/notes/mla/">
@@ -242,7 +252,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:16" itemprop="dateModified" datetime="2026-12-14T17:06:16+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -275,10 +285,10 @@
 <blockquote>
 <p>MLA会减少参数，因此，为了满足参数相等，会通过增加层数的方式增加参数量来保持参数量公平一致。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/1-b35aabac10e8.webp" alt="插图"></p>
 <hr>
 <h4 id="流程图">流程图</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/2-3d2d42c667dd.webp" alt="插图"></p>
 <ul>
 <li>上面的<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mrow><mi>D</mi><mi>K</mi><mi>V</mi></mrow></msup></mrow><annotation encoding="application/x-tex">W^{DKV}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">D</span><span class="mord mathnormal mtight" style="margin-right:0.0715em;">K</span><span class="mord mathnormal mtight" style="margin-right:0.2222em;">V</span></span></span></span></span></span></span></span></span></span></span></span>​ 是压缩矩阵，D是压缩的意思。</li>
 <li>缓存的时候，只用缓存上面这个 <strong>中间橙色cache</strong>部分了。即是<strong>缓存X的压缩向量。</strong></li>
@@ -404,7 +414,7 @@ S=QK^T
 <p>在自己写推理引擎的过程中，我也发现了这里attention的计算是带宽受限型。</p>
 <p>矩阵算的比这个读取的快，更别说还是小矩阵了。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/3-ba99292ebeed.webp" alt="插图"></p>
 <p>从上面这个ppt我们可以看到，它将矩阵进行了合并。<strong>将X得到Q要乘的矩阵与X压缩向量得到K的那个矩阵（解压缩）进行了融合</strong>。这样就可以在推理阶段少计算这个解压缩的过程。（这个矩阵可以提前算出来）。</p>
 <p>同时，对于要<strong>解压缩的V向量，其矩阵也可以与<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>O</mi></msup></mrow><annotation encoding="application/x-tex">W^O</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">O</span></span></span></span></span></span></span></span></span></span></span>​​矩阵融合。</strong></p>
 <blockquote>
@@ -417,22 +427,22 @@ S=QK^T
 <p>旋转是线性变换，但是<strong>RoPE是与位置相关的线性变换的。</strong></p>
 </blockquote>
 <p>deepseek为了解决这个问题，专门使用一<strong>个向量来存储这个旋转位置编码，不通过压缩解压这个步骤。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/4-0361ed3ea3d5.webp" alt="插图"></p>
 <p>我们可以很清晰地看到，这个<strong>Q的旋转编码是从Q的压缩向量</strong>来的。并且<strong>每个Q头 是自己都有个 旋转编码向量</strong>。</p>
 <p>然后，<strong>K头的位置编码向量 是直接从 h（原始向量）出发的。是共享的。</strong></p>
 <p>但是，如果按照上面的方法，计算出KQ的位置编码与KQ解压之后的凭借在一起之后再来计算注意力分数的话，<strong>会出现上面提到的推理时矩阵无法融合计算的情况。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/5-81642064c751.webp" alt="插图"></p>
 <blockquote>
 <p>因为，这个rope是与token位置相关的。无法融合的。 可以 看到 i j 嘛。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/6-26ed83e663a4.webp" alt="插图"></p>
 <blockquote>
 <p>这个说的真好啊。</p>
 <p>简单问题让豆包小姐来帮帮忙~</p>
 </blockquote>
 <hr>
 <h4 id="压缩效果">压缩效果</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/7-ceac28950e04.webp" alt="插图"></p>
 <ul>
 <li>Q的压缩向量不用缓存的。</li>
 <li>这个K位置编码要缓存是因为需要共享。</li>
@@ -440,10 +450,10 @@ S=QK^T
 <blockquote>
 <p>但是这个 为什么Q不从X算呢？以及整个K位置编码要共享呢？</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/8-003b05634cd2.webp" alt="插图"></p>
 <p>这个是个可能正确的回答吧。主要是权衡了<strong>表达能力以及计算效率。</strong></p>
 <p>这里提到了共享，这个共享是<strong>指多头共享同一份隐向量。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/9-97b622b20ffd.webp" alt="插图"></p>
 
     </div>
 

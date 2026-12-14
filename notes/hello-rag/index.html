@@ -27,10 +27,20 @@
 <meta property="og:site_name" content="学习笔记">
 <meta property="og:description" content="RAG  这是我在视频的时候刷到过的一个想法。然后，我的个人笔记内容也有一定的数量了，并且还会不断增长。 所以，我在想能不能依据我的大量的数据加deepseekv4便宜的价格来搭一个RAG。顺便学一下这个技术。 参考教程： 第一节 RAG简介，一文读懂：大模型RAG（检索增强生成）含高级方法  RAG相关概念 **RAG（Retrieval-Augmented Generation）**是一种旨在">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://uphome.github.io/images/notes/hello-rag/1-b94b748d37df.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/hello-rag/2-cd8257d8f41b.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/hello-rag/3-9dc53ef6b912.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/hello-rag/4-9cc54845ff25.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/hello-rag/5-d3f9cc3da734.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/hello-rag/6-6a1dc0bceb8e.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/hello-rag/7-0b73017f2747.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/hello-rag/8-a8970597df4e.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/hello-rag/9-70129a010eb3.webp">
 <meta property="article:published_time" content="2026-05-28T08:56:07.000Z">
-<meta property="article:modified_time" content="2026-12-14T07:57:38.721Z">
+<meta property="article:modified_time" content="2026-12-14T09:06:10.814Z">
 <meta property="article:author" content="John Doe">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://uphome.github.io/images/notes/hello-rag/1-b94b748d37df.webp">
 
 
 <link rel="canonical" href="https://uphome.github.io/notes/hello-rag/">
@@ -242,7 +252,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:10" itemprop="dateModified" datetime="2026-12-14T17:06:10+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -286,7 +296,7 @@
 <li><strong>上下文整合</strong>：<strong>生成模块</strong>接收检索阶段送来的相关文档片段以及用户的原始问题。</li>
 <li><strong>指令引导生成</strong>：该模块会遵循预设的 <strong>Prompt</strong> 指令，将<strong>上下文与问题有效整合</strong>，并引导 LLM（如 DeepSeek）进<strong>行可控的、有理有据的文本生成。</strong></li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/1-b94b748d37df.webp" alt="插图"></p>
 <h4 id="为什么需要使用RAG？">为什么需要使用RAG？</h4>
 <p>在选择具体的技术路径时，一个重要的考量是成本与效益的平衡。通常，我们应优先选择对模型改动最小、成本最低的方案，所以技术选型路径往往遵循的顺序是<strong>提示词工程（Prompt Engineering）</strong>（适用于任务简单，模型已有相关知识的场景） -&gt; <strong>检索增强生成（RAG）</strong>（如果模型缺乏特定或实时知识而无法回答，则使用 RAG，通过外挂知识库为其提供上下文信息。） -&gt; <strong>微调（Fine-tuning）</strong>（当目标是改变模型“如何做”（行为/风格/格式）而不是“知道什么”（知识））。</p>
 <blockquote>
@@ -595,7 +605,7 @@
 <h3 id="索引构建">索引构建</h3>
 <h5 id="向量嵌入">向量嵌入</h5>
 <p>**向量嵌入（Embedding）**是一种将真实世界中复杂、高维的数据对象（如文本、图像、音频、视频等）转换为数学上易于处理的、低维、稠密的连续数值向量的技术。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/2-cd8257d8f41b.webp" alt="插图"></p>
 <p>Embedding 的真正意义在于，它产生的向量不是随机数值的堆砌，而是对数据<strong>语义</strong>的数学编码。</p>
 <ul>
 <li><strong>核心原则</strong>：在 Embedding 构建的向量空间中，<strong>语义上相似的对象，其对应的向量在空间中的距离会更近；而语义上不相关的对象，它们的向量距离会更远。</strong></li>
@@ -836,7 +846,7 @@
 <blockquote>
 <p>问题就是，用户的查询问题可能会非常简单。但是，数据库中的这个问题的答案可能非常详细，差异大到这两者之间甚至出现了向量无法相近。出现搜索质量下降。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/3-9dc53ef6b912.webp" alt="插图"></p>
 <p><strong>HyDE</strong>来通过一种巧妙的方式来解决问题：</p>
 <ul>
 <li>
@@ -897,7 +907,7 @@
 </blockquote>
 <h6 id="基于LLM的意图识别">基于LLM的意图识别</h6>
 <p>通过设计一个<strong>包含路由选项的提示词</strong>，让大语言模型（LLM）直接对用户的查询进行<strong>分类</strong>，并输出一个<strong>代表路由选择的标签。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/4-9cc54845ff25.webp" alt="插图"></p>
 <blockquote>
 <p>即直接就是 把问题给LLM，然后LLM来分析你这个问题，看你这个问题该使用什么数据库，什么模板。</p>
 </blockquote>
@@ -916,7 +926,7 @@
 <blockquote>
 <p>这个是真省钱哈~</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/5-d3f9cc3da734.webp" alt="插图"></p>
 <ul>
 <li>实现流程：
 <ol>
@@ -938,7 +948,7 @@
 </li>
 <li>
 <p><strong>RankLLM</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/6-6a1dc0bceb8e.webp" alt="插图"></p>
 <p>RankLLM 代表了一类<strong>直接利用大型语言模型本身</strong>来进行重排的方法。</p>
 <p>这种需要<strong>精心设计的提示词</strong>来实现。该提示词会<strong>包含用户的查询和一系列候选文档（通常是文档的摘要或关键部分）</strong>，然后要求 LLM <strong>以特定格式</strong>（如 JSON）输出一个排序后的文档列表，并给出每个文档的相关性分数。</p>
 </li>
@@ -946,7 +956,7 @@
 <p><strong>Cross-Encoder重排</strong></p>
 <p>这个是通过<strong>预训练好之后的模型</strong>进行一个排序。</p>
 <p>工作原理：就是将<strong>查询（Query）<strong>和</strong>候选文档（Document）<strong>拼接成</strong>单一的输入</strong>。然后将这个整体输入到一个预训练的模型，最后输出一个<strong>相关性分数。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/7-0b73017f2747.webp" alt="插图"></p>
 <p>上图清晰地展示了 Cross-Encoder 的工作流程：</p>
 <ol>
 <li><strong>初步检索</strong>：搜索引擎首先从知识库中召回<strong>一个初始的文档列表</strong>。</li>
@@ -1023,7 +1033,7 @@
 <h6 id="校正">校正</h6>
 <p>我们一致假设的召回的文档的内容一定与问题相关且答案都是正确的。但是，现实并不是这样的，**会有不相关，过时以及完全错误的文档存在。**会导致模型存在幻觉和错误的回答。</p>
 <p>所以需要<strong>校正检索</strong>的策略存在。思路是引入一个**“自我反思”或“自我修正”**的循环，在生成答案之前，对检索到的文档质量进行评估，并根据评估结果采取不同的行动。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/8-a8970597df4e.webp" alt="插图"></p>
 <ol>
 <li>
 <p><strong>检索 (Retrieve)</strong> ：与标准 RAG 一样，首先根据用户查询从知识库中检索一组文档。</p>
@@ -1121,7 +1131,7 @@ LLM 返回的内容会被自动解析，并用 Pydantic 模型进行类型和结
 <p>一个系统必须有评估环节才能证明其架构性能好坏。</p>
 </blockquote>
 <h4 id="RAG三元组">RAG三元组</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/9-70129a010eb3.webp" alt="插图"></p>
 <ul>
 <li>
 <p><strong>上下文相关性 (Context Relevance)</strong></p>

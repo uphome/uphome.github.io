@@ -27,10 +27,15 @@
 <meta property="og:site_name" content="学习笔记">
 <meta property="og:description" content="MoE 混合专家模型 MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。 在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。 因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://uphome.github.io/images/notes/moe/1-a5e18bfe3fce.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/moe/2-88debf7419c1.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/moe/3-ed38f72a4742.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/moe/4-0074870c8428.webp">
 <meta property="article:published_time" content="2026-12-01T13:57:14.000Z">
-<meta property="article:modified_time" content="2026-12-14T07:57:38.718Z">
+<meta property="article:modified_time" content="2026-12-14T09:06:16.479Z">
 <meta property="article:author" content="John Doe">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://uphome.github.io/images/notes/moe/1-a5e18bfe3fce.webp">
 
 
 <link rel="canonical" href="https://uphome.github.io/notes/moe/">
@@ -242,7 +247,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:16" itemprop="dateModified" datetime="2026-12-14T17:06:16+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -275,7 +280,7 @@
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">T</mi></mrow><annotation encoding="application/x-tex">\mathcal{T}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.2542em;">T</span></span></span></span>:这是被激活的专家集合。</li>
 </ul>
 <p><strong>Tips</strong>：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC…）形式，<strong>而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择</strong>。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/moe/1-a5e18bfe3fce.webp" alt="插图"></p>
 <p><strong>Tips</strong>：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为<strong>一种由条件计算引入的优化不一致性问题。</strong></p>
 <hr>
 <h3 id="路由器">路由器</h3>
@@ -314,7 +319,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 </blockquote>
 <p>主流得Moe 都使用得 TC。</p>
 <p>为什么，不使用EC呢？因为EC确保了专家得负载均很，但是T<strong>oken侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/moe/2-88debf7419c1.webp" alt="插图"></p>
 <hr>
 <h4 id="Hash路由">Hash路由</h4>
 <p>除了可学习的路由，还有这么一种方式，是通过的<strong>计算输入向量的Hash值来确认分配到某个专家的。</strong></p>
@@ -322,7 +327,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <p>语义相近的Token在空间中的分布是相近的。</p>
 </blockquote>
 <p>并且，<strong>天然具备较好的负载均衡和低开销实现。</strong>，但是在精细化分工和语义灵活性上不好。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/moe/3-ed38f72a4742.webp" alt="插图"></p>
 <hr>
 <h3 id="负载均衡">负载均衡</h3>
 <p>Router 是通过训练学习出来的，它并不会<strong>天然保证每个专家收到相同数量的 Token。</strong></p>
@@ -395,7 +400,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <p><strong>知识重复</strong>：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。</p>
 </li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/moe/4-0074870c8428.webp" alt="插图"></p>
 <ul>
 <li>
 <p><strong>细粒度专家分割</strong></p>

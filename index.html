@@ -238,7 +238,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:16" itemprop="dateModified" datetime="2026-12-14T17:06:16+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -272,7 +272,7 @@
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">T</mi></mrow><annotation encoding="application/x-tex">\mathcal{T}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.2542em;">T</span></span></span></span>:这是被激活的专家集合。</li>
 </ul>
 <p><strong>Tips</strong>：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC…）形式，<strong>而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择</strong>。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/moe/1-a5e18bfe3fce.webp" alt="插图"></p>
 <p><strong>Tips</strong>：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为<strong>一种由条件计算引入的优化不一致性问题。</strong></p>
 <hr>
 <h3 id="路由器">路由器</h3>
@@ -311,7 +311,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 </blockquote>
 <p>主流得Moe 都使用得 TC。</p>
 <p>为什么，不使用EC呢？因为EC确保了专家得负载均很，但是T<strong>oken侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/moe/2-88debf7419c1.webp" alt="插图"></p>
 <hr>
 <h4 id="Hash路由">Hash路由</h4>
 <p>除了可学习的路由，还有这么一种方式，是通过的<strong>计算输入向量的Hash值来确认分配到某个专家的。</strong></p>
@@ -319,7 +319,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <p>语义相近的Token在空间中的分布是相近的。</p>
 </blockquote>
 <p>并且，<strong>天然具备较好的负载均衡和低开销实现。</strong>，但是在精细化分工和语义灵活性上不好。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/moe/3-ed38f72a4742.webp" alt="插图"></p>
 <hr>
 <h3 id="负载均衡">负载均衡</h3>
 <p>Router 是通过训练学习出来的，它并不会<strong>天然保证每个专家收到相同数量的 Token。</strong></p>
@@ -392,7 +392,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <p><strong>知识重复</strong>：**不同专家处理的token可能存在重叠的知识需求。**结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。</p>
 </li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/moe/4-0074870c8428.webp" alt="插图"></p>
 <ul>
 <li>
 <p><strong>细粒度专家分割</strong></p>
@@ -478,7 +478,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:11" itemprop="dateModified" datetime="2026-12-14T17:06:11+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -505,7 +505,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/1991534973442875733">DeepSeek最新论文，Manifold-Constrained Hyper-Connections（mHC）核心思想解读 - 知乎</a></p>
 <p>学习DSA  CSA  HCA 的时候看到的一个眼熟的技术。专门学习了解一下。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mhc/1-ae1ec9acc536.webp" alt="插图"></p>
 <p>左边的是 **传统的残差网络。**核心公式是：</p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>x</mi><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>l</mi></msub><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>l</mi></msub><mo separator="true">,</mo><msub><mi>w</mi><mi>l</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x_{l+1} = x_{l}+f(x_l,w_l)
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></p>
@@ -542,9 +542,9 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <h3 id="mHC">mHC</h3>
 <p>HC破坏了这个恒等性，mHC通过给矩阵添加数学约束：<strong>让特征混合矩阵<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="script">H</mi><mi>l</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">\mathcal{H}_l^{\mathrm{res}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9664em;vertical-align:-0.2831em;"></span><span class="mord"><span class="mord mathcal" style="margin-right:0.0097em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-2.4169em;margin-left:-0.0097em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">res</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2831em;"><span></span></span></span></span></span></span></span></span></span>成为一个双随机矩阵</strong>。</p>
 <h4 id="解决恒等映射">解决恒等映射</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mhc/2-78b92d95c7f8.webp" alt="插图"></p>
 <h4 id="解决系统级开销">解决系统级开销</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mhc/3-1979c1b9a965.webp" alt="插图"></p>
 <blockquote>
 <p>感觉这些是关于Infra的一些东西啊，还是比较难得哈。</p>
 </blockquote>
@@ -610,7 +610,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:15" itemprop="dateModified" datetime="2026-12-14T17:06:15+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -638,7 +638,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <p>主要记录一下在学校这个开源项目过程中的一些知识点以及一些项目结果。</p>
 </blockquote>
 <h2 id="网络架构">网络架构</h2>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/1-13141e7988ae.webp" alt="插图"></p>
 <p>MoE在架构上与dense 的区别在于FFN这里被替换成了**多个专家模型。**在训练的时候，会通过路由器随机激活一个专家模型，然后来训练。</p>
 <p>这样的话，会出现<strong>总的参数很多，但是 在运行的时候，激活参数与稠密模型一样。</strong></p>
 <h3 id="Moe">Moe</h3>
@@ -661,7 +661,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 </blockquote>
 <hr>
 <h3 id="Moe训练结果">Moe训练结果</h3>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/2-d83fed6b6630.webp" alt="插图"></p>
 <p>从曲线上来说是没有问题的。<strong>训练趋势还是收敛的。</strong></p>
 <p>但是有一个<strong>很严重的问题</strong>：这个训练出来的Moe的专家<strong>并不分化</strong>，即<strong>4个专家在每个token被选用的概率是一样的。</strong></p>
 <blockquote>
@@ -686,7 +686,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <hr>
 <h3 id="修复方式">修复方式</h3>
 <p>我们<strong>取消了归一化</strong>，但是K依旧=1。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/3-8fde6e7e6882.webp" alt="插图"></p>
 <blockquote>
 <p>aux_loss  : 防坍缩的安全带（它的读数&quot;完美&quot;完全可能是故障的伪装）<br>
 gate 熵   : 路由器有没有在做判断   ← 修 bug 后首先看这个<br>
@@ -785,7 +785,7 @@ gate 熵   : 路由器有没有在做判断   ← 修 bug 后首先看这个<br>
 <p><strong>PPL = 每一步&quot;等效候选数&quot;的几何平均</strong></p>
 <p>某个位置模型给正确词的概率是 p → <strong>1/p</strong> 就是它&quot;等效地在几个候选之间犹豫&quot; PPL 则是所有位置 1/p 的<strong>几何平均</strong></p>
 <p><strong>PPL 是&quot;在某个分布上的预测能力&quot;，不是&quot;模型好不好&quot;。</strong> 它适合做<strong>控制变量的消融对照</strong>，不适合回答&quot;这个模型更强吗&quot;——后者需要评测集。 而且我们的 5.95 是<strong>训练集上的</strong>数字，严格说是&quot;拟合程度&quot;。相同的数据集，PPL越低训练地越好。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/4-a1933f817cbf.webp" alt="插图"></p>
 </blockquote>
 <p><strong>在相同训练预算下，MoE 的容量优势需要&quot;路由器能工作&quot;才能兑现。</strong> 修复前：198M 参数 ≈ 4 份欠训练的小模型 → 拟合 7.05（输给 dense） 修复后：198M 参数真正分工 → 拟合 5.95（<strong>赢 dense 11%</strong>）</p>
 <hr>
@@ -847,7 +847,7 @@ gate 熵   : 路由器有没有在做判断   ← 修 bug 后首先看这个<br>
 <p>工具调用对 system prompt 和格式非常敏感，随便改可能破坏工具定义和调用逻辑，所以<strong>原样返回，不做增强</strong>。</p>
 <p>这是一种“<strong>数据保护</strong>”策略：增强只针对普通对话。</p>
 <h3 id="SFT实验结果">SFT实验结果</h3>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/5-83771ed5063b.webp" alt="插图"></p>
 <table>
 <thead>
 <tr>
@@ -913,12 +913,12 @@ gate 熵   : 路由器有没有在做判断   ← 修 bug 后首先看这个<br>
 <p>下面会讲的。</p>
 </blockquote>
 <p>前向KL，就是 **教师模型认为该要生成的token，学生模型一定要生成。**采样是在 教师的Logits上。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/6-f1032351e077.webp" alt="插图"></p>
 <blockquote>
 <p>前向 KL 倾向于让学生覆盖老师分布中的各种可能性，通常称为 <strong>mode-covering（模式覆盖）。</strong></p>
 </blockquote>
 <p>后向KL。就是 <strong>学生生成的东西，必须被教师给认同的。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/7-be042a6b1896.webp" alt="插图"></p>
 <blockquote>
 <p>后向 KL 在某些多峰分布的优化场景中，<strong>倾向于集中在部分高概率模式</strong>，称为 mode-seeking（模式寻求）。</p>
 </blockquote>
@@ -952,15 +952,15 @@ gate 熵   : 路由器有没有在做判断   ← 修 bug 后首先看这个<br>
 </blockquote>
 <hr>
 <h5 id="前向KL与后向K的区别">前向KL与后向K的区别</h5>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/8-c8eafeff701b.webp" alt="插图"></p>
 <p>可以通过下面的例子解释：<br>
-［原图未公开］</p>
-<p>［原图未公开］</p>
+<img src="/images/notes/minimind/9-b23294a52680.webp" alt="插图"></p>
+<p><img src="/images/notes/minimind/10-964ba2d3de26.webp" alt="插图"></p>
 <hr>
 <h5 id="实现代码">实现代码</h5>
 <p>&lt;!–code￼7–&gt;</p>
 <p>&lt;!–code￼8–&gt;</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/11-67ac67f8c948.webp" alt="插图"></p>
 <blockquote>
 <p>为什么蒸馏不用后向KL？</p>
 <p>如果用后向 KL ，学生模型会变得“寻峰”：**它会去抓教师模型最自信的那几个模式，而忽略教师模型的其他知识。**这会导致学生模型“偏科”，<strong>丢失教师模型的多样性。</strong></p>
@@ -997,7 +997,7 @@ KD  = 对教师分布的监督<br>
 <p>这种只能**信任教师。**但是教师可能会出错，并且这样学的话，学生的上限不会超过教师模型的。</p>
 </li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/12-036a738d6d8d.webp" alt="插图"></p>
 <hr>
 <h3 id="LoRA">LoRA</h3>
 <blockquote>
@@ -1087,10 +1087,10 @@ KD  = 对教师分布的监督<br>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false">(</mo><msub><mi>π</mi><mi>θ</mi></msub><mi mathvariant="normal">∥</mi><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">E</mi><mrow><mi>y</mi><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mrow><mo fence="true">[</mo><mi>log</mi><mo>⁡</mo><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mi mathvariant="normal">∣</mi><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false">(</mo><mi>y</mi><mi mathvariant="normal">∣</mi><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathrm{KL}(\pi_\theta \| \pi_\mathrm{ref}) = \mathbb{E}_{y\sim\pi_\theta}\left[ \log \frac{\pi_\theta(y|x)}{\pi_\mathrm{ref}(y|x)} \right]
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">KL</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∥</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0778em;">ref</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord"><span class="mord mathbb">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span><span class="mrel mtight">∼</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0778em;">ref</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mord">∣</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mord">∣</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span></span></span></span></span></p>
 <p>这里的<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">E_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>不是期望值，而是 <strong>经验平均。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/13-0107bd3c69d8.webp" alt="插图"></p>
 </blockquote>
 <hr>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/14-f195f45e5bdc.webp" alt="插图"></p>
 <h3 id="PPO算法">PPO算法</h3>
 <p>PPO 全称：<strong>Proximal Policy Optimization，近端策略优化。</strong></p>
 <p>它需要四个模型：</p>
@@ -1149,17 +1149,17 @@ KD  = 对教师分布的监督<br>
 <p><strong>GAE 的核心</strong>是：</p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>R</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><msub><mi>V</mi><mi>ψ</mi></msub><mo stretchy="false">(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>V</mi><mi>ψ</mi></msub><mo stretchy="false">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\delta_t = R_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0379em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">ψ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">ψ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/15-9d1713b308a3.webp" alt="插图"></p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mi>t</mi></msub><mo>=</mo><msub><mi>δ</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><mi>λ</mi><msub><mi>A</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">A_t = \delta_t + \gamma\lambda A_{t+1}
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0379em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9028em;vertical-align:-0.2083em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mord mathnormal">λ</span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span></span></p>
 </li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/16-b1d18729bc8c.webp" alt="插图"></p>
 <p>它利用价值模型 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>ψ</mi></msub></mrow><annotation encoding="application/x-tex">V_\psi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">ψ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> 的预测和实际的奖励，通过 GAE 公式 (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\delta_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0379em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">A_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>​) <strong>平滑地估计出每个 token 对最终结果的贡献</strong>，从而指导 PPO <strong>更新语言模型。</strong></p>
 <ul>
 <li><strong>总损失函数</strong><p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><msup><mi>L</mi><mtext>CLIP</mtext></msup><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><msup><mi mathvariant="script">L</mi><mtext>VF</mtext></msup><mo>−</mo><msub><mi>c</mi><mn>2</mn></msub><mi mathvariant="script">H</mi></mrow><annotation encoding="application/x-tex">\mathcal{L} = -L^{\text{CLIP}} + c_1 \mathcal{L}^{\text{VF}} - c_2 \mathcal{H}
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathcal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9747em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">CLIP</span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0413em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathcal">L</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">VF</span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathcal" style="margin-right:0.0097em;">H</span></span></span></span></span></p>
-［原图未公开］</li>
+<img src="/images/notes/minimind/17-4623f0a83963.webp" alt="插图"></li>
 </ul>
 <p><strong>价值模型也会在强化学习的时候进行更新。</strong></p>
 <hr>
@@ -1193,7 +1193,7 @@ KD  = 对教师分布的监督<br>
 <p>这就是不只是看了我们这一步的优势，还看了下一步的优势，并将后者打折之后加在我们身上。</p>
 <h5 id="优势白化">优势白化</h5>
 <p>&lt;!–code￼13–&gt;</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/18-91abdfb1b56a.webp" alt="插图"></p>
 <h4 id="PPO-Loss">PPO Loss</h4>
 <p>这个PPO与GRPO除了 <strong>策略损失 + KL散度损失</strong>，还有<strong>一个价值模型Loss</strong>，这个模型也是跟着Actor模型同步训练的，因为价值模型的输出需要尽可能接近Actor的真实水平。</p>
 <p>&lt;!–code￼14–&gt;</p>
@@ -1229,7 +1229,7 @@ KD  = 对教师分布的监督<br>
 <p>差值越大，输出概率越接近 1；差值越小，概率趋近 0.5。</p>
 </blockquote>
 <p>分别算出<strong>好的选择和坏的选择的概率</strong>：</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/19-cb85d5b0a88e.webp" alt="插图"></p>
 <h4 id="相关数据">相关数据</h4>
 <p>&lt;!–code￼15–&gt;</p>
 <p><strong>实测关键性质</strong>：抽样 86 条，<code>chosen[:-1] == rejected[:-1]</code>（<strong>前缀完全相同</strong>）的比例是 <strong>86/86</strong>。</p>
@@ -1241,7 +1241,7 @@ KD  = 对教师分布的监督<br>
 <p>之前的LLM我印象中都是自回归生成的，但是在DPO中不是这样的。</p>
 <p>在DPO中，你输入一整段的偏好文本进去，模型经过一次前向，会生成文本所有位置的token的概率分布图。</p>
 <p>然后在概率分布图中，按照这个位置的真实文本找到这个文本的概率。这就是打分。后续的DPO的概率就是这么来的。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/20-14660ace0168.webp" alt="插图"></p>
 <hr>
 <p><strong>核心公式：</strong></p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mtext>DPO</mtext></msub><mo>=</mo><mo>−</mo><msub><mi mathvariant="double-struck">E</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><msub><mi>y</mi><mi>w</mi></msub><mo separator="true">,</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">)</mo></mrow></msub><mrow><mo fence="true">[</mo><mi>log</mi><mo>⁡</mo><mi>σ</mi><mrow><mo fence="true">(</mo><mi>β</mi><mi>log</mi><mo>⁡</mo><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>w</mi></msub><mi mathvariant="normal">∣</mi><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>π</mi><mtext>ref</mtext></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>w</mi></msub><mi mathvariant="normal">∣</mi><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>−</mo><mi>β</mi><mi>log</mi><mo>⁡</mo><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>l</mi></msub><mi mathvariant="normal">∣</mi><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>π</mi><mtext>ref</mtext></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>l</mi></msub><mi mathvariant="normal">∣</mi><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac><mo fence="true">)</mo></mrow><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x,y_w,y_l)}\left[\log\sigma\left(\beta \log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]
@@ -1278,18 +1278,18 @@ KD  = 对教师分布的监督<br>
 <blockquote>
 <p>去除了PPO中的价值模型，只用自身的多次采样得来的均值来当作基线，数次采样的值与基线做差当作优势项或者劣势项。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/21-9511751c48e7.webp" alt="插图"></p>
 <blockquote>
 <p>by deepseek。</p>
 </blockquote>
-<p>［原图未公开］</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/22-cc0d0ef0b54b.webp" alt="插图"></p>
+<p><img src="/images/notes/minimind/23-cb8d5cb27ea1.webp" alt="插图"></p>
 <p>几个特点：不需要在显存中存储多个模型，但是通过多次采样的方法，会有<strong>更多的推理开销。</strong></p>
 <p>另外，会出现退化的情况，这个退化的情况就是 <strong>问题太简单或者太难，需要有的对有的错才会有梯度传播。</strong></p>
 <p>并且还有一个比较大的问题是，梯度截断。GRPO会限制每次更新的梯度大小，如果太大，<strong>会将这个幅度<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">r_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>截断为 常数，梯度为0。这个token就不能继续更新了。</strong></p>
 <blockquote>
 <p>为什么梯度变为0。梯度断裂。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/24-689e4e5f653b.webp" alt="插图"></p>
 <p>为了应对这个问题，提出了GISOP算法。</p>
 </blockquote>
 <hr>
@@ -1300,7 +1300,7 @@ KD  = 对教师分布的监督<br>
 <p>在计算奖励的时候，不仅仅有模型奖励（<strong>Reward Model</strong>），还需要有规则启发式奖励（<strong>Heuristic Reward</strong>）。</p>
 <blockquote>
 <p>规则启发式奖励是为了**使模型的回答更加符合语法规则。**以及弥补一些reward model的知识盲区。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/25-864cd831111d.webp" alt="插图"></p>
 </blockquote>
 <p>&lt;!–code￼20–&gt;</p>
 <p>训练函数的话，见训练脚本吧。</p>
@@ -1328,7 +1328,7 @@ KD  = 对教师分布的监督<br>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="double-struck">E</mi><msub><mi>π</mi><mi>θ</mi></msub></msub><mrow><mo fence="true">[</mo><mfrac><msub><mi>π</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><msub><mi>π</mi><mi>θ</mi></msub></mfrac><mo>−</mo><mi>log</mi><mo>⁡</mo><mfrac><msub><mi>π</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><msub><mi>π</mi><mi>θ</mi></msub></mfrac><mo>−</mo><mn>1</mn><mo fence="true">]</mo></mrow><mo>=</mo><mtext>KL</mtext><mo stretchy="false">(</mo><msub><mi>π</mi><mi>θ</mi></msub><mi mathvariant="normal">∥</mi><msub><mi>π</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}_{\pi_\theta}\left[ \frac{\pi_{ref}}{\pi_\theta} - \log\frac{\pi_{ref}}{\pi_\theta} - 1 \right] = \text{KL}(\pi_\theta \Vert \pi_{ref})
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord"><span class="mord mathbb">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2559em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord text"><span class="mord">KL</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∥</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></p>
 <h4 id="CISPO">CISPO</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/26-81afa2fc84f0.webp" alt="插图"></p>
 <p>&lt;!–code￼21–&gt;</p>
 <p>我们可以看到<strong>GRPO会将小于阈值的梯度直接截断</strong>，这样会导致梯度死区，并且过于浪费（针对梯度而言。）</p>
 <p>截断之后的项是个常数，会导致梯度是零。</p>
@@ -1338,9 +1338,9 @@ KD  = 对教师分布的监督<br>
 </blockquote>
 <p>所以GISPO就避免了这个问题，通过<strong>保留梯度软权重</strong>来确保了无论比率有多大，每个token都能为策略更新贡献力量。</p>
 <p>&lt;!–code￼22–&gt;</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/27-349348c0dccb.webp" alt="插图"></p>
 <h4 id="实际训练">实际训练</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/28-2241945ad637.webp" alt="插图"></p>
 <blockquote>
 <p>每个 step 从<strong>训练集（rlaif_mini_2000.jsonl）里随机抽 2 条 prompt</strong>（每 epoch 用 torch.randperm 打乱，每个 prompt 只出现一次）；<br>
 <strong>每条 prompt 生成 6 条回答 → 该 step 的 Reward = 这 12 条回答的总奖励均值；</strong><br>
@@ -1352,13 +1352,13 @@ KD  = 对教师分布的监督<br>
 <blockquote>
 <p>主指标是 Reward + 固定验证集的 RM + KL/长度。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/29-45030e10dda1.webp" alt="插图"></p>
 <blockquote>
 <p>在相同的验证集下，测试在强化学习前后 Reward model对于 模型的评分。可以看得出来强化学习是有用的。</p>
 </blockquote>
 <h4 id="CSIPO与GRPO-的Loss本质区别">CSIPO与GRPO 的Loss本质区别</h4>
-<p>［原图未公开］</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/30-0b5f01d27230.webp" alt="插图"></p>
+<p><img src="/images/notes/minimind/31-a336e9452ab2.webp" alt="插图"></p>
 <hr>
 <h3 id="在线策略与离线策略">在线策略与离线策略</h3>
 <blockquote>
@@ -1370,10 +1370,10 @@ KD  = 对教师分布的监督<br>
 <li>每一次梯度更新前，都要用<strong>当前正在训练的模型</strong>去生成一批全新的回答。</li>
 <li>生成完之后，奖励模型给这批回答打分，算优势，然后更新模型参数。</li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/32-b28dca85bd4e.webp" alt="插图"></p>
 <p><strong>离线策略（off-policy）<strong>是指在训练的时候，使用的是</strong>预先收集好的静态偏好数据集</strong>，比如提前准备的<strong>人类偏好对</strong>。</p>
 <p><strong>典型的就是DPO</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/minimind/33-4e7b57bdcb80.webp" alt="插图"></p>
 <p><strong>两者最本质的能力差异</strong>：</p>
 <ul>
 <li>
@@ -1555,7 +1555,7 @@ J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[R(\tau)\big]
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:02" itemprop="dateModified" datetime="2026-12-14T17:06:02+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1589,7 +1589,7 @@ J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[R(\tau)\big]
 <hr>
 <h3 id="Generating-Long-Sequences-with-Sparse-Transformers">Generating Long Sequences with Sparse Transformers</h3>
 <p>这是 openai在2019年提出的 <strong>组合窗口稀疏</strong> 以及 <strong>步幅注意力机制</strong>。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/deepseek-sparse-attention/1-34b1d100e689.webp" alt="插图"></p>
 <ul>
 <li>
 <p>a 是常规的transformer。 一个token做注意力的时候，看到<strong>包括自己以及过去全部所有的token。</strong></p>
@@ -1612,12 +1612,12 @@ J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[R(\tau)\big]
 <p>上面提到的<strong>稀疏注意力全部都是有规则性</strong>的，<strong>deepseek使用的是具有可学习性的稀疏注意力机制。</strong></p>
 <p>即在进行注意力之前，先<strong>快速计算一个重要性，然后top-K</strong>，最后进行计算注意力。</p>
 <p>核心架构由Lightning Indexer与Top-k选择器双组件构成。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/deepseek-sparse-attention/2-4909aa5e64f2.webp" alt="插图"></p>
 <blockquote>
 <p>这个图看起来比openai画的图清晰易懂啊。</p>
 </blockquote>
 <p>DSA通过<strong>先筛选后计算</strong>来优化这个场景，扫描历史token，计算重要性分数，只有足够高的得分才进入注意力机制中的计算。<strong>核心架构由Lightning Indexer与Top-k选择器双组件构成。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/deepseek-sparse-attention/3-f7fd1cc90025.webp" alt="插图"></p>
 <hr>
 <h4 id="Lightning-Indexer">Lightning Indexer</h4>
 <p>为每个Query Token快速扫描历史Token，计算&quot;重要性代理分数&quot;，<strong>它是一个轻量级的网络</strong>，使用一个远少于主模型的注意力头，<strong>以FP8低精度运行</strong>，快速扫描所有历史token，计算得分。</p>
@@ -1699,7 +1699,7 @@ J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[R(\tau)\big]
 <blockquote>
 <p>量化是会损失精度，从而损失性能的，好的损失应该是量化前和量化后的MAE（平均绝对误差）相差不大。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/deepseek-sparse-attention/4-f3370a4aa3ff.webp" alt="插图"></p>
 <p>上面的 direct-Q是直接进行量化的，rotated-R 则是将向量<strong>使用随机正交矩阵变换</strong>，rotated-H 则是<strong>使用哈达玛变换处理。</strong></p>
 <blockquote>
 <p>做什么：把向量各个维度的能量打散、混合，把<strong>异常大的离群通道 (outlier) 分散到全部维度上</strong>。</p>
@@ -1734,7 +1734,7 @@ M347 1759 V0 H263 V1759 v1200 v1759 h84z"/></svg></span></span></span><span clas
 <blockquote>
 <p>上面的方法叫做 部分ROPE。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/deepseek-sparse-attention/5-f7fd1cc90025.webp" alt="插图"></p>
 
       
     </div>
@@ -1797,7 +1797,7 @@ M347 1759 V0 H263 V1759 v1200 v1759 h84z"/></svg></span></span></span><span clas
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:16" itemprop="dateModified" datetime="2026-12-14T17:06:16+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1831,10 +1831,10 @@ M347 1759 V0 H263 V1759 v1200 v1759 h84z"/></svg></span></span></span><span clas
 <blockquote>
 <p>MLA会减少参数，因此，为了满足参数相等，会通过增加层数的方式增加参数量来保持参数量公平一致。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/1-b35aabac10e8.webp" alt="插图"></p>
 <hr>
 <h4 id="流程图">流程图</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/2-3d2d42c667dd.webp" alt="插图"></p>
 <ul>
 <li>上面的<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mrow><mi>D</mi><mi>K</mi><mi>V</mi></mrow></msup></mrow><annotation encoding="application/x-tex">W^{DKV}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">D</span><span class="mord mathnormal mtight" style="margin-right:0.0715em;">K</span><span class="mord mathnormal mtight" style="margin-right:0.2222em;">V</span></span></span></span></span></span></span></span></span></span></span></span>​ 是压缩矩阵，D是压缩的意思。</li>
 <li>缓存的时候，只用缓存上面这个 <strong>中间橙色cache</strong>部分了。即是<strong>缓存X的压缩向量。</strong></li>
@@ -1960,7 +1960,7 @@ S=QK^T
 <p>在自己写推理引擎的过程中，我也发现了这里attention的计算是带宽受限型。</p>
 <p>矩阵算的比这个读取的快，更别说还是小矩阵了。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/3-ba99292ebeed.webp" alt="插图"></p>
 <p>从上面这个ppt我们可以看到，它将矩阵进行了合并。<strong>将X得到Q要乘的矩阵与X压缩向量得到K的那个矩阵（解压缩）进行了融合</strong>。这样就可以在推理阶段少计算这个解压缩的过程。（这个矩阵可以提前算出来）。</p>
 <p>同时，对于要<strong>解压缩的V向量，其矩阵也可以与<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>O</mi></msup></mrow><annotation encoding="application/x-tex">W^O</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">O</span></span></span></span></span></span></span></span></span></span></span>​​矩阵融合。</strong></p>
 <blockquote>
@@ -1973,22 +1973,22 @@ S=QK^T
 <p>旋转是线性变换，但是<strong>RoPE是与位置相关的线性变换的。</strong></p>
 </blockquote>
 <p>deepseek为了解决这个问题，专门使用一<strong>个向量来存储这个旋转位置编码，不通过压缩解压这个步骤。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/4-0361ed3ea3d5.webp" alt="插图"></p>
 <p>我们可以很清晰地看到，这个<strong>Q的旋转编码是从Q的压缩向量</strong>来的。并且<strong>每个Q头 是自己都有个 旋转编码向量</strong>。</p>
 <p>然后，<strong>K头的位置编码向量 是直接从 h（原始向量）出发的。是共享的。</strong></p>
 <p>但是，如果按照上面的方法，计算出KQ的位置编码与KQ解压之后的凭借在一起之后再来计算注意力分数的话，<strong>会出现上面提到的推理时矩阵无法融合计算的情况。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/5-81642064c751.webp" alt="插图"></p>
 <blockquote>
 <p>因为，这个rope是与token位置相关的。无法融合的。 可以 看到 i j 嘛。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/6-26ed83e663a4.webp" alt="插图"></p>
 <blockquote>
 <p>这个说的真好啊。</p>
 <p>简单问题让豆包小姐来帮帮忙~</p>
 </blockquote>
 <hr>
 <h4 id="压缩效果">压缩效果</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/7-ceac28950e04.webp" alt="插图"></p>
 <ul>
 <li>Q的压缩向量不用缓存的。</li>
 <li>这个K位置编码要缓存是因为需要共享。</li>
@@ -1996,10 +1996,10 @@ S=QK^T
 <blockquote>
 <p>但是这个 为什么Q不从X算呢？以及整个K位置编码要共享呢？</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/8-003b05634cd2.webp" alt="插图"></p>
 <p>这个是个可能正确的回答吧。主要是权衡了<strong>表达能力以及计算效率。</strong></p>
 <p>这里提到了共享，这个共享是<strong>指多头共享同一份隐向量。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/mla/9-97b622b20ffd.webp" alt="插图"></p>
 
       
     </div>
@@ -2148,7 +2148,7 @@ S=QK^T
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 16:08:59" itemprop="dateModified" datetime="2026-12-14T16:08:59+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:05:55" itemprop="dateModified" datetime="2026-12-14T17:05:55+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -2211,7 +2211,7 @@ S=QK^T
 <p>在训练的时候，并不是直接将所有的文本全部送入到transformer中。而是有一个<strong>最大的blocksize块的。</strong></p>
 <p><strong>训练时并不是把整个语料一次性送入 Transformer，而是每次随机取 <code>block_size</code> 长度的窗口（=1024 个 token），作为一次前向传播的输入。</strong></p>
 <p>&lt;!–code￼0–&gt;</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/1-e28c8b017072.webp" alt="插图"></p>
 <p>我们可以发现，**这是根据前面的token来推断后面的这个token。**这个也是transformer乃至LLM的原理。</p>
 <p>同时，<strong>不同长度的输入会让transformer学会不同上下文预测一个字符。<strong>不同长度的上下文让 Transformer 学会</strong>在任意可用上下文中做预测</strong>——不一定要 1024 个 token，1 个也行，500 个也行。</p>
 <p><strong>当输入超出最大块大小的时候，transformer的输入就必须截断。</strong></p>
@@ -2358,7 +2358,7 @@ S=QK^T
 </blockquote>
 <p>&lt;!–code￼10–&gt;</p>
 <p><strong>RoPE 的核心设定：不对整个 d 维向量做旋转，而是把 d 维拆成 d/2 个互不干扰的 2D 子空间，每个子空间单独转。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/2-db6fce805928.webp" alt="插图"></p>
 <h6 id="代码实现">代码实现</h6>
 <ol>
 <li>
@@ -2389,7 +2389,7 @@ S=QK^T
 <h6 id="总结">总结</h6>
 <p><strong>为什么大家都喜欢用RoPE：</strong></p>
 <p>首先它是<strong>显式相对位置</strong>，<strong>内积仅依赖相对距离</strong>，符合注意力本质；而且它可以<strong>无限外推</strong>，正交旋转可无限延伸；还是<strong>无参高效</strong>的，零额外参数，计算开销可忽略。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/3-98ba9dc81fdf.webp" alt="插图"></p>
 <hr>
 <h6 id="RoPE计算优化方法">RoPE计算优化方法</h6>
 <blockquote>
@@ -2569,7 +2569,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>每个头有<strong>自己独立的 Q/K/V 投影</strong>，算出自己的一张注意力图：</p>
 <p>&lt;!–code￼26–&gt;</p>
 <p>四个头<strong>没有直接通信</strong>——每个头只在自己的 8 维子空间算 Q·K^T，互不干扰。单头内部的预算约束仍然存在，但<strong>不同的头可以有不同的&quot;预算分配方案&quot;</strong>。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/4-4842008754fb.webp" alt="插图"></p>
 <p>最后将所有头的输出凭借起来，<strong>经过一层投影送回去。</strong></p>
 <p>&lt;!–code￼27–&gt;</p>
 <p><strong>4 个头各自在 8 维子空间独立算 Attention，算完在末尾拼成 32 维。</strong> 因此，每个注意力头的维度都是有讲究的。</p>
@@ -2610,7 +2610,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>右边的是<strong>多查询注意力机制</strong>，所有的Q共享一个KV矩阵。</p>
 <p>然后就是中间，<strong>分组注意力机制</strong>，站中间串两边。 每KV进行分组，然后Q对应一个KV组别。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/5-804e6b0f13f4.webp" alt="插图"></p>
 <blockquote>
 <p>每组内 4 个 Q 头各从不同角度向同一组 K 发起查询——就像 4 个人看同一份资料，每个人发现不同的重点。</p>
 </blockquote>
@@ -2620,12 +2620,12 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>模型的推理阶段是decode阶段，这是 带宽受限阶段，因为需要读取大量的KV cache，然后进行自回归生成。</p>
 <p>这有一个关键的指标  <strong>算术强度</strong>: 每读取 1 Byte 数据，能够执行多少次计算。</p>
 <p>GQA的明显是大于。因为在执行相同的计算的情况下，需要运行的数据更少。 但是之所以更喜欢GQA，而不是MQA，是因为，太少的KV也会损失一定的表达能力。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/6-df7207140b3f.webp" alt="插图"></p>
 <hr>
 <h5 id="残差">残差</h5>
 <p>&lt;!–code￼29–&gt;</p>
 <p>然后上面使用了大量的**残差连接。**因为，多个block会让网络深度变的足够多了。所以，<strong>加上残差连接防止 梯度消失和爆炸。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/7-615a44885a21.webp" alt="插图"></p>
 <hr>
 <h5 id="Layernorm">Layernorm</h5>
 <p><strong>LayerNorm 把每一层的输入&quot;压&quot;到统一的数值范围，让深层网络不跑偏。</strong></p>
@@ -2682,7 +2682,7 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 <hr>
 <h5 id="预归一化和后归一化">预归一化和后归一化</h5>
 <p>关于<code>pre-norm</code>以及<code>post-norm</code>。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/8-08e6d3486f6a.webp" alt="插图"></p>
 <p><strong>位置上：Post-LN（原始论文设计，后归一化）</strong> 左边图</p>
 <p><strong>结构</strong>：子层 -&gt; 残差连接 -&gt; 层归一化</p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>X</mi><mo>+</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">X = \mathrm{LayerNorm}\big(X + \mathrm{Sublayer}(X)\big)
@@ -2704,12 +2704,12 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 <p><strong>最初的输入<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">x_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>​可以通过残差连接直接连接传递到最后一层，不需要经过中间每一层的Layernorm。</strong> 这就是干净的残差流**（Clean Residual Stream）**。</p>
 <p>反向梯度传播的时候也是。</p>
 <p>但是，前归一化也有缺陷，会出现<strong>激活值持续增长</strong>的问题。因为，没有将残差流进行归一化，可能被多个子模块输入给累加，尺度增长很快。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/9-2112d3874e72.webp" alt="插图"></p>
 <hr>
 <h5 id="前馈网络-Feed-Forward">前馈网络(Feed Forward)</h5>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/10-94eae88e4da2.webp" alt="插图"></p>
 <p>这个也是FFN，是由MLP组成的。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/11-680a1e8479db.webp" alt="插图"></p>
 <p>Attention是用来进行注意力，扮演的是到处看的角色。 然后FFN就是根据每个Token进行变换的，提高了特征表达空间的。<strong>存储更多的知识</strong>。</p>
 <p>我们可以看到一个上面的<strong>传统的FFN网络是具有偏置项的。</strong></p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>x</mi><msub><mi>W</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>W</mi><mn>2</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2
@@ -2723,7 +2723,7 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 <p>&lt;!–code￼33–&gt;</p>
 <p>这是当前的，<strong>使用的激活函数是 ReLU</strong>。</p>
 <p><strong>ReLU 的问题</strong>：负值全部归零。有些负值是有信息的——比如&quot;<strong>这个特征不重要，但不是完全无关&quot;。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/12-8f0263d7ae63.webp" alt="插图"></p>
 <ul>
 <li>计算简单，但是在负半轴梯度为0，可能出现<strong>神经元长期不激活的情况，出现dead ReLU的情况。</strong></li>
 <li>并且在0处不可导。但是可以<strong>采用次梯度进行训练。</strong></li>
@@ -2734,7 +2734,7 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 <ul>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Phi(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span>​是标准正态分布的<strong>累积分布函数（CDF)。</strong></li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/13-f1f58ce69aad.webp" alt="插图"></p>
 <p><strong>Swish / SiLU</strong></p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>x</mi><mo>⋅</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>β</mi><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi></mrow></msup></mrow></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>x</mi><mo>⋅</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="1em"/><mo stretchy="false">(</mo><mi>β</mi><mo>=</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
 \mathrm{Swish}(x) &amp;= x\cdot \sigma(\beta x) \\
@@ -2743,7 +2743,7 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 \end{aligned}
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:5.0908em;vertical-align:-2.2954em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.7954em;"><span style="top:-5.2768em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">Swish</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.2954em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-1.3861em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">SiLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.2954em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.7954em;"><span style="top:-5.2768em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.2954em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6973em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">x</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-1.3861em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:1em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.2954em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
 <p>这是下文的<strong>SwiGLU的重要组成部分。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/14-13a8c818da87.webp" alt="插图"></p>
 <p>但两者有一个共同缺陷：<strong>没有&quot;选择&quot;机制</strong>。输入一股脑全过激活函数，不能有选择地让某些信息通过、某些信息阻断。</p>
 <h5 id="SwiGLU">SwiGLU</h5>
 <blockquote>
@@ -2758,7 +2758,7 @@ g &amp;= xV + c \\
 \mathrm{GLU}(x) &amp;= a \odot \sigma(g)
 \end{aligned}
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:4.2em;vertical-align:-1.85em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.35em;"><span style="top:-4.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">a</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span><span style="top:-1.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">GLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.85em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.35em;"><span style="top:-4.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">c</span></span></span><span style="top:-1.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊙</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.85em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/15-e11afab8bc84.webp" alt="插图"></p>
 <p><strong>SwiGLU的公式</strong>就为这样的:</p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mi>W</mi><mo stretchy="false">)</mo><mo>⊙</mo><mo stretchy="false">(</mo><mi>x</mi><mi>V</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{SwiGLU}(x) = \mathrm{SiLU}(xW) \odot (xV)
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">SwiGLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">SiLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊙</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose">)</span></span></span></span></span></p>
@@ -2998,7 +2998,7 @@ g &amp;= xV + c \\
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:06" itemprop="dateModified" datetime="2026-12-14T17:06:06+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -3407,7 +3407,7 @@ g &amp;= xV + c \\
 <p>实际开发中，我们可以这样<strong>选择</strong>：</p>
 <p>快速<strong>搭建原型、任务流程固定</strong>（如“文本生成→格式转换”），选LangChain链式流，效率更高；</p>
 <p>任务<strong>流程复杂</strong>（有分支、循环、并行）、需要状态追溯、追求生产级稳定性（如多Agent协作、长时任务），选LangGraph图结构流。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-langchain-graph/1-9ff8cb340a89.webp" alt="插图"></p>
 <h3 id="核心概念">核心概念</h3>
 <p>LangGraph的核心是“<strong>图（Graph）</strong>”，而构成图的三大组件是：<strong>状态（State）、节点（Nodes）、边（Edges）</strong>。</p>
 <ul>
@@ -3522,7 +3522,7 @@ g &amp;= xV + c \\
 <p>另外还有一个东西很好用。既然是节点那么就可以画出来。画出来能够直观地了解到整个agent的任务逻辑是怎么样的。</p>
 <p>&lt;!–code￼32–&gt;</p>
 <p>最后得出的是，<strong>使用mermaid绘制的PNG图</strong>。如下：</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-langchain-graph/2-2ef10bade743.webp" alt="插图"></p>
 <hr>
 <h3 id="多智能体系统（Multi-Agent-Systems）核心设计">多智能体系统（Multi-Agent Systems）核心设计</h3>
 <blockquote>
@@ -3725,7 +3725,7 @@ g &amp;= xV + c \\
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:16" itemprop="dateModified" datetime="2026-12-14T17:06:16+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -3834,7 +3834,7 @@ g &amp;= xV + c \\
 <p>创建一个变量名为 pork ，类别是Ingredient ，属性 name:‘猪肉’, category:‘肉类’, origin:‘杭州’ 的节点。</p>
 <p>&lt;!–code￼2–&gt;</p>
 <p>在创建节点后，使用 <code>RETURN</code> 子句立即<strong>将其返回。<strong>这对于</strong>调试或确认节点是否按预期创建非常有用。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/neo4j/1-f680ac868cb1.webp" alt="插图"></p>
 <p>我们可以看见<strong>每个节点在Neo4J内部存储的结构以及信息。</strong></p>
 <ul>
 <li><strong>&lt;id&gt;</strong>:在内部独一无二的标识符。</li>
@@ -4007,7 +4007,7 @@ g &amp;= xV + c \\
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:10" itemprop="dateModified" datetime="2026-12-14T17:06:10+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -4052,7 +4052,7 @@ g &amp;= xV + c \\
 <li><strong>上下文整合</strong>：<strong>生成模块</strong>接收检索阶段送来的相关文档片段以及用户的原始问题。</li>
 <li><strong>指令引导生成</strong>：该模块会遵循预设的 <strong>Prompt</strong> 指令，将<strong>上下文与问题有效整合</strong>，并引导 LLM（如 DeepSeek）进<strong>行可控的、有理有据的文本生成。</strong></li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/1-b94b748d37df.webp" alt="插图"></p>
 <h4 id="为什么需要使用RAG？">为什么需要使用RAG？</h4>
 <p>在选择具体的技术路径时，一个重要的考量是成本与效益的平衡。通常，我们应优先选择对模型改动最小、成本最低的方案，所以技术选型路径往往遵循的顺序是<strong>提示词工程（Prompt Engineering）</strong>（适用于任务简单，模型已有相关知识的场景） -&gt; <strong>检索增强生成（RAG）</strong>（如果模型缺乏特定或实时知识而无法回答，则使用 RAG，通过外挂知识库为其提供上下文信息。） -&gt; <strong>微调（Fine-tuning）</strong>（当目标是改变模型“如何做”（行为/风格/格式）而不是“知道什么”（知识））。</p>
 <blockquote>
@@ -4361,7 +4361,7 @@ g &amp;= xV + c \\
 <h3 id="索引构建">索引构建</h3>
 <h5 id="向量嵌入">向量嵌入</h5>
 <p>**向量嵌入（Embedding）**是一种将真实世界中复杂、高维的数据对象（如文本、图像、音频、视频等）转换为数学上易于处理的、低维、稠密的连续数值向量的技术。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/2-cd8257d8f41b.webp" alt="插图"></p>
 <p>Embedding 的真正意义在于，它产生的向量不是随机数值的堆砌，而是对数据<strong>语义</strong>的数学编码。</p>
 <ul>
 <li><strong>核心原则</strong>：在 Embedding 构建的向量空间中，<strong>语义上相似的对象，其对应的向量在空间中的距离会更近；而语义上不相关的对象，它们的向量距离会更远。</strong></li>
@@ -4602,7 +4602,7 @@ g &amp;= xV + c \\
 <blockquote>
 <p>问题就是，用户的查询问题可能会非常简单。但是，数据库中的这个问题的答案可能非常详细，差异大到这两者之间甚至出现了向量无法相近。出现搜索质量下降。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/3-9dc53ef6b912.webp" alt="插图"></p>
 <p><strong>HyDE</strong>来通过一种巧妙的方式来解决问题：</p>
 <ul>
 <li>
@@ -4663,7 +4663,7 @@ g &amp;= xV + c \\
 </blockquote>
 <h6 id="基于LLM的意图识别">基于LLM的意图识别</h6>
 <p>通过设计一个<strong>包含路由选项的提示词</strong>，让大语言模型（LLM）直接对用户的查询进行<strong>分类</strong>，并输出一个<strong>代表路由选择的标签。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/4-9cc54845ff25.webp" alt="插图"></p>
 <blockquote>
 <p>即直接就是 把问题给LLM，然后LLM来分析你这个问题，看你这个问题该使用什么数据库，什么模板。</p>
 </blockquote>
@@ -4682,7 +4682,7 @@ g &amp;= xV + c \\
 <blockquote>
 <p>这个是真省钱哈~</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/5-d3f9cc3da734.webp" alt="插图"></p>
 <ul>
 <li>实现流程：
 <ol>
@@ -4704,7 +4704,7 @@ g &amp;= xV + c \\
 </li>
 <li>
 <p><strong>RankLLM</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/6-6a1dc0bceb8e.webp" alt="插图"></p>
 <p>RankLLM 代表了一类<strong>直接利用大型语言模型本身</strong>来进行重排的方法。</p>
 <p>这种需要<strong>精心设计的提示词</strong>来实现。该提示词会<strong>包含用户的查询和一系列候选文档（通常是文档的摘要或关键部分）</strong>，然后要求 LLM <strong>以特定格式</strong>（如 JSON）输出一个排序后的文档列表，并给出每个文档的相关性分数。</p>
 </li>
@@ -4712,7 +4712,7 @@ g &amp;= xV + c \\
 <p><strong>Cross-Encoder重排</strong></p>
 <p>这个是通过<strong>预训练好之后的模型</strong>进行一个排序。</p>
 <p>工作原理：就是将<strong>查询（Query）<strong>和</strong>候选文档（Document）<strong>拼接成</strong>单一的输入</strong>。然后将这个整体输入到一个预训练的模型，最后输出一个<strong>相关性分数。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/7-0b73017f2747.webp" alt="插图"></p>
 <p>上图清晰地展示了 Cross-Encoder 的工作流程：</p>
 <ol>
 <li><strong>初步检索</strong>：搜索引擎首先从知识库中召回<strong>一个初始的文档列表</strong>。</li>
@@ -4789,7 +4789,7 @@ g &amp;= xV + c \\
 <h6 id="校正">校正</h6>
 <p>我们一致假设的召回的文档的内容一定与问题相关且答案都是正确的。但是，现实并不是这样的，**会有不相关，过时以及完全错误的文档存在。**会导致模型存在幻觉和错误的回答。</p>
 <p>所以需要<strong>校正检索</strong>的策略存在。思路是引入一个**“自我反思”或“自我修正”**的循环，在生成答案之前，对检索到的文档质量进行评估，并根据评估结果采取不同的行动。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/8-a8970597df4e.webp" alt="插图"></p>
 <ol>
 <li>
 <p><strong>检索 (Retrieve)</strong> ：与标准 RAG 一样，首先根据用户查询从知识库中检索一组文档。</p>
@@ -4887,7 +4887,7 @@ LLM 返回的内容会被自动解析，并用 Pydantic 模型进行类型和结
 <p>一个系统必须有评估环节才能证明其架构性能好坏。</p>
 </blockquote>
 <h4 id="RAG三元组">RAG三元组</h4>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/hello-rag/9-70129a010eb3.webp" alt="插图"></p>
 <ul>
 <li>
 <p><strong>上下文相关性 (Context Relevance)</strong></p>

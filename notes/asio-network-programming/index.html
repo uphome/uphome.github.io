@@ -27,10 +27,14 @@
 <meta property="og:site_name" content="学习笔记">
 <meta property="og:description" content="C++ asio 网络编程  参考资料：1. C++ asio网络编程b 站 2.Boost 官方教程 3.Gitbook-Asio  这是第一次接触网络编程，慢慢来。自己边写边记录。 Boost版本：1_88_0 感觉不是很有必要记录呀  Boost 是一个广泛使用的、高质量的 C++ 第三方库集合，由 C++ 社区开发者共同维护。其中Asio库是用于网络与 I&#x2F;O 异步编程（类似标准库的std">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://uphome.github.io/images/notes/asio-network-programming/1-05fc10353307.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/asio-network-programming/2-26dd45f64bc3.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/asio-network-programming/3-5c499a57a46a.webp">
 <meta property="article:published_time" content="2025-07-16T12:34:58.000Z">
-<meta property="article:modified_time" content="2026-12-14T07:57:38.722Z">
+<meta property="article:modified_time" content="2026-12-14T09:06:17.218Z">
 <meta property="article:author" content="John Doe">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://uphome.github.io/images/notes/asio-network-programming/1-05fc10353307.webp">
 
 
 <link rel="canonical" href="https://uphome.github.io/notes/asio-network-programming/">
@@ -242,7 +246,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 15:57:38" itemprop="dateModified" datetime="2026-12-14T15:57:38+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:06:17" itemprop="dateModified" datetime="2026-12-14T17:06:17+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -330,7 +334,7 @@
 </ul>
 <h2 id="网络基本流程">网络基本流程</h2>
 <p>分成<strong>服务器</strong>和<strong>客户端</strong>。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/asio-network-programming/1-05fc10353307.webp" alt="插图"></p>
 <ul>
 <li>服务端bind 需要绑定本机的ip和端口</li>
 <li>服务端在接受的时候之所以会另外创建套接字，因为<strong>一个服务端会有多个客户端</strong>。</li>
@@ -359,7 +363,7 @@
 <li>DNS服务器会从根服务器<strong>一级一级</strong>问过来。</li>
 <li>服务器<strong>只指路，不带路</strong>。</li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/asio-network-programming/2-26dd45f64bc3.webp" alt="插图"></p>
 <p>&lt;!–code￼4–&gt;</p>
 <h2 id="服务器端接受连接">服务器端接受连接</h2>
 <p>&lt;!–code￼5–&gt;</p>
@@ -374,7 +378,7 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
 <p>可以理解为MutableBufferSequence的数据结构为**<code>std::vector&lt;asio::mutable_buffer&gt;</code>**。这就将离散的空间组合起来了，增大了内存利用率。</p>
 <p><strong>vector存放的对象包括一个指向buffer的指针以及每个buffer的大小。</strong></p>
 <p>&lt;!–code￼6–&gt;</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/asio-network-programming/3-5c499a57a46a.webp" alt="插图"></p>
 <p>用户使用的是一个<strong>buffer()函数</strong>来使用这个结构。</p>
 <p>将<strong>现有内存区域</strong>封装成 Asio 能够识别的<strong>缓冲区描述符</strong>。</p>
 <blockquote>

@@ -27,10 +27,26 @@
 <meta property="og:site_name" content="学习笔记">
 <meta property="og:description" content="NanoGPT  主要是学习教程，然后看看nanoGPT的源码，是为了了解LLM底层是怎么实现的。以及transformer是怎么工作的。 【珍藏】从头开始用代码构建GPT - 大神Andrej Karpathy 的“神经网络从Zero到Hero 系列”之七_哔哩哔哩_bilibili 同时，还补充了点现代LLM的知识。 wyann22&#x2F;aios 第 4 章 语言模型架构和训练的技术细节 | Di">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/1-e28c8b017072.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/2-db6fce805928.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/3-98ba9dc81fdf.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/4-4842008754fb.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/5-804e6b0f13f4.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/6-df7207140b3f.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/7-615a44885a21.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/8-08e6d3486f6a.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/9-2112d3874e72.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/10-94eae88e4da2.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/11-680a1e8479db.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/12-8f0263d7ae63.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/13-f1f58ce69aad.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/14-13a8c818da87.webp">
+<meta property="og:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/15-e11afab8bc84.webp">
 <meta property="article:published_time" content="2026-07-08T11:15:11.000Z">
-<meta property="article:modified_time" content="2026-12-14T08:08:59.856Z">
+<meta property="article:modified_time" content="2026-12-14T09:05:55.970Z">
 <meta property="article:author" content="John Doe">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://uphome.github.io/images/notes/modern-llm-architecture/1-e28c8b017072.webp">
 
 
 <link rel="canonical" href="https://uphome.github.io/notes/modern-llm-architecture/">
@@ -242,7 +258,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-14 16:08:59" itemprop="dateModified" datetime="2026-12-14T16:08:59+08:00">2026-12-14</time>
+      <time title="修改时间：2026-12-14 17:05:55" itemprop="dateModified" datetime="2026-12-14T17:05:55+08:00">2026-12-14</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -304,7 +320,7 @@
 <p>在训练的时候，并不是直接将所有的文本全部送入到transformer中。而是有一个<strong>最大的blocksize块的。</strong></p>
 <p><strong>训练时并不是把整个语料一次性送入 Transformer，而是每次随机取 <code>block_size</code> 长度的窗口（=1024 个 token），作为一次前向传播的输入。</strong></p>
 <p>&lt;!–code￼0–&gt;</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/1-e28c8b017072.webp" alt="插图"></p>
 <p>我们可以发现，**这是根据前面的token来推断后面的这个token。**这个也是transformer乃至LLM的原理。</p>
 <p>同时，<strong>不同长度的输入会让transformer学会不同上下文预测一个字符。<strong>不同长度的上下文让 Transformer 学会</strong>在任意可用上下文中做预测</strong>——不一定要 1024 个 token，1 个也行，500 个也行。</p>
 <p><strong>当输入超出最大块大小的时候，transformer的输入就必须截断。</strong></p>
@@ -451,7 +467,7 @@
 </blockquote>
 <p>&lt;!–code￼10–&gt;</p>
 <p><strong>RoPE 的核心设定：不对整个 d 维向量做旋转，而是把 d 维拆成 d/2 个互不干扰的 2D 子空间，每个子空间单独转。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/2-db6fce805928.webp" alt="插图"></p>
 <h6 id="代码实现">代码实现</h6>
 <ol>
 <li>
@@ -482,7 +498,7 @@
 <h6 id="总结">总结</h6>
 <p><strong>为什么大家都喜欢用RoPE：</strong></p>
 <p>首先它是<strong>显式相对位置</strong>，<strong>内积仅依赖相对距离</strong>，符合注意力本质；而且它可以<strong>无限外推</strong>，正交旋转可无限延伸；还是<strong>无参高效</strong>的，零额外参数，计算开销可忽略。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/3-98ba9dc81fdf.webp" alt="插图"></p>
 <hr>
 <h6 id="RoPE计算优化方法">RoPE计算优化方法</h6>
 <blockquote>
@@ -662,7 +678,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>每个头有<strong>自己独立的 Q/K/V 投影</strong>，算出自己的一张注意力图：</p>
 <p>&lt;!–code￼26–&gt;</p>
 <p>四个头<strong>没有直接通信</strong>——每个头只在自己的 8 维子空间算 Q·K^T，互不干扰。单头内部的预算约束仍然存在，但<strong>不同的头可以有不同的&quot;预算分配方案&quot;</strong>。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/4-4842008754fb.webp" alt="插图"></p>
 <p>最后将所有头的输出凭借起来，<strong>经过一层投影送回去。</strong></p>
 <p>&lt;!–code￼27–&gt;</p>
 <p><strong>4 个头各自在 8 维子空间独立算 Attention，算完在末尾拼成 32 维。</strong> 因此，每个注意力头的维度都是有讲究的。</p>
@@ -703,7 +719,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>右边的是<strong>多查询注意力机制</strong>，所有的Q共享一个KV矩阵。</p>
 <p>然后就是中间，<strong>分组注意力机制</strong>，站中间串两边。 每KV进行分组，然后Q对应一个KV组别。</p>
 </blockquote>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/5-804e6b0f13f4.webp" alt="插图"></p>
 <blockquote>
 <p>每组内 4 个 Q 头各从不同角度向同一组 K 发起查询——就像 4 个人看同一份资料，每个人发现不同的重点。</p>
 </blockquote>
@@ -713,12 +729,12 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>模型的推理阶段是decode阶段，这是 带宽受限阶段，因为需要读取大量的KV cache，然后进行自回归生成。</p>
 <p>这有一个关键的指标  <strong>算术强度</strong>: 每读取 1 Byte 数据，能够执行多少次计算。</p>
 <p>GQA的明显是大于。因为在执行相同的计算的情况下，需要运行的数据更少。 但是之所以更喜欢GQA，而不是MQA，是因为，太少的KV也会损失一定的表达能力。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/6-df7207140b3f.webp" alt="插图"></p>
 <hr>
 <h5 id="残差">残差</h5>
 <p>&lt;!–code￼29–&gt;</p>
 <p>然后上面使用了大量的**残差连接。**因为，多个block会让网络深度变的足够多了。所以，<strong>加上残差连接防止 梯度消失和爆炸。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/7-615a44885a21.webp" alt="插图"></p>
 <hr>
 <h5 id="Layernorm">Layernorm</h5>
 <p><strong>LayerNorm 把每一层的输入&quot;压&quot;到统一的数值范围，让深层网络不跑偏。</strong></p>
@@ -775,7 +791,7 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 <hr>
 <h5 id="预归一化和后归一化">预归一化和后归一化</h5>
 <p>关于<code>pre-norm</code>以及<code>post-norm</code>。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/8-08e6d3486f6a.webp" alt="插图"></p>
 <p><strong>位置上：Post-LN（原始论文设计，后归一化）</strong> 左边图</p>
 <p><strong>结构</strong>：子层 -&gt; 残差连接 -&gt; 层归一化</p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>X</mi><mo>+</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">X = \mathrm{LayerNorm}\big(X + \mathrm{Sublayer}(X)\big)
@@ -797,12 +813,12 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 <p><strong>最初的输入<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">x_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>​可以通过残差连接直接连接传递到最后一层，不需要经过中间每一层的Layernorm。</strong> 这就是干净的残差流**（Clean Residual Stream）**。</p>
 <p>反向梯度传播的时候也是。</p>
 <p>但是，前归一化也有缺陷，会出现<strong>激活值持续增长</strong>的问题。因为，没有将残差流进行归一化，可能被多个子模块输入给累加，尺度增长很快。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/9-2112d3874e72.webp" alt="插图"></p>
 <hr>
 <h5 id="前馈网络-Feed-Forward">前馈网络(Feed Forward)</h5>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/10-94eae88e4da2.webp" alt="插图"></p>
 <p>这个也是FFN，是由MLP组成的。</p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/11-680a1e8479db.webp" alt="插图"></p>
 <p>Attention是用来进行注意力，扮演的是到处看的角色。 然后FFN就是根据每个Token进行变换的，提高了特征表达空间的。<strong>存储更多的知识</strong>。</p>
 <p>我们可以看到一个上面的<strong>传统的FFN网络是具有偏置项的。</strong></p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>x</mi><msub><mi>W</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>W</mi><mn>2</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2
@@ -816,7 +832,7 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 <p>&lt;!–code￼33–&gt;</p>
 <p>这是当前的，<strong>使用的激活函数是 ReLU</strong>。</p>
 <p><strong>ReLU 的问题</strong>：负值全部归零。有些负值是有信息的——比如&quot;<strong>这个特征不重要，但不是完全无关&quot;。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/12-8f0263d7ae63.webp" alt="插图"></p>
 <ul>
 <li>计算简单，但是在负半轴梯度为0，可能出现<strong>神经元长期不激活的情况，出现dead ReLU的情况。</strong></li>
 <li>并且在0处不可导。但是可以<strong>采用次梯度进行训练。</strong></li>
@@ -827,7 +843,7 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 <ul>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Phi(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span>​是标准正态分布的<strong>累积分布函数（CDF)。</strong></li>
 </ul>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/13-f1f58ce69aad.webp" alt="插图"></p>
 <p><strong>Swish / SiLU</strong></p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>x</mi><mo>⋅</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>β</mi><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi></mrow></msup></mrow></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>x</mi><mo>⋅</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="1em"/><mo stretchy="false">(</mo><mi>β</mi><mo>=</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
 \mathrm{Swish}(x) &amp;= x\cdot \sigma(\beta x) \\
@@ -836,7 +852,7 @@ c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
 \end{aligned}
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:5.0908em;vertical-align:-2.2954em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.7954em;"><span style="top:-5.2768em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">Swish</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.2954em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-1.3861em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">SiLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.2954em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.7954em;"><span style="top:-5.2768em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.2954em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6973em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">x</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-1.3861em;"><span class="pstrut" style="height:3.3214em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:1em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.2954em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
 <p>这是下文的<strong>SwiGLU的重要组成部分。</strong></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/14-13a8c818da87.webp" alt="插图"></p>
 <p>但两者有一个共同缺陷：<strong>没有&quot;选择&quot;机制</strong>。输入一股脑全过激活函数，不能有选择地让某些信息通过、某些信息阻断。</p>
 <h5 id="SwiGLU">SwiGLU</h5>
 <blockquote>
@@ -851,7 +867,7 @@ g &amp;= xV + c \\
 \mathrm{GLU}(x) &amp;= a \odot \sigma(g)
 \end{aligned}
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:4.2em;vertical-align:-1.85em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.35em;"><span style="top:-4.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">a</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span><span style="top:-1.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">GLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.85em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.35em;"><span style="top:-4.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">c</span></span></span><span style="top:-1.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊙</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.85em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
-<p>［原图未公开］</p>
+<p><img src="/images/notes/modern-llm-architecture/15-e11afab8bc84.webp" alt="插图"></p>
 <p><strong>SwiGLU的公式</strong>就为这样的:</p>
 <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mi>W</mi><mo stretchy="false">)</mo><mo>⊙</mo><mo stretchy="false">(</mo><mi>x</mi><mi>V</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{SwiGLU}(x) = \mathrm{SiLU}(xW) \odot (xV)
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">SwiGLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">SiLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊙</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose">)</span></span></span></span></span></p>
