@@ -1,178 +1,43 @@
-<!DOCTYPE html>
-<html lang=zh>
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <!-- so meta -->
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="HandheldFriendly" content="True">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-    <meta name="description" content="多头潜在注意力机制  DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili 11-MLA.pdf  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。 2405.04434  Multi-Head Latent Attention，MLA。 长上下文的话 传统的KVchache 会占好多多的显存。deepseek，对这个KVchache进行了压缩。 实验结果  ML">
-<meta property="og:type" content="article">
-<meta property="og:title" content="MLA（多头潜在注意力机制）">
-<meta property="og:url" content="https://uphome.github.io/notes/mla/index.html">
-<meta property="og:site_name" content="学习笔记">
-<meta property="og:description" content="多头潜在注意力机制  DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili 11-MLA.pdf  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。 2405.04434  Multi-Head Latent Attention，MLA。 长上下文的话 传统的KVchache 会占好多多的显存。deepseek，对这个KVchache进行了压缩。 实验结果  ML">
-<meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://uphome.github.io/images/notes/mla/1-b35aabac10e8.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/mla/2-3d2d42c667dd.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/mla/3-ba99292ebeed.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/mla/4-0361ed3ea3d5.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/mla/5-81642064c751.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/mla/6-26ed83e663a4.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/mla/7-ceac28950e04.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/mla/8-003b05634cd2.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/mla/9-97b622b20ffd.webp">
-<meta property="article:published_time" content="2026-08-12T10:57:03.000Z">
-<meta property="article:modified_time" content="2026-12-14T09:06:16.106Z">
-<meta property="article:author" content="John Doe">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://uphome.github.io/images/notes/mla/1-b35aabac10e8.webp">
-    
-    
-      
-        
-          <link rel="shortcut icon" href="/images/favicon.ico">
-        
-      
-      
-        
-          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
-        
-      
-      
-        
-          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
-        
-      
-    
-    <!-- title -->
-    <title>MLA（多头潜在注意力机制）</title>
-    <!-- async scripts -->
-    <!-- Google Analytics -->
-
-
-    <!-- Umami Analytics -->
-
-
-    <!-- styles -->
-    
-<link rel="stylesheet" href="/css/style.css">
-
-    <!-- persian styles -->
-    
-    <!-- rss -->
-    
-    
-	<!-- mathjax -->
-	
-    
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
-    
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="编程、算法与机器学习的公开笔记">
+  <title>MLA（多头潜在注意力机制） · 学习笔记</title>
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css">
+  
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+  
 <meta name="generator" content="Hexo 7.3.0"></head>
-
-<body class="max-width mx-auto px3 ltr">
-    
-      <div id="header-post">
-  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
-  <span id="menu">
-    <span id="nav">
-      <ul>
-        <!--
-       --><li><a href="/">首页</a></li><!--
-     --><!--
-       --><li><a href="/archives/">归档</a></li><!--
-     --><!--
-       --><li><a href="/categories/">分类</a></li><!--
-     --><!--
-       --><li><a href="/search/">搜索</a></li><!--
-     -->
-      </ul>
-    </span>
-    <br/>
-    <span id="actions">
-      <ul>
-        
-        <li><a class="icon" aria-label="上一篇" href="/notes/deepseek-sparse-attention/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
-        
-        
-        <li><a class="icon" aria-label="下一篇" href="/notes/lora/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
-        
-        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
-        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
-      </ul>
-      <span id="i-prev" class="info" style="display:none;">上一篇</span>
-      <span id="i-next" class="info" style="display:none;">下一篇</span>
-      <span id="i-top" class="info" style="display:none;">返回顶部</span>
-      <span id="i-share" class="info" style="display:none;">分享文章</span>
-    </span>
-    <br/>
-    <div id="share" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://uphome.github.io/notes/mla/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://uphome.github.io/notes/mla/&text=MLA（多头潜在注意力机制）"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://uphome.github.io/notes/mla/&is_video=false&description=MLA（多头潜在注意力机制）"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=MLA（多头潜在注意力机制）&body=Check out this article: https://uphome.github.io/notes/mla/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://uphome.github.io/notes/mla/&name=MLA（多头潜在注意力机制）&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://uphome.github.io/notes/mla/&t=MLA（多头潜在注意力机制）"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-    
-    
-      <div id="toc">
-        <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text">多头潜在注意力机制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="toc-number">1.0.0.1.</span> <span class="toc-text">实验结果</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B%E5%9B%BE"><span class="toc-number">1.0.0.2.</span> <span class="toc-text">流程图</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%AC%E5%BC%8F%E6%8E%A8%E5%AF%BC"><span class="toc-number">1.0.0.3.</span> <span class="toc-text">公式推导</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#1-KV-%E4%BD%8E%E7%BB%B4%E5%8E%8B%E7%BC%A9"><span class="toc-number">1.0.0.3.1.</span> <span class="toc-text">1. KV 低维压缩</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#2-Query%E3%80%81Key%E3%80%81Value-%E6%98%A0%E5%B0%84"><span class="toc-number">1.0.0.3.2.</span> <span class="toc-text">2. Query、Key、Value 映射</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#3-%E4%BC%A0%E7%BB%9F%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%AE%A1%E7%AE%97"><span class="toc-number">1.0.0.3.3.</span> <span class="toc-text">3. 传统注意力计算</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#4-Key-Absorption%EF%BC%88%E7%9F%A9%E9%98%B5%E5%90%B8%E6%94%B6%EF%BC%89"><span class="toc-number">1.0.0.3.4.</span> <span class="toc-text">4. Key Absorption（矩阵吸收）</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#5-Value-Absorption"><span class="toc-number">1.0.0.3.5.</span> <span class="toc-text">5. Value Absorption</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#6-KV-Cache"><span class="toc-number">1.0.0.3.6.</span> <span class="toc-text">6. KV Cache</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#7-%E6%A0%B8%E5%BF%83%E6%80%BB%E7%BB%93"><span class="toc-number">1.0.0.3.7.</span> <span class="toc-text">7. 核心总结</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96"><span class="toc-number">1.0.0.4.</span> <span class="toc-text">推理优化</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%97%8B%E8%BD%AC%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="toc-number">1.0.0.5.</span> <span class="toc-text">旋转位置编码</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8E%8B%E7%BC%A9%E6%95%88%E6%9E%9C"><span class="toc-number">1.0.0.6.</span> <span class="toc-text">压缩效果</span></a></li></ol></li></ol></li></ol></li></ol>
+<body>
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">学习笔记</a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/search/">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
       </div>
-    
-  </span>
-</div>
-
-    
-    <div class="content index py4 ">
-        
-        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
-  <header>
-    
-    <h1 class="posttitle p-name" itemprop="name headline">
-        MLA（多头潜在注意力机制）
-    </h1>
-
-
-
-    <div class="meta">
-      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
-        <span class="p-name" itemprop="name">John Doe</span>
-      </span>
-      
-    <div class="postdate">
-      
-        <time datetime="2026-08-12T10:57:03.000Z" class="dt-published" itemprop="datePublished">2026-08-12</time>
-        
-      
-    </div>
-
-
-      
-    <div class="article-category">
-        <i class="fa-solid fa-archive"></i>
-        <a class="category-link" href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/">模型架构</a>
-    </div>
-
-
-      
-
     </div>
   </header>
-  
-
-  <div class="content e-content" itemprop="articleBody">
-    <h1>多头潜在注意力机制</h1>
+  <main class="shell" id="main-content"><article class="post">
+  <a class="back" href="/#notes">← 返回笔记索引</a>
+  <header class="post-header">
+    <div class="post-meta">
+      <time datetime="2026-08-12">2026-08-12</time>
+      
+    </div>
+    <h1>MLA（多头潜在注意力机制）</h1>
+    
+  </header>
+  <div class="prose"><h1>多头潜在注意力机制</h1>
 <blockquote>
 <p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1BYXRYWEMj/">DeepSeek-v2 MLA 原理讲解_哔哩哔哩_bilibili</a></p>
 <p><a target="_blank" rel="noopener" href="https://ml.cs.tsinghua.edu.cn/~jianfei/static/11-MLA.pdf">11-MLA.pdf</a>  这个最后两张讲了为什么 KVchache能够压缩进一个隐式向量中。</p>
@@ -353,158 +218,8 @@ S=QK^T
 <p>这个是个可能正确的回答吧。主要是权衡了<strong>表达能力以及计算效率。</strong></p>
 <p>这里提到了共享，这个共享是<strong>指多头共享同一份隐向量。</strong></p>
 <p><img src="/images/notes/mla/9-97b622b20ffd.webp" alt="插图"></p>
-
-  </div>
-</article>
-
-
-
-        
-          <div id="footer-post-container">
-  <div id="footer-post">
-
-    <div id="nav-footer" style="display: none">
-      <ul>
-        
-          <li><a href="/">首页</a></li>
-        
-          <li><a href="/archives/">归档</a></li>
-        
-          <li><a href="/categories/">分类</a></li>
-        
-          <li><a href="/search/">搜索</a></li>
-        
-      </ul>
-    </div>
-
-    
-    
-      <div id="toc-footer" style="display: none">
-        <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text">多头潜在注意力机制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="toc-number">1.0.0.1.</span> <span class="toc-text">实验结果</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B%E5%9B%BE"><span class="toc-number">1.0.0.2.</span> <span class="toc-text">流程图</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%AC%E5%BC%8F%E6%8E%A8%E5%AF%BC"><span class="toc-number">1.0.0.3.</span> <span class="toc-text">公式推导</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#1-KV-%E4%BD%8E%E7%BB%B4%E5%8E%8B%E7%BC%A9"><span class="toc-number">1.0.0.3.1.</span> <span class="toc-text">1. KV 低维压缩</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#2-Query%E3%80%81Key%E3%80%81Value-%E6%98%A0%E5%B0%84"><span class="toc-number">1.0.0.3.2.</span> <span class="toc-text">2. Query、Key、Value 映射</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#3-%E4%BC%A0%E7%BB%9F%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%AE%A1%E7%AE%97"><span class="toc-number">1.0.0.3.3.</span> <span class="toc-text">3. 传统注意力计算</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#4-Key-Absorption%EF%BC%88%E7%9F%A9%E9%98%B5%E5%90%B8%E6%94%B6%EF%BC%89"><span class="toc-number">1.0.0.3.4.</span> <span class="toc-text">4. Key Absorption（矩阵吸收）</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#5-Value-Absorption"><span class="toc-number">1.0.0.3.5.</span> <span class="toc-text">5. Value Absorption</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#6-KV-Cache"><span class="toc-number">1.0.0.3.6.</span> <span class="toc-text">6. KV Cache</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#7-%E6%A0%B8%E5%BF%83%E6%80%BB%E7%BB%93"><span class="toc-number">1.0.0.3.7.</span> <span class="toc-text">7. 核心总结</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96"><span class="toc-number">1.0.0.4.</span> <span class="toc-text">推理优化</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%97%8B%E8%BD%AC%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="toc-number">1.0.0.5.</span> <span class="toc-text">旋转位置编码</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8E%8B%E7%BC%A9%E6%95%88%E6%9E%9C"><span class="toc-number">1.0.0.6.</span> <span class="toc-text">压缩效果</span></a></li></ol></li></ol></li></ol></li></ol>
-      </div>
-    
-
-    <div id="share-footer" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://uphome.github.io/notes/mla/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://uphome.github.io/notes/mla/&text=MLA（多头潜在注意力机制）"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://uphome.github.io/notes/mla/&is_video=false&description=MLA（多头潜在注意力机制）"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=MLA（多头潜在注意力机制）&body=Check out this article: https://uphome.github.io/notes/mla/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://uphome.github.io/notes/mla/&title=MLA（多头潜在注意力机制）"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://uphome.github.io/notes/mla/&name=MLA（多头潜在注意力机制）&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://uphome.github.io/notes/mla/&t=MLA（多头潜在注意力机制）"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-
-    <div id="actions-footer">
-        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
-        
-          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
-        
-        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
-        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
-    </div>
-
-  </div>
 </div>
-
-        
-        <footer id="footer">
-  <div class="footer-left">
-    Copyright &copy;
-    
-    
-    2016-2026
-    John Doe
-  </div>
-  <div class="footer-right">
-    <nav>
-      <ul>
-        <!--
-       --><li><a href="/">首页</a></li><!--
-     --><!--
-       --><li><a href="/archives/">归档</a></li><!--
-     --><!--
-       --><li><a href="/categories/">分类</a></li><!--
-     --><!--
-       --><li><a href="/search/">搜索</a></li><!--
-     -->
-      </ul>
-    </nav>
-  </div>
-</footer>
-
-    </div>
-    <!-- styles -->
-
-
- 
-  <link
-    rel="preload"
-    href="/lib/font-awesome/css/all.min.css"
-    as="style"
-    onload="this.onload=null;this.rel='stylesheet'"
-  />
-  <noscript
-    ><link
-      rel="stylesheet"
-      href="/lib/font-awesome/css/all.min.css"
-  /></noscript>
-
-
-    <!-- jquery -->
-
-  
-<script src="/lib/jquery/jquery.min.js"></script>
-
-
-
-
-
-<!-- clipboard -->
-
-  
-    
-<script src="/lib/clipboard/clipboard.min.js"></script>
-
-  
-  <script type="text/javascript">
-  $(function() {
-    // copy-btn HTML
-    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
-    btn += '<i class="fa-regular fa-clone"></i>';
-    btn += '</span>';
-    // mount it!
-    $(".highlight table").before(btn);
-    var clip = new ClipboardJS('.btn-copy', {
-      text: function(trigger) {
-        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
-      }
-    });
-    clip.on('success', function(e) {
-      e.trigger.setAttribute('aria-label', "复制成功！");
-      e.clearSelection();
-    })
-  })
-  </script>
-
-
-<script src="/js/main.js"></script>
-
-<!-- search -->
-
-<!-- Baidu Analytics -->
-
-<!-- Cloudflare Analytics -->
-
-<!-- Disqus Comments -->
-
-<!-- utterances Comments -->
-
+</article>
+</main>
 </body>
 </html>

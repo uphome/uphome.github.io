@@ -1,174 +1,43 @@
-<!DOCTYPE html>
-<html lang=zh>
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <!-- so meta -->
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="HandheldFriendly" content="True">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-    <meta name="description" content="稀疏注意力  Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili [1904.10509] Generating Long Sequences with Sparse Transformers (10 封私信 &#x2F; 48 条消息) deepseek技术解读(1)-彻底理解MLA（Multi-Head Latent Attention） - 知乎 12-sparse-linear">
-<meta property="og:type" content="article">
-<meta property="og:title" content="DeepSeek Sparse Attention（DSA）">
-<meta property="og:url" content="https://uphome.github.io/notes/deepseek-sparse-attention/index.html">
-<meta property="og:site_name" content="学习笔记">
-<meta property="og:description" content="稀疏注意力  Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili [1904.10509] Generating Long Sequences with Sparse Transformers (10 封私信 &#x2F; 48 条消息) deepseek技术解读(1)-彻底理解MLA（Multi-Head Latent Attention） - 知乎 12-sparse-linear">
-<meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://uphome.github.io/images/notes/deepseek-sparse-attention/1-34b1d100e689.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/deepseek-sparse-attention/2-4909aa5e64f2.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/deepseek-sparse-attention/3-f7fd1cc90025.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/deepseek-sparse-attention/4-f3370a4aa3ff.webp">
-<meta property="og:image" content="https://uphome.github.io/images/notes/deepseek-sparse-attention/5-f7fd1cc90025.webp">
-<meta property="article:published_time" content="2026-08-13T10:31:46.000Z">
-<meta property="article:modified_time" content="2026-12-14T09:06:02.254Z">
-<meta property="article:author" content="John Doe">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://uphome.github.io/images/notes/deepseek-sparse-attention/1-34b1d100e689.webp">
-    
-    
-      
-        
-          <link rel="shortcut icon" href="/images/favicon.ico">
-        
-      
-      
-        
-          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
-        
-      
-      
-        
-          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
-        
-      
-    
-    <!-- title -->
-    <title>DeepSeek Sparse Attention（DSA）</title>
-    <!-- async scripts -->
-    <!-- Google Analytics -->
-
-
-    <!-- Umami Analytics -->
-
-
-    <!-- styles -->
-    
-<link rel="stylesheet" href="/css/style.css">
-
-    <!-- persian styles -->
-    
-    <!-- rss -->
-    
-    
-	<!-- mathjax -->
-	
-    
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
-    
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="编程、算法与机器学习的公开笔记">
+  <title>DeepSeek Sparse Attention（DSA） · 学习笔记</title>
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css">
+  
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+  
 <meta name="generator" content="Hexo 7.3.0"></head>
-
-<body class="max-width mx-auto px3 ltr">
-    
-      <div id="header-post">
-  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
-  <span id="menu">
-    <span id="nav">
-      <ul>
-        <!--
-       --><li><a href="/">首页</a></li><!--
-     --><!--
-       --><li><a href="/archives/">归档</a></li><!--
-     --><!--
-       --><li><a href="/categories/">分类</a></li><!--
-     --><!--
-       --><li><a href="/search/">搜索</a></li><!--
-     -->
-      </ul>
-    </span>
-    <br/>
-    <span id="actions">
-      <ul>
-        
-        <li><a class="icon" aria-label="上一篇" href="/notes/minimind/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
-        
-        
-        <li><a class="icon" aria-label="下一篇" href="/notes/mla/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
-        
-        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
-        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
-      </ul>
-      <span id="i-prev" class="info" style="display:none;">上一篇</span>
-      <span id="i-next" class="info" style="display:none;">下一篇</span>
-      <span id="i-top" class="info" style="display:none;">返回顶部</span>
-      <span id="i-share" class="info" style="display:none;">分享文章</span>
-    </span>
-    <br/>
-    <div id="share" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://uphome.github.io/notes/deepseek-sparse-attention/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://uphome.github.io/notes/deepseek-sparse-attention/&text=DeepSeek Sparse Attention（DSA）"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://uphome.github.io/notes/deepseek-sparse-attention/&is_video=false&description=DeepSeek Sparse Attention（DSA）"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=DeepSeek Sparse Attention（DSA）&body=Check out this article: https://uphome.github.io/notes/deepseek-sparse-attention/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://uphome.github.io/notes/deepseek-sparse-attention/&name=DeepSeek Sparse Attention（DSA）&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://uphome.github.io/notes/deepseek-sparse-attention/&t=DeepSeek Sparse Attention（DSA）"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-    
-    
-      <div id="toc">
-        <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text">稀疏注意力</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Generating-Long-Sequences-with-Sparse-Transformers"><span class="toc-number">1.0.1.</span> <span class="toc-text">Generating Long Sequences with Sparse Transformers</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Deepseek-Sparse-Attention"><span class="toc-number">1.0.2.</span> <span class="toc-text">Deepseek Sparse Attention</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Lightning-Indexer"><span class="toc-number">1.0.2.1.</span> <span class="toc-text">Lightning Indexer</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Top-K"><span class="toc-number">1.0.2.2.</span> <span class="toc-text">Top-K</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%87%8F%E5%8C%96"><span class="toc-number">1.0.2.3.</span> <span class="toc-text">量化</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="toc-number">1.0.2.4.</span> <span class="toc-text">位置编码</span></a></li></ol></li></ol></li></ol></li></ol>
+<body>
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">学习笔记</a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/search/">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
       </div>
-    
-  </span>
-</div>
-
-    
-    <div class="content index py4 ">
-        
-        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
-  <header>
-    
-    <h1 class="posttitle p-name" itemprop="name headline">
-        DeepSeek Sparse Attention（DSA）
-    </h1>
-
-
-
-    <div class="meta">
-      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
-        <span class="p-name" itemprop="name">John Doe</span>
-      </span>
-      
-    <div class="postdate">
-      
-        <time datetime="2026-08-13T10:31:46.000Z" class="dt-published" itemprop="datePublished">2026-08-13</time>
-        
-      
-    </div>
-
-
-      
-    <div class="article-category">
-        <i class="fa-solid fa-archive"></i>
-        <a class="category-link" href="/categories/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/">模型架构</a>
-    </div>
-
-
-      
-
     </div>
   </header>
-  
-
-  <div class="content e-content" itemprop="articleBody">
-    <h1>稀疏注意力</h1>
+  <main class="shell" id="main-content"><article class="post">
+  <a class="back" href="/#notes">← 返回笔记索引</a>
+  <header class="post-header">
+    <div class="post-meta">
+      <time datetime="2026-08-13">2026-08-13</time>
+      
+    </div>
+    <h1>DeepSeek Sparse Attention（DSA）</h1>
+    
+  </header>
+  <div class="prose"><h1>稀疏注意力</h1>
 <blockquote>
 <p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV17QSpBDEHG/">Deepseek快速推理的秘密：稀疏注意力！_哔哩哔哩_bilibili</a></p>
 <p>[<a target="_blank" rel="noopener" href="https://arxiv.org/abs/1904.10509">1904.10509] Generating Long Sequences with Sparse Transformers</a></p>
@@ -326,158 +195,8 @@ M347 1759 V0 H263 V1759 v1200 v1759 h84z"/></svg></span></span></span><span clas
 <p>上面的方法叫做 部分ROPE。</p>
 </blockquote>
 <p><img src="/images/notes/deepseek-sparse-attention/5-f7fd1cc90025.webp" alt="插图"></p>
-
-  </div>
-</article>
-
-
-
-        
-          <div id="footer-post-container">
-  <div id="footer-post">
-
-    <div id="nav-footer" style="display: none">
-      <ul>
-        
-          <li><a href="/">首页</a></li>
-        
-          <li><a href="/archives/">归档</a></li>
-        
-          <li><a href="/categories/">分类</a></li>
-        
-          <li><a href="/search/">搜索</a></li>
-        
-      </ul>
-    </div>
-
-    
-    
-      <div id="toc-footer" style="display: none">
-        <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text">稀疏注意力</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Generating-Long-Sequences-with-Sparse-Transformers"><span class="toc-number">1.0.1.</span> <span class="toc-text">Generating Long Sequences with Sparse Transformers</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Deepseek-Sparse-Attention"><span class="toc-number">1.0.2.</span> <span class="toc-text">Deepseek Sparse Attention</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Lightning-Indexer"><span class="toc-number">1.0.2.1.</span> <span class="toc-text">Lightning Indexer</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Top-K"><span class="toc-number">1.0.2.2.</span> <span class="toc-text">Top-K</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%87%8F%E5%8C%96"><span class="toc-number">1.0.2.3.</span> <span class="toc-text">量化</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="toc-number">1.0.2.4.</span> <span class="toc-text">位置编码</span></a></li></ol></li></ol></li></ol></li></ol>
-      </div>
-    
-
-    <div id="share-footer" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://uphome.github.io/notes/deepseek-sparse-attention/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://uphome.github.io/notes/deepseek-sparse-attention/&text=DeepSeek Sparse Attention（DSA）"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://uphome.github.io/notes/deepseek-sparse-attention/&is_video=false&description=DeepSeek Sparse Attention（DSA）"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=DeepSeek Sparse Attention（DSA）&body=Check out this article: https://uphome.github.io/notes/deepseek-sparse-attention/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://uphome.github.io/notes/deepseek-sparse-attention/&title=DeepSeek Sparse Attention（DSA）"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://uphome.github.io/notes/deepseek-sparse-attention/&name=DeepSeek Sparse Attention（DSA）&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://uphome.github.io/notes/deepseek-sparse-attention/&t=DeepSeek Sparse Attention（DSA）"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-
-    <div id="actions-footer">
-        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
-        
-          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
-        
-        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
-        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
-    </div>
-
-  </div>
 </div>
-
-        
-        <footer id="footer">
-  <div class="footer-left">
-    Copyright &copy;
-    
-    
-    2016-2026
-    John Doe
-  </div>
-  <div class="footer-right">
-    <nav>
-      <ul>
-        <!--
-       --><li><a href="/">首页</a></li><!--
-     --><!--
-       --><li><a href="/archives/">归档</a></li><!--
-     --><!--
-       --><li><a href="/categories/">分类</a></li><!--
-     --><!--
-       --><li><a href="/search/">搜索</a></li><!--
-     -->
-      </ul>
-    </nav>
-  </div>
-</footer>
-
-    </div>
-    <!-- styles -->
-
-
- 
-  <link
-    rel="preload"
-    href="/lib/font-awesome/css/all.min.css"
-    as="style"
-    onload="this.onload=null;this.rel='stylesheet'"
-  />
-  <noscript
-    ><link
-      rel="stylesheet"
-      href="/lib/font-awesome/css/all.min.css"
-  /></noscript>
-
-
-    <!-- jquery -->
-
-  
-<script src="/lib/jquery/jquery.min.js"></script>
-
-
-
-
-
-<!-- clipboard -->
-
-  
-    
-<script src="/lib/clipboard/clipboard.min.js"></script>
-
-  
-  <script type="text/javascript">
-  $(function() {
-    // copy-btn HTML
-    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
-    btn += '<i class="fa-regular fa-clone"></i>';
-    btn += '</span>';
-    // mount it!
-    $(".highlight table").before(btn);
-    var clip = new ClipboardJS('.btn-copy', {
-      text: function(trigger) {
-        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
-      }
-    });
-    clip.on('success', function(e) {
-      e.trigger.setAttribute('aria-label', "复制成功！");
-      e.clearSelection();
-    })
-  })
-  </script>
-
-
-<script src="/js/main.js"></script>
-
-<!-- search -->
-
-<!-- Baidu Analytics -->
-
-<!-- Cloudflare Analytics -->
-
-<!-- Disqus Comments -->
-
-<!-- utterances Comments -->
-
+</article>
+</main>
 </body>
 </html>
