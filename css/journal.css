@@ -1,0 +1,83 @@
+:root {
+  --ink:#161d28; --muted:#586679; --accent:#235aba; --accent-hover:#153e8d;
+  --surface:#f6f8fa; --selected:#e5efff; --rule:#dfe5ed;
+  --code-keyword:#7643ac; --code-string:#136557;
+}
+:root[data-reading-mode="dark"] {
+  --page:#16181d; --ink:#eff3f8; --muted:#a5b1c2; --accent:#88bcff;
+  --accent-hover:#bcdcff; --surface:#20242b; --rule:#303944; --selected:#253955;
+  --code-keyword:#c9a5ff; --code-string:#99dccd;
+}
+body {font-family:var(--sans)}
+button,summary {cursor:pointer}
+.brand {font: bold 24px Georgia,serif; letter-spacing:-.04em}
+.brand span {color:var(--accent)}
+.intro {padding:4rem 0 2rem}
+.intro h1,.post-header h1 {font: bold clamp(1.9rem,3vw,2.65rem)/1.3 var(--serif); letter-spacing:0}
+.intro p {font-size:1.08rem;margin-top:.7rem}
+.links,.subjects,.tools,.code-tools {display:flex;align-items:center;flex-wrap:wrap;gap:1.25rem;font-size:.87rem}
+.links {margin-top:1rem}
+.links a,.rail a,footer a {text-decoration:none}
+.links a:hover,footer a:hover {text-decoration:underline}
+.subjects {gap:.6rem;margin-bottom:1.4rem}
+.subjects button,.tools button,.code-tools button,dialog button {
+  background:var(--surface);color:var(--muted);border:1px solid var(--rule);
+  border-radius:5px;padding:.32rem .7rem;font:inherit
+}
+.subjects button:is(:hover,[aria-pressed=true]),.tools button:hover,.code-tools button:hover {background:var(--selected);color:var(--accent)}
+.note-title {font-size:1.08rem;color:var(--ink);font-weight:600}
+.note-content {display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem 1rem}
+.topics {margin:0 0 0 auto;color:var(--muted)}
+.note p {order:3;width:100%}
+.year h2 {font: bold 1.65rem var(--serif)}
+.post-page .shell {width:min(94%,108rem);margin-inline:auto}
+.reader {display:grid;grid-template-columns:minmax(0,64rem);justify-content:center;gap:3vw}
+.rail {display:none;position:sticky;top:2rem;align-self:start;max-height:calc(100vh - 4rem);
+  overflow:auto;font-size:.9rem;overflow-wrap:anywhere;color:var(--muted);margin-top:2.3rem}
+.rail strong,footer strong {display:block;color:var(--ink);margin-bottom:1rem}
+.rail a,.inline-nav a,footer a {display:block;padding:.37rem 0}
+.rail a {color:var(--muted)}
+.rail a:hover,.rail summary:hover,.rail a[aria-current] {color:var(--accent)}
+.rail a[aria-current] {font-weight:bold}
+.rail summary {padding:.5rem 0;color:var(--ink)}
+.rail small {float:right;color:var(--muted)}
+.rail nav,.library details a {border-left:1px solid var(--rule);padding-left:1rem}
+.outline nav {margin-bottom:1rem}
+.outline nav a,.inline-nav a {padding-left:calc(var(--depth) * .85rem)}
+.inline-nav {margin-top:1rem;font-size:.9rem;color:var(--accent)}
+.tools,.code-tools {justify-content:space-between}
+.tools button {display:none}
+.post-header {padding:1.8rem 0 1.3rem}
+.post-meta {color:var(--muted)}
+.post .markdown-body {font: 17px/1.8 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+.markdown-body h2 {font-size:1.53em}
+.markdown-body h3 {font-size:1.24em}
+.markdown-body :is(h1,h2,h3,h4) {scroll-margin-top:2rem}
+.markdown-body img {max-width:100%;height:auto;cursor:zoom-in}
+.code-tools {font:13px var(--mono);color:var(--muted);margin:1rem 0 .35rem}
+.post footer {border-top:1px solid var(--rule);margin-top:3rem;padding-top:2rem}
+#progress {position:fixed;inset:0 0 auto;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0);z-index:3}
+#viewer {padding:0;border:0;background:transparent;max-width:96vw;max-height:94vh;cursor:zoom-out}
+#viewer::backdrop {background:#060a10df}
+#viewer img {display:block;width:94vw;height:90vh;object-fit:contain}
+#viewer button {position:fixed;right:2vw;top:2vh}
+@media(min-width:1200px) {
+  .reader {grid-template-columns:minmax(0,66rem) minmax(13rem,16vw)}
+  .outline,.tools button {display:block}
+  .inline-nav {display:none}
+  .focused .reader {grid-template-columns:minmax(0,56rem)}
+  .focused .rail {display:none}
+}
+@media(min-width:1600px) {
+  .reader {grid-template-columns:minmax(0,1fr) minmax(0,62%) minmax(0,1fr);gap:min(3vw,4rem)}
+  .library {display:block}
+}
+@media(max-width:600px) {
+  .post-page .shell {width:calc(100% - 2rem)}
+  .post .markdown-body {font-size:16px}
+  .site-header {flex-wrap:wrap;gap:.5rem;padding-block:.75rem}
+  .site-header nav {gap:.5rem}
+  .brand {font-size:20px}
+  .topics {width:100%}
+  .intro {padding-top:2.5rem}
+}

@@ -6,21 +6,24 @@
   <meta name="description" content="学习CMake的基本概念和使用方法，包括静态与动态库的区别、头文件搜索路径的区别以及子模块的使用。">
   <title>CMake学习笔记 · 学习笔记</title>
   <script src="/js/reading-mode.js"></script>
-  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
   
   
     <link rel="stylesheet" href="/css/github-markdown.css">
   
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <script defer src="/js/journal.js"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 <body class="post-page">
   <a class="skip" href="#main-content">跳到正文</a>
   <header class="site-header shell">
-    <a class="brand" href="/">学习笔记</a>
+    <a class="brand" href="/">uphome<span>.</span></a>
     <div class="header-actions">
       <nav aria-label="主导航">
         <a href="/#notes">笔记</a>
         <a href="/categories/">分类</a>
-        <a href="/search/">搜索</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
       </nav>
       <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
         <button type="button" data-mode="light" aria-pressed="true">Light</button>
@@ -28,17 +31,77 @@
       </div>
     </div>
   </header>
-  <main class="shell" id="main-content"><article class="post">
-  <a class="back" href="/#notes">← 返回笔记索引</a>
-  <header class="post-header">
-    <div class="post-meta">
-      <time datetime="2025-08-11">2025-08-11</time>
-      <span>编程</span>
-    </div>
-    <h1>CMake学习笔记</h1>
-    <p>学习CMake的基本概念和使用方法，包括静态与动态库的区别、头文件搜索路径的区别以及子模块的使用。</p>
-  </header>
-  <div class="markdown-body"><h2 id="CMake概述">CMake概述</h2>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details open>
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" aria-current="page">CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>5</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>Agent 与 RAG <small>4</small></summary>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2025-08-11">2025-08-11</time>
+        构建工具 · 编程
+        
+      </div>
+      <h1>CMake学习笔记</h1>
+      <p>学习CMake的基本概念和使用方法，包括静态与动态库的区别、头文件搜索路径的区别以及子模块的使用。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><h2 id="CMake概述">CMake概述</h2>
 <p>使用g++进行编译时，需要逐条语句进行编译，当项目文件变得庞大时，编译过程会变得非常不方便。因此，需要使用makefile构建系统来辅助编译。然而，不同系统上的make存在差异，因此出现了<strong>跨平台的CMake</strong>，相较于make更为高级。</p>
 <h2 id="静态与动态库">静态与动态库</h2>
 <ul>
@@ -58,7 +121,10 @@
 <p>对于根目录来说，这些目录是子模块。如果要在根目录中使用这些子目录，可以使用：</p>
 <p><figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">add_subdirectory</span>(子目录的相对路径)</span><br></pre></td></tr></table></figure></p>
 </div>
-</article>
-</main>
+    
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog></main>
 </body>
 </html>

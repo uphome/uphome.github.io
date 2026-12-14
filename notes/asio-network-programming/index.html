@@ -6,21 +6,24 @@
   <meta name="description" content="编程、算法与机器学习的公开笔记">
   <title>C++ ASIO 网络编程 · 学习笔记</title>
   <script src="/js/reading-mode.js"></script>
-  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
   
   
     <link rel="stylesheet" href="/css/github-markdown.css">
   
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <script defer src="/js/journal.js"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 <body class="post-page">
   <a class="skip" href="#main-content">跳到正文</a>
   <header class="site-header shell">
-    <a class="brand" href="/">学习笔记</a>
+    <a class="brand" href="/">uphome<span>.</span></a>
     <div class="header-actions">
       <nav aria-label="主导航">
         <a href="/#notes">笔记</a>
         <a href="/categories/">分类</a>
-        <a href="/search/">搜索</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
       </nav>
       <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
         <button type="button" data-mode="light" aria-pressed="true">Light</button>
@@ -28,17 +31,77 @@
       </div>
     </div>
   </header>
-  <main class="shell" id="main-content"><article class="post">
-  <a class="back" href="/#notes">← 返回笔记索引</a>
-  <header class="post-header">
-    <div class="post-meta">
-      <time datetime="2025-07-16">2025-07-16</time>
-      
-    </div>
-    <h1>C++ ASIO 网络编程</h1>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
     
-  </header>
-  <div class="markdown-body"><blockquote>
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>5</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>Agent 与 RAG <small>4</small></summary>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details open>
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" aria-current="page">C++ ASIO 网络编程</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2025-07-16">2025-07-16</time>
+        C++ 与网络编程
+        
+      </div>
+      <h1>C++ ASIO 网络编程</h1>
+      
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
 <p>参考资料：1. <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1jm4y1r7AY">C++ asio网络编程b 站</a> 2.<a target="_blank" rel="noopener" href="https://www.boost.org/doc/libs/1_84_0/doc/html/boost_asio.html">Boost 官方教程</a> 3.<a target="_blank" rel="noopener" href="https://mmoaay.gitbooks.io/boost-asio-cpp-network-programming-chinese/content/">Gitbook-Asio </a></p>
 <p>这是第一次接触网络编程，慢慢来。自己边写边记录。</p>
 <p>Boost版本：<strong>1_88_0</strong></p>
@@ -418,7 +481,10 @@ asio::<strong>mutable_buffer</strong>用于写服务，asio::<strong>const_buffe
 <h2 id="使用智能指针来完成伪闭包延长生命周期">使用智能指针来完成伪闭包延长生命周期</h2>
 <p>使用<strong>shared_ptr的引用计数规则</strong>。</p>
 </div>
-</article>
-</main>
+    
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog></main>
 </body>
 </html>
