@@ -143,7 +143,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 
 .post-page .shell {
   width: auto;
-  margin-inline: clamp(1rem, calc(14vw - 5rem), 18rem);
+  margin-inline: clamp(1rem, 3.2vw, 6rem);
 }
 .post { min-width: 0; padding-block: 2rem 5rem; }
 .back { font: .83rem var(--sans); text-decoration: none; }
