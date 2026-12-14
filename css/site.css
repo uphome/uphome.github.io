@@ -186,3 +186,34 @@ input::placeholder { color: var(--muted); opacity: 1; }
   .site-header nav { gap: .15rem .45rem; }
   .header-actions { gap: .5rem; }
 }
+
+.post .markdown-body {
+  margin-top: 1.25rem;
+  background-color: transparent;
+}
+.markdown-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: .25em;
+}
+.markdown-body figure.highlight {
+  overflow-x: auto;
+  margin: 0 0 1rem;
+  padding: .75rem 1rem;
+  border-radius: 6px;
+  background: #f6f8fa;
+}
+:root[data-reading-mode="dark"] .markdown-body figure.highlight { background: #161b22; }
+.markdown-body figure.highlight table,
+.markdown-body figure.highlight tr,
+.markdown-body figure.highlight td {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.markdown-body figure.highlight .gutter { padding-right: 1rem; color: var(--muted); }
+.markdown-body figure.highlight pre { margin: 0; padding: 0; background: transparent; }
+.markdown-body figure.highlight .keyword { color: var(--code-keyword); }
+.markdown-body figure.highlight .string { color: var(--code-string); }
+.markdown-body figure.highlight .comment { color: var(--muted); }
