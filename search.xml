@@ -277,36 +277,6 @@ L=(1−λ)L1​+λLD-SSIM​​​
       </tags>
   </entry>
   <entry>
-    <title>CMake学习笔记</title>
-    <url>/notes/cmake/</url>
-    <content><![CDATA[CMake概述
-使用g++进行编译时，需要逐条语句进行编译，当项目文件变得庞大时，编译过程会变得非常不方便。因此，需要使用makefile构建系统来辅助编译。然而，不同系统上的make存在差异，因此出现了跨平台的CMake，相较于make更为高级。
-静态与动态库
-
-静态库：在编译时会直接作为可执行文件的一部分，添加静态库会导致程序体积增大。
-动态库：在使用时，可执行文件会生成插桩函数，当可执行文件被加载时，会读取指定目录下的.dll文件，加载到内存空闲的位置中，并替换掉相应的插桩函数的地址。函数被调用执行时，会跳转到相应的dll文件地址执行。
-
-C++需要声明
-C++是一种强烈依赖上下文信息的编程语言。
-头文件的&lt;&gt;与&quot;&quot;的区别
-
-&lt;&gt;会告诉编译器不要在当前目录下搜索该头文件，直接到系统目录下面找。
-&quot;&quot;会让编译器优先在当前目录下找，找不到才去系统目录中找。
-
-因此，&lt;&gt;能用&quot;&quot;代替，但反之不可以。
-子模块
-复杂的工程会包含多个目录，每个目录下可能有需要编译的文件，每个包含需要编译的目录下都会有一个CMakeLists.txt文件。
-对于根目录来说，这些目录是子模块。如果要在根目录中使用这些子目录，可以使用：
-add_subdirectory(子目录的相对路径)
-]]></content>
-      <categories>
-        <category>构建工具</category>
-      </categories>
-      <tags>
-        <tag>编程</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>Attention Is All You Need</title>
     <url>/notes/attention-is-all-you-need/</url>
     <content><![CDATA[
@@ -833,6 +803,107 @@ asio只处理网络层面。
       </categories>
   </entry>
   <entry>
+    <title>CMake学习笔记</title>
+    <url>/notes/cmake/</url>
+    <content><![CDATA[CMake概述
+使用g++进行编译时，需要逐条语句进行编译，当项目文件变得庞大时，编译过程会变得非常不方便。因此，需要使用makefile构建系统来辅助编译。然而，不同系统上的make存在差异，因此出现了跨平台的CMake，相较于make更为高级。
+静态与动态库
+
+静态库：在编译时会直接作为可执行文件的一部分，添加静态库会导致程序体积增大。
+动态库：在使用时，可执行文件会生成插桩函数，当可执行文件被加载时，会读取指定目录下的.dll文件，加载到内存空闲的位置中，并替换掉相应的插桩函数的地址。函数被调用执行时，会跳转到相应的dll文件地址执行。
+
+C++需要声明
+C++是一种强烈依赖上下文信息的编程语言。
+头文件的&lt;&gt;与&quot;&quot;的区别
+
+&lt;&gt;会告诉编译器不要在当前目录下搜索该头文件，直接到系统目录下面找。
+&quot;&quot;会让编译器优先在当前目录下找，找不到才去系统目录中找。
+
+因此，&lt;&gt;能用&quot;&quot;代替，但反之不可以。
+子模块
+复杂的工程会包含多个目录，每个目录下可能有需要编译的文件，每个包含需要编译的目录下都会有一个CMakeLists.txt文件。
+对于根目录来说，这些目录是子模块。如果要在根目录中使用这些子目录，可以使用：
+add_subdirectory(子目录的相对路径)
+]]></content>
+      <categories>
+        <category>构建工具</category>
+      </categories>
+      <tags>
+        <tag>编程</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>CLoRA 与持续学习</title>
+    <url>/notes/clora/</url>
+    <content><![CDATA[
+这是关于持续学习，或者说增量学习的内容。
+
+尽管神经网络在各个领域的深度学习中展现出了卓越的性能,但其僵化的结构使其难以适应新任务。难以适应现实世界的非平稳性；数据漂移、目标变化和新类别/新任务会使固定训练模型性能下降。
+在新数据上微调/迁移学习会导致灾难性遗忘，根源是稳定性—可塑性困境；用全部历史数据重训虽可直接防遗忘，但计算、存储成本高，且旧数据可能不可得。
+
+稳定性-可塑性困境
+稳定性较高的网络 在学习新任务时受到限制,而可塑性较高的网络往往会覆盖先前学习的信息。
+
+持续学习(CL)是一种动态学习范式,更准确地反映了现实世界的非平稳特性。持续学习涉及增 量学习一系列任务,同时在受限或无法访问先前遇到的数据的情况下,最大限度地减 少对先前任务的灾难性遗忘。
+
+LoRA是属于 PEFT（Parameter-Efficient Fine-Tuning，参数高效微调）的一种，与 全量微调（Full Fine-Tuning，常称 FPFT 或 FFT）不同的是，LoRA只更新一部分的参数。
+
+PEFT与CL结合(PECL)最小化了 适应过程中更新的可训练参数数量,从而允许更高效地利用计算资源,这在资源有限的情景中至关重要。
+
+
+
+这个与LoRA有什么不一样嘛？
+
+这篇文章在“算法组件”上确实没有特别新——LoRA 是现成的，知识蒸馏是现成的，MiB 的背景偏移蒸馏也是现成的。它的新意主要在组合方式、任务适配和资源约束下的系统设计：把 LoRA 用到类增量语义分割，并且不是“每个任务一个 LoRA 专家”，而是所有任务共享同一个 LoRA 模块，靠蒸馏防遗忘。
+
+常见 PECL 方法在分类任务里可以给每个任务训练一个独立 LoRA 模块，推理时用 task-ID 选对应专家。这样几乎不遗忘，但问题在语义分割里很难用：
+
+分割图像通常有多个类，一个像素的预测可能涉及不同任务学到的类；
+task-ID 在类增量分割里不好推断，因为任务不是互斥的；
+每个任务一个 LoRA，推理时要跑多个模块再合并，推理时间随任务数线性增长。
+
+
+如果每个任务训练一个独立 LoRA/专家模块，Task 1 模块只学过任务 1 的类，没学过牛；牛和羊视觉相似，它就把牛误判成羊。而且分割里一张图有多个类、背景定义随任务变化，不同任务模块会对同一像素给出冲突预测。
+
+
+它的贡献更像是：
+
+第一个把 LoRA 用于类增量语义分割的 PECL 方法；
+不是每任务一个 LoRA，而是单 LoRA 跨任务共享；
+解决分割中 task-ID 难推断、多模块预测冲突、背景偏移合并困难的问题；
+证明单 LoRA + 蒸馏可以在资源受限下达到与全量微调基线相当甚至更好的结果；
+
+
+这里提及一下这个 MiB蒸馏。
+这里使用蒸馏来防止LoRA矩阵学习的时候不同任务之间的遗忘问题。
+并且是链式蒸馏。f0→f1→f2→f_0→f_1→f_2→f0​→f1​→f2​→
+
+这样既保留了旧类知识（猫、狗对齐），又不阻止新类学习（牛不被强行压成 bg）。
+
+这是在稳住旧知识的情况下，不发生遗忘的情况下，进行持续学习。
+
+这就是“MiB 式背景偏移对齐”的意思。
+
+
+保留每个基线自己的持续学习策略（蒸馏、伪标签、双分支、注意力蒸馏等），只把“全量微调”换成 CLoRA 的参数高效训练方式：冻结 encoder、加共享 LoRA、微调 decoder、最后合并。
+
+CLoRA 对正则策略是 agnostic 的，可以套到不同网络和不同 CL 方法上，普遍提升 NetScore。
+
+
+NetScore 是综合指标，不只看 mIoU，还把训练/推理的计算、参数、内存等资源开销纳入惩罚。CLoRA 大幅减少可训练参数和显存，所以即使 mIoU 只是持平或略升，NetScore 也会显著上升。
+
+
+]]></content>
+      <categories>
+        <category>持续学习</category>
+      </categories>
+      <tags>
+        <tag>CLoRA</tag>
+        <tag>类增量语义分割</tag>
+        <tag>知识蒸馏</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>D-NeRF 动态神经辐射场</title>
     <url>/notes/d-nerf/</url>
     <content><![CDATA[
@@ -936,77 +1007,6 @@ flowchart TD%% ===== 输入 =====A[Input: 多视角视频 + camera params] --&gt
         <tag>D-NeRF</tag>
         <tag>动态场景重建</tag>
         <tag>神经辐射场</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>CLoRA 与持续学习</title>
-    <url>/notes/clora/</url>
-    <content><![CDATA[
-这是关于持续学习，或者说增量学习的内容。
-
-尽管神经网络在各个领域的深度学习中展现出了卓越的性能,但其僵化的结构使其难以适应新任务。难以适应现实世界的非平稳性；数据漂移、目标变化和新类别/新任务会使固定训练模型性能下降。
-在新数据上微调/迁移学习会导致灾难性遗忘，根源是稳定性—可塑性困境；用全部历史数据重训虽可直接防遗忘，但计算、存储成本高，且旧数据可能不可得。
-
-稳定性-可塑性困境
-稳定性较高的网络 在学习新任务时受到限制,而可塑性较高的网络往往会覆盖先前学习的信息。
-
-持续学习(CL)是一种动态学习范式,更准确地反映了现实世界的非平稳特性。持续学习涉及增 量学习一系列任务,同时在受限或无法访问先前遇到的数据的情况下,最大限度地减 少对先前任务的灾难性遗忘。
-
-LoRA是属于 PEFT（Parameter-Efficient Fine-Tuning，参数高效微调）的一种，与 全量微调（Full Fine-Tuning，常称 FPFT 或 FFT）不同的是，LoRA只更新一部分的参数。
-
-PEFT与CL结合(PECL)最小化了 适应过程中更新的可训练参数数量,从而允许更高效地利用计算资源,这在资源有限的情景中至关重要。
-
-
-
-这个与LoRA有什么不一样嘛？
-
-这篇文章在“算法组件”上确实没有特别新——LoRA 是现成的，知识蒸馏是现成的，MiB 的背景偏移蒸馏也是现成的。它的新意主要在组合方式、任务适配和资源约束下的系统设计：把 LoRA 用到类增量语义分割，并且不是“每个任务一个 LoRA 专家”，而是所有任务共享同一个 LoRA 模块，靠蒸馏防遗忘。
-
-常见 PECL 方法在分类任务里可以给每个任务训练一个独立 LoRA 模块，推理时用 task-ID 选对应专家。这样几乎不遗忘，但问题在语义分割里很难用：
-
-分割图像通常有多个类，一个像素的预测可能涉及不同任务学到的类；
-task-ID 在类增量分割里不好推断，因为任务不是互斥的；
-每个任务一个 LoRA，推理时要跑多个模块再合并，推理时间随任务数线性增长。
-
-
-如果每个任务训练一个独立 LoRA/专家模块，Task 1 模块只学过任务 1 的类，没学过牛；牛和羊视觉相似，它就把牛误判成羊。而且分割里一张图有多个类、背景定义随任务变化，不同任务模块会对同一像素给出冲突预测。
-
-
-它的贡献更像是：
-
-第一个把 LoRA 用于类增量语义分割的 PECL 方法；
-不是每任务一个 LoRA，而是单 LoRA 跨任务共享；
-解决分割中 task-ID 难推断、多模块预测冲突、背景偏移合并困难的问题；
-证明单 LoRA + 蒸馏可以在资源受限下达到与全量微调基线相当甚至更好的结果；
-
-
-这里提及一下这个 MiB蒸馏。
-这里使用蒸馏来防止LoRA矩阵学习的时候不同任务之间的遗忘问题。
-并且是链式蒸馏。f0→f1→f2→f_0→f_1→f_2→f0​→f1​→f2​→
-
-这样既保留了旧类知识（猫、狗对齐），又不阻止新类学习（牛不被强行压成 bg）。
-
-这是在稳住旧知识的情况下，不发生遗忘的情况下，进行持续学习。
-
-这就是“MiB 式背景偏移对齐”的意思。
-
-
-保留每个基线自己的持续学习策略（蒸馏、伪标签、双分支、注意力蒸馏等），只把“全量微调”换成 CLoRA 的参数高效训练方式：冻结 encoder、加共享 LoRA、微调 decoder、最后合并。
-
-CLoRA 对正则策略是 agnostic 的，可以套到不同网络和不同 CL 方法上，普遍提升 NetScore。
-
-
-NetScore 是综合指标，不只看 mIoU，还把训练/推理的计算、参数、内存等资源开销纳入惩罚。CLoRA 大幅减少可训练参数和显存，所以即使 mIoU 只是持平或略升，NetScore 也会显著上升。
-
-
-]]></content>
-      <categories>
-        <category>持续学习</category>
-      </categories>
-      <tags>
-        <tag>CLoRA</tag>
-        <tag>类增量语义分割</tag>
-        <tag>知识蒸馏</tag>
       </tags>
   </entry>
   <entry>
@@ -1317,637 +1317,6 @@ x₀：暗斑中心位置，随机采样
         <tag>心脏超声</tag>
         <tag>自监督学习</tag>
       </tags>
-  </entry>
-  <entry>
-    <title>Hello-Agents 学习笔记</title>
-    <url>/notes/hello-agents/</url>
-    <content><![CDATA[Agents
-
-这是学习Agents的第一站。之前那个hello LLM不太适合我，搞大模型算法开发，能轮到我嘛。
-参考资料：Hello-Agents
-
-基础概念
-智能体是能够通过传感器来感知自己所处环境，并自主通过执行器来做出行动以达成特定目标的实体。
-符号主义AI：以显式符号与逻辑规则为核心，将知识整理为规则库、知识图谱，通过逻辑推理实现智能，决策透明可解释，但高度依赖人工构建规则，存在知识获取瓶颈，面对复杂现实场景易失效。
-亚符号主义AI：以神经网络的隐式统计模式为核心，知识分布存储于网络参数中，从海量数据自主学习，擅长图像、声音等非结构化数据的模式识别，鲁棒性强，但决策过程为黑箱、可解释性差，逻辑推理薄弱且易产生事实幻觉。
-神经符号AI：融合前两者优势的混合范式，对应人类 “快直觉 + 慢理性” 的双系统思维，既保留神经网络的数据学习与感知能力，又具备符号系统的逻辑推理、可解释性
-Agent的任务环境是使用PEAS模型定义的，包括：性能度量（在预算和时间内，最大化用户满意度和行程合理性），环境，执行器，传感器。
-Agent的运行机制主要是一个循环，这个循环包括了感知，规划，工具选择，行动。行动不是循环的终点，行动会让任务环境变化，继续下一个循环，向目标前进。这就是Thought-Action-Observation范式。
-Agent的驱动是由LLM来完成的，需要明确的交互协议来规范LLM与环境的信息交换。这个协议就是规定智能体的每次输出必须按照一定的结构化定义。
-
-LLM是大脑。它来使用工具，达成目标。
-
-传感器得到的信息，也必须被我们处理之后再去给LLM。
-智能体的交互模式有单智能体循环，多智能体协作，高级控制流架构。
-工作流与Agent的差异：
-
-工作流：是传统的自动化范式，对一系列任务或步骤进行预先定义的、结构化的编排。它本质上是一个精确的、静态的流程图。
-Agent：是具备自主性的、以目标为导向的系统。它不仅仅是执行预设指令，而是能够在一定程度上理解环境、进行推理、制定计划，并动态地采取行动以达成最终目标。
-
-涌现是由明斯基提出的理论中的词，指的是复杂的、有目的性的智能行为，并非由某个高级智能体预先规划，而是从大量简单的底层智能体之间的局部交互中自发产生的。
-缩放法则 揭示了模型性能与模型参数量、训练数据量以及计算资源之间存在着可预测的幂律关系。为了达到最优的模型性能，模型参数数量和训练数据量之间存在一个最优配比。
-模型幻觉： 即模型生成了与事实并不相符的信息，过度自信地编造了信息。原因有：数据集中有错误，矛盾的信息。模型缺失事实核查模块。在逻辑链条中错误。
-
-解决方法： 引入高质量的数据清洗，引入事实性知识以及强化学习。探索新的模型架构，使模型能够表达其对生成内容的不确定性。检索增强生成（RAG），多步推理与验证，引入外部工具。
-
-
-大模型概念
-N-gram：是根据马尔科夫链计算一个词出现的概率，一个词的出现概率只与它前面有限的n-1个词有关。但是，数据稀疏性（从未在语料库中出现的词语的概率为0），泛化能力差（模型无法理解词与词之间的语义相似性）。
-神经网络：通过神经网络来学习词向量之间的关系，解决了泛化问题。同时，使用RNN以及LSTM来解决网络的记忆问题。
-Transfoemer：使用自注意力机制解决了RNN无法进行大规模并行训练的问题。由编码器与解码器组成。
-Decoder-Only： 只有解码器。同时，使用了掩码自注意力机制，将一个初始文本给大模型，大模型在后面续写一个词，然后再将续写的词加在输入文本末尾形成新的词形成新输入，然后重复这个过程。
-
-提示工程
-使用研究如何设计出精准的提示，从而引导模型产生我们期待输出的回复。
-
-
-模型采样参数
-
-Temperature：温度使控制模型输出随机性以及确定性的参数，主要是向softmax中引入温度系数。T变小时，高概率权重变大，文本内容更保守和重复率高。T变大时，分布平坦，生成更多样性单可能出现不连贯的内容。T&lt;0.3: 严谨生成：事实性任务： 0.3&lt;T&lt;0.7:日常对话，常规创作。0.7&lt;T&lt;2：输出创新发散：创意性任务。
-Top-K： 其原理将所有的token按概率从高到底排序，取前K个候选词，并将前K个的概率进行”归一化“。
-Top-P：将所有的token进行排序，然后从第一个进行排序，累加概率直到达到或者超过阈值P。
-
-
-
-零样本、单样本与少样本提示
-就是在给大模型任务的时候，给不给大模型示例（Exemplar）。
-
-
-指令调优
-使用大量的”指令-回答”格式的数据对预训练模型进行进一步的训练。经过这个训练之后，模型能够更好地理解并遵循用户的指令。
-
-
-基础提示技巧： 赋予模型一个特定的角色，可以引导它的回答风格，使其输出更符合特定场景的需求。
-
-
-思维链： 就是引导模型一步一步地思考，直接在提示中加入一句简单的引导语，如“请逐步思考”或“Let’s think step by step”。
-
-
-
-智能体构建
-
-我们使用python-dotenv 库用于安全地管理我们的 API 密钥。
-将key保存在同目录下的.env文化中。
-每次使用api_key = os.getenv(“SERPAPI_API_KEY”) ，需要
-from dotenv import load_dotenvload_dotenv() //加载进环境变量
-
-ReAct
-ReAct（Reason + Act）是一个经典的智能体范式。这个结构就是重复思考-&gt;行动-&gt;观察这个循环。
-
-工具构建
-工具就是LLM来与外部世界进行交互的一个手和脚。
-网页搜索工具
-SerpApi：Dashboard - SerpApi 。能够成结构地返回搜索结果。
-from serpapi import SerpApiClientdef search(query: str) -&gt; str:    &quot;&quot;&quot;    一个基于SerpApi的实战网页搜索引擎工具。    它会智能地解析搜索结果，优先返回直接答案或知识图谱信息。    &quot;&quot;&quot;    print(f&quot;🔍 正在执行 [SerpApi] 网页搜索: &#123;query&#125;&quot;)    try:        api_key = os.getenv(&quot;SERPAPI_API_KEY&quot;)        if not api_key:            return &quot;错误:SERPAPI_API_KEY 未在 .env 文件中配置。&quot;        params = &#123;            &quot;engine&quot;: &quot;google&quot;,            &quot;q&quot;: query,            &quot;api_key&quot;: api_key,            &quot;gl&quot;: &quot;cn&quot;,  # 国家代码            &quot;hl&quot;: &quot;zh-cn&quot;, # 语言代码        &#125;                client = SerpApiClient(params)        results = client.get_dict()                # 智能解析:优先寻找最直接的答案        if &quot;answer_box_list&quot; in results:            return &quot;\n&quot;.join(results[&quot;answer_box_list&quot;])        if &quot;answer_box&quot; in results and &quot;answer&quot; in results[&quot;answer_box&quot;]:            return results[&quot;answer_box&quot;][&quot;answer&quot;]        if &quot;knowledge_graph&quot; in results and &quot;description&quot; in results[&quot;knowledge_graph&quot;]:            return results[&quot;knowledge_graph&quot;][&quot;description&quot;]        if &quot;organic_results&quot; in results and results[&quot;organic_results&quot;]:            # 如果没有直接答案，则返回前三个有机结果的摘要            snippets = [                f&quot;[&#123;i+1&#125;] &#123;res.get(&#x27;title&#x27;, &#x27;&#x27;)&#125;\n&#123;res.get(&#x27;snippet&#x27;, &#x27;&#x27;)&#125;&quot;                for i, res in enumerate(results[&quot;organic_results&quot;][:3])            ]            return &quot;\n\n&quot;.join(snippets)                return f&quot;对不起，没有找到关于 &#x27;&#123;query&#125;&#x27; 的信息。&quot;    except Exception as e:        return f&quot;搜索时发生错误: &#123;e&#125;&quot;
-
-这个在语法方面没有多少难度，主要是通过基础的规则对API返回的结果进行解析。
-
-工具管理
-工具管理需要使用一个统一的管理器来注册和调度这些工具。
-from typing import Dict, Anyclass ToolExecutor:    &quot;&quot;&quot;    一个工具执行器，负责管理和执行工具。    &quot;&quot;&quot;    def __init__(self):        self.tools: Dict[str, Dict[str, Any]] = &#123;&#125;    def registerTool(self, name: str, description: str, func: callable):        &quot;&quot;&quot;        向工具箱中注册一个新工具。        &quot;&quot;&quot;        if name in self.tools:            print(f&quot;警告:工具 &#x27;&#123;name&#125;&#x27; 已存在，将被覆盖。&quot;)        self.tools[name] = &#123;&quot;description&quot;: description, &quot;func&quot;: func&#125;        print(f&quot;工具 &#x27;&#123;name&#125;&#x27; 已注册。&quot;)    def getTool(self, name: str) -&gt; callable:        &quot;&quot;&quot;        根据名称获取一个工具的执行函数。        &quot;&quot;&quot;        return self.tools.get(name, &#123;&#125;).get(&quot;func&quot;)    def getAvailableTools(self) -&gt; str:        &quot;&quot;&quot;        获取所有可用工具的格式化描述字符串。        &quot;&quot;&quot;        return &quot;\n&quot;.join([            f&quot;- &#123;name&#125;: &#123;info[&#x27;description&#x27;]&#125;&quot;             for name, info in self.tools.items()        ])
-这个注册器中，会有函数名，以及工具描述。
-而这些数据会被全部丢给大模型。 让大模型决定调用什么。
-ReAct智能体
-系统提示词设计
-这一步我认为就是给模型进行角色扮演，使得模型严格按照我们的规则进行输出。
-# ReAct 提示词模板REACT_PROMPT_TEMPLATE = &quot;&quot;&quot; 请注意，你是一个有能力调用外部工具的智能助手。可用工具如下:&#123;tools&#125;  #给其所有能够使用的工具请严格按照以下格式进行回应:Thought: 你的思考过程，用于分析问题、拆解任务和规划下一步行动。Action: 你决定采取的行动，必须是以下格式之一:- `&#123;&#123;tool_name&#125;&#125;[&#123;&#123;tool_input&#125;&#125;]`:调用一个可用工具。- `Finish[最终答案]`:当你认为已经获得最终答案时。- 当你收集到足够的信息，能够回答用户的最终问题时，你必须在Action:字段后使用 Finish[最终答案] 来输出最终答案。现在，请开始解决以下问题:Question: &#123;question&#125;  #这是我们的问题History: &#123;history&#125;	  #这是模型的上下文&quot;&quot;&quot;
-核心循环
-ReAct的核心就是一个思考-行动-观察的循环，直到任务完成或者达到最大步数限制。
-class ReActAgent:    def __init__(self, llm_client: HelloAgentsLLM, tool_executor: ToolExecutor, max_steps: int = 5):        self.llm_client = llm_client #大模型API调用类型        self.tool_executor = tool_executor	#工具类调用        self.max_steps = max_steps	#最大迭代次数        self.history = [] #存储上下文    def run(self, question: str):        &quot;&quot;&quot;        运行ReAct智能体来回答一个问题。        &quot;&quot;&quot;        self.history = [] # 每次运行时重置历史记录        current_step = 0        while current_step &lt; self.max_steps:            current_step += 1            print(f&quot;--- 第 &#123;current_step&#125; 步 ---&quot;)            # 1. 格式化提示词            tools_desc = self.tool_executor.getAvailableTools() #获取可得到的工具            history_str = &quot;\n&quot;.join(self.history)            prompt = REACT_PROMPT_TEMPLATE.format( #格式化替换提示模板中的变量                tools=tools_desc,                question=question,                history=history_str            )            # 2. 调用LLM进行思考            messages = [&#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt&#125;]            response_text = self.llm_client.think(messages=messages)                        if not response_text:                print(&quot;错误:LLM未能返回有效响应。&quot;)                break                             # 3. 解析LLM的输出                # 这里需要通过判断LLM的输出来判断其是否完成任务或者还需调用工具。            thought, action = self._parse_output(response_text)                        if thought:                print(f&quot;思考: &#123;thought&#125;&quot;)            if not action:                print(&quot;警告:未能解析出有效的Action，流程终止。&quot;)                break            # 4. 执行Action            if action.startswith(&quot;Finish&quot;):                # 如果是Finish指令，提取最终答案并结束                final_answer = re.match(r&quot;Finish\[(.*)\]&quot;, action).group(1)                print(f&quot;🎉 最终答案: &#123;final_answer&#125;&quot;)                return final_answer                        tool_name, tool_input = self._parse_action(action) #解析工具名，获得工具函数名            if not tool_name or not tool_input:                # ... 处理无效Action格式 ...                continue            print(f&quot;🎬 行动: &#123;tool_name&#125;[&#123;tool_input&#125;]&quot;)                        tool_function = self.tool_executor.getTool(tool_name) #获得工具函数地址            if not tool_function:                observation = f&quot;错误:未找到名为 &#x27;&#123;tool_name&#125;&#x27; 的工具。&quot;            else:                observation = tool_function(tool_input) # 调用真实工具             # (这段逻辑紧随工具调用之后，在 while 循环的末尾)            print(f&quot;👀 观察: &#123;observation&#125;&quot;)                        # 将本轮的Action和Observation添加到历史记录中            self.history.append(f&quot;Action: &#123;action&#125;&quot;)            self.history.append(f&quot;Observation: &#123;observation&#125;&quot;)        # 循环结束        print(&quot;已达到最大步数，流程终止。&quot;)        return None# (这些方法是 ReActAgent 类的一部分)    def _parse_output(self, text: str):        &quot;&quot;&quot;解析LLM的输出，提取Thought和Action。        &quot;&quot;&quot;        # Thought: 匹配到 Action: 或文本末尾        thought_match = re.search(r&quot;Thought:\s*(.*?)(?=\nAction:|$)&quot;, text, re.DOTALL)        # Action: 匹配到文本末尾        action_match = re.search(r&quot;Action:\s*(.*?)$&quot;, text, re.DOTALL)        thought = thought_match.group(1).strip() if thought_match else None        action = action_match.group(1).strip() if action_match else None        return thought, action    def _parse_action(self, action_text: str):        &quot;&quot;&quot;解析Action字符串，提取工具名称和输入。        &quot;&quot;&quot;        match = re.match(r&quot;(\w+)\[(.*)\]&quot;, action_text, re.DOTALL)        if match:            return match.group(1), match.group(2)        return None, Noneif __name__ == &#x27;__main__&#x27;:    # 1. 初始化工具执行器    toolExecutor = ToolExecutor()    # 2. 注册我们的实战搜索工具    search_description = &quot;一个网页搜索引擎。当你需要回答关于时事、事实以及在你的知识库中找不到的信息时，应使用此工具。&quot;    toolExecutor.registerTool(&quot;Search&quot;, search_description, search)    llmClient = HelloAgentsLLM()    test = ReActAgent(llmClient,toolExecutor)    test.run(&quot;GPU volatile 是什么？&quot;)
-LLM模型的智力程度直接影响了这个工具的好用与否。因为，如果模型并未按照规定的格式进行输出，则会导致工具调用失败。
-同时，在工具链进行调用的时候，能清楚地看见工具的输入每一轮会变化的，LLM会根据上一轮的输出来调整这一轮工具调用的输入。
-特点
-优点
-
-高可解释性：每次的工具调用，都会有思考链直观透明地看。
-动态规划与纠错能力：ReAct是走一步看一步的，会根据每个工具的输出结果，及时更改后续的思考和工具调用。
-工具协同：LLM 负责（规划和推理），工具负责解决具体问题，二者协同工作，突破了单一 LLM 在知识时效性、计算准确性等方面的固有局限。
-
-缺点
-
-LLM自身能力要求高。
-效率问题，每轮都要调用LLM。
-提示词脆弱，不同的提示词会导致LLM有不同的行为。
-局部最优解，步进式的决策模式意味着智能体缺乏一个全局的、长远的规划。
-
-
-Plan-and-Solve
-跟上面的步进式不一样，这是先规划好方向以及步骤，然后再进行执行的。
-
-这种会分成两部分，一个是规划器一个是执行器。
-规划器
-规划器来调用LLM生成严格的步骤，并且以设定好的格式输出。
-#提示词PLANNER_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一个顶级的AI规划专家。你的任务是将用户提出的复杂问题分解成一个由多个简单步骤组成的行动计划。请确保计划中的每个步骤都是一个独立的、可执行的子任务，并且严格按照逻辑顺序排列。你的输出必须是一个Python列表，其中每个元素都是一个描述子任务的字符串。问题: &#123;question&#125;请严格按照以下格式输出你的计划,```python与```作为前后缀是必要的:```python[&quot;步骤1&quot;, &quot;步骤2&quot;, &quot;步骤3&quot;, ...]```&quot;&quot;&quot;#规划器# 假定 llm_client.py 中的 HelloAgentsLLM 类已经定义好# from llm_client import HelloAgentsLLMclass Planner:    def __init__(self, llm_client):        self.llm_client = llm_client  #接入大模型    def plan(self, question: str) -&gt; list[str]:        &quot;&quot;&quot;        根据用户问题生成一个行动计划。        &quot;&quot;&quot;        prompt = PLANNER_PROMPT_TEMPLATE.format(question=question)  #根据问题格式化提示词                # 为了生成计划，我们构建一个简单的消息列表        messages = [&#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt&#125;] #格式化列表                print(&quot;--- 正在生成计划 ---&quot;)        # 使用流式输出来获取完整的计划        response_text = self.llm_client.think(messages=messages) or &quot;&quot;                print(f&quot;✅ 计划已生成:\n&#123;response_text&#125;&quot;)                # 解析LLM输出的列表字符串        try:            # 找到```python和```之间的内容            plan_str = response_text.split(&quot;```python&quot;)[1].split(&quot;```&quot;)[0].strip()            # 使用ast.literal_eval来安全地执行字符串，将其转换为Python列表            plan = ast.literal_eval(plan_str)            return plan if isinstance(plan, list) else []        except (ValueError, SyntaxError, IndexError) as e:            print(f&quot;❌ 解析计划时出错: &#123;e&#125;&quot;)            print(f&quot;原始响应: &#123;response_text&#125;&quot;)            return []        except Exception as e:            print(f&quot;❌ 解析计划时发生未知错误: &#123;e&#125;&quot;)            return []
-执行器
-也是使用提示词来与LLM进行交互来规范LLM的行为。使其按照给定的计划严格执行。
-EXECUTOR_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一位顶级的AI执行专家。你的任务是严格按照给定的计划，一步步地解决问题。你将收到原始问题、完整的计划、以及到目前为止已经完成的步骤和结果。请你专注于解决“当前步骤”，并仅输出该步骤的最终答案，不要输出任何额外的解释或对话。# 原始问题:&#123;question&#125;# 完整计划:&#123;plan&#125;# 历史步骤与结果:&#123;history&#125;# 当前步骤:&#123;current_step&#125;请仅输出针对“当前步骤”的回答:&quot;&quot;&quot;class Executor:    def __init__(self, llm_client):        self.llm_client = llm_client    def execute(self, question: str, plan: list[str]) -&gt; str:        &quot;&quot;&quot;        根据计划，逐步执行并解决问题。        &quot;&quot;&quot;        history = &quot;&quot; # 用于存储历史步骤和结果的字符串                print(&quot;\n--- 正在执行计划 ---&quot;)                for i, step in enumerate(plan):            print(f&quot;\n-&gt; 正在执行步骤 &#123;i+1&#125;/&#123;len(plan)&#125;: &#123;step&#125;&quot;)                        prompt = EXECUTOR_PROMPT_TEMPLATE.format(   #根据规划器规划的步骤来格式化提示词                question=question,                plan=plan,                history=history if history else &quot;无&quot;, # 如果是第一步，则历史为空                current_step=step               )                        messages = [&#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt&#125;]                        response_text = self.llm_client.think(messages=messages) or &quot;&quot;  #调用LLM                        # 更新历史记录，为下一步做准备            history += f&quot;步骤 &#123;i+1&#125;: &#123;step&#125;\n结果: &#123;response_text&#125;\n\n&quot;  #存储这一步骤的输出结果。                        print(f&quot;✅ 步骤 &#123;i+1&#125; 已完成，结果: &#123;response_text&#125;&quot;)        # 循环结束后，最后一步的响应就是最终答案        final_answer = response_text        return final_answer
-我们从提示词可以发现，每一个步骤的执行都会看到整个计划以及之前步骤执行的结果。
-智能体
-就是将规划器以及执行器整合在了一起，接收一个 LLM 客户端，初始化内部的规划器和执行器，并提供一个简单的 run 方法来启动整个流程。
-class PlanAndSolveAgent:    def __init__(self, llm_client):        &quot;&quot;&quot;        初始化智能体，同时创建规划器和执行器实例。        &quot;&quot;&quot;        self.llm_client = llm_client			#接入LLM        self.planner = Planner(self.llm_client)  #注册规划器        self.executor = Executor(self.llm_client)#注册执行器    def run(self, question: str):        &quot;&quot;&quot;        运行智能体的完整流程:先规划，后执行。        &quot;&quot;&quot;        print(f&quot;\n--- 开始处理问题 ---\n问题: &#123;question&#125;&quot;)                # 1. 调用规划器生成计划        plan = self.planner.plan(question)                # 检查计划是否成功生成        if not plan:            print(&quot;\n--- 任务终止 --- \n无法生成有效的行动计划。&quot;)            return        # 2. 调用执行器执行计划        final_answer = self.executor.execute(question, plan)                print(f&quot;\n--- 任务完成 ---\n最终答案: &#123;final_answer&#125;&quot;)
-
-Reflection
-这是事后检查的程序，其核心工作流程概括为一个简洁的三步循环：执行-&gt;反思-&gt;优化。
-
-执行：就是前面的ReAct和Plan-and-Solve尝试完成任务，生成一个初稿。
-反思：会调用一个大模型来扮演一个“评审员”的角色来审视第一步生成的初稿。
-优化：然后又会调用一个大模型，这个大模型会来根据反思得到的反馈以及初稿当成上下文进行一个修改。
-
-
-能为智能体提供一个内部纠错回路，同时将一次性的任务执行变成了持续优化的过程，这个记忆系统还是多模态的。
-
-记忆器
-这个类比较特殊，就是用来充当短期记忆存储器的，就是将每一次的反思和行动用列表的形式来存储。
-然后将这些列表进行序列化成完整的文本，以制作提示词。
-提示词
-上面提到的不同的行为阶段，有不同模型以不同的角色来进行操作。
-//初始执行提示词INITIAL_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一位资深的Python程序员。请根据以下要求，编写一个Python函数。你的代码必须包含完整的函数签名、文档字符串，并遵循PEP 8编码规范。要求: &#123;task&#125;请直接输出代码，不要包含任何额外的解释。&quot;&quot;&quot;//反思提示词 这是来用于对执行大模型输出的结果的一个分析以及修改。REFLECT_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一位极其严格的代码评审专家和资深算法工程师，对代码的性能有极致的要求。你的任务是审查以下Python代码，并专注于找出其在&lt;strong&gt;算法效率&lt;/strong&gt;上的主要瓶颈。# 原始任务:&#123;task&#125;# 待审查的代码:```python&#123;code&#125;```请分析该代码的时间复杂度，并思考是否存在一种&lt;strong&gt;算法上更优&lt;/strong&gt;的解决方案来显著提升性能。如果存在，请清晰地指出当前算法的不足，并提出具体的、可行的改进算法建议（例如，使用筛法替代试除法）。如果代码在算法层面已经达到最优，才能回答“无需改进”。请直接输出你的反馈，不要包含任何额外的解释。&quot;&quot;&quot;//这个就是优化提示词，是直接根据上面的反馈大模型的返回结果给出的结果对于代码进行优化。REFINE_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一位资深的Python程序员。你正在根据一位代码评审专家的反馈来优化你的代码。# 原始任务:&#123;task&#125;# 你上一轮尝试的代码:&#123;last_code_attempt&#125;评审员的反馈：&#123;feedback&#125;请根据评审员的反馈，生成一个优化后的新版本代码。你的代码必须包含完整的函数签名、文档字符串，并遵循PEP 8编码规范。请直接输出优化后的代码，不要包含任何额外的解释。&quot;&quot;&quot;
-智能体封装
-就是将上面的动作进行一个组装，先进行一个初始化执行，然后在循环中进行反思，达到目标要求之后，最后返回最终结果。
-优缺点
-
-大模型调用太多了，一个任务一次循环就需要调用多次大模型。
-太慢了。要是每个模型的调用都需要时间的话，那么这个任务执行下来就需要很多时间。
-提示词太重要了。Reflection 的成功在很大程度上依赖于高质量、有针对性的提示词。为“执行”、“反思”、“优化”等不同阶段设计和调试有效的提示词，需要投入更多的开发精力。
-解决方案质量的跃迁:最大的收益在于，它能将一个“合格”的初始方案，迭代优化成一个“优秀”的最终方案。
-鲁棒性与可靠性增强:通过内部的自我纠错循环，智能体能够发现并修复初始方案中可能存在的逻辑漏洞。
-
-
-智能体框架
-前面我们自己手写的一次性脚本能很好地完成特定任务，但如果要用它们来构建多个、不同类型且逻辑复杂的智能体应用，很快就会遇到瓶颈。
-一个框架的本质，是提供一套经过验证的“规范”。它将所有智能体共有的、重复性的工作（如主循环、状态管理、工具调用、日志记录等）进行抽象和封装，让我们在构建新的智能体时，能够专注于其独特的业务逻辑，而非通用的底层实现。
-框架的价值注意体现在：
-
-提升代码复用率，能够基于 框架提供的标准组件快速搭建，从而避免重复劳动。
-实现核心组件的解耦和可拓展性。即将模型层，工具层，记忆层区分开。
-能够实现长时间地更好地状态管理。
-
-AutoGen
-这是将复杂的任务解决流程，映射为不同角色的智能体之间的一系列自动化对话。
-
-这也是我想实现的东西。
-
-核心架构
-
-
-core：是框架的底层基础，封装了与语言模型交互，消息传递等核心功能。
-AgentChat：是用来开发对话式智能体应用的高级接口。降低系统的耦合度。
-异步优先：在LLM调用等待的时候，可以执行处理其他任务，从而避免线程阻塞。
-核心智能体组件： AssistantAgent (助理智能体)：解决任务的LLM。UserProxyAgent (用户代理智能体)：替用户管理智能体的智能体。
-轮询群聊 (RoundRobinGroupChat)： 即一种明确的、顺序化的对话协调机制。即工作流程是明确的，能够轻易确定下来的就使用这种方式。
-
-优缺点
-
-将复杂的任务以不同的角色对话的方式来解耦变成简短的工作。显著降低了为复杂任务建模的门槛。开发者可以将更多精力聚焦于定义“谁（角色）”以及“做什么（职责）”，而非“如何做（流程控制）”。
-一个精心设计的智能体可以在不同项目中被复用，易于维护和扩展。
-调试起来会比较麻烦，会出现“对话式调试”的难题。
-
-
-AgentScope
-如果说 AutoGen 的设计哲学是&quot;以对话驱动协作&quot;，那么 AgentScope 则代表了另一种技术路径：工程化优先的多智能体平台。
-AgentScope 选择了组合式架构和消息驱动模式。这种设计不仅增强了系统的模块化程度，也为其出色的并发性能和分布式能力奠定了基础。
-核心架构
-
-
-基础组件层 (Foundational Components)
-
-Message：将文本和多模态的信息全部统一成了固定的消息格式。
-Memory：提供短期和长期的记忆管理。
-Model_API：封装各种LLM的调用。
-Tool：封装了很多的与外部世界交互的能力。
-
-
-智能体基础设施层 (Agent-level Infrastructure)
-
-含有各种智能体，比如：浏览器使用智能体、深度研究智能体。
-这一层原生支持异步执行与实时控制。
-
-
-多智能体协作层 (Multi-Agent Cooperation)
-
-MsgHub:是消息中心，负责智能体间的消息路由和状态管理。
-Pipeline：这是工作流，负责编排各智能体的工作流程。
-
-
-开发与部署层 (Deployment &amp; Development)
-
-这个就是给用户使用的地方了，可以提供生产级的运行环境，以及完整的可视化开发工具链。
-
-
-
-消息调用
-所用智能体的交互都能被抽象为消息的发送和接受，而不是函数调用。
-from agentscope.message import Msg# 消息的标准结构message = Msg(    name=&quot;Alice&quot;,           # 发送者名称    content=&quot;Hello, Bob!&quot;,  # 消息内容    role=&quot;user&quot;,           # 角色类型    metadata=&#123;             # 元数据信息        &quot;timestamp&quot;: &quot;2024-01-15T10:30:00Z&quot;,        &quot;message_type&quot;: &quot;text&quot;,        &quot;priority&quot;: &quot;normal&quot;    &#125;)
-
-很像那个QT中的回调函数的调用，即某个窗口被点击之后，这个窗口会发送消息，槽函数接收到消息之后就会执行。
-
-消息传递机制
-即智能体之间的信息传递全都是由MsgHub负责，它不仅负责消息的路由和分发，还集成了持久化和分布式通信等高级功能。
-
-可以将消息以多种方式传递给多个智能体，构建负责灵活的交互网络。
-所有消息自动保存到数据库（如 SQLite, MongoDB），确保了长期运行任务的状态可以被恢复。
-原生分布式支持: 这是 AgentScope 的标志性特性。智能体可以被部署在不同的进程或服务器上，MsgHub 会通过 RPC（远程过程调用）自动处理跨节点的通信，对开发者完全透明。
-
-优缺点
-
-
-对开发者的技术要求较高，需要理解异步编程、分布式通信等概念。
-
-
-AgentScope 更适合需要构建大规模、高可靠性的生产级多智能体系统，而对于快速原型开发或简单应用场景，选择更轻量级的框架可能更为合适。
-
-
-
-CAMEL
-这个跟之前得框架都不一样，这是想在最少人类得干预得情况下，让两个LLM通过角色扮演自主协作解决复杂任务。
-角色扮演
-一个任务通常有两个智能体协作完成。一个扮演“AI 用户” (AI User)，负责提出需求、下达指令和构思任务步骤；另一个则扮演“AI 助理” (AI Assistant)，负责根据指令执行具体操作和提供解决方案。
-引导性提示
-这是 CAMEL 最核心的技术，引导性提示发挥作用的地方。是为了让智能体在没有人类监督得情况下，始终待在自己的角色中。
-一般都是下面这样的结构：
-
-明确自身角色。
-告知协作者角色。
-定义共同目标。
-设定行为约束和沟通协议：指令会要求 AI 用户“一次只提出一个清晰、具体的步骤”，并要求 AI 助理“在完成上一步之前不要追问更多细节”，同时规定双方需在回复的末尾使用特定标志（如 &lt;SOLUTION&gt;）来标识任务的完成。
-
-优缺点
-
-CAMEL 最大的优势在于其&quot;轻架构、重提示&quot;的设计哲学。CAMEL 通过精心设计的初始提示就能实现高质量的智能体协作。
-但是太过依赖于提示词的质量了。
-调试太过复杂了。
-在大规模的智能体的实现上还是有问题的。
-
-
-LangGraph
-LangGraph 将智能体的执行流程建模为一种状态机（State Machine），并将其表示为有向图（Directed Graph）。
-在这种范式中，图的节点（Nodes）代表一个具体的计算步骤（如调用 LLM、执行工具），而边（Edges）则定义了从一个节点到另一个节点的跳转逻辑。
-这个有三个基本构成要素：
-
-
-全局状态（State）：整个图的执行过程都围绕一个共享的状态对象进行。所有的节点都能读取和更新这个中心状态。
-
-
-节点（Nodes）：每个节点都是一个接收当前状态作为输入、并返回一个更新后的状态作为输出的 Python 函数。节点是执行具体工作的单元。
-
-
-边（Edges）：边负责连接节点，定义工作流的方向。 LangGraph 最强大的功能在于条件边（Conditional Edges）。它通过一个函数来判断当前的状态，然后动态地决定下一步应该跳转到哪个节点。
-
-这正是实现循环和复杂逻辑分支的关键。
-
-
-
-
-记忆
-智能体能够记住之前发生的对话以及处理过的事情，对智能体的智能提升很大。
-
-因为，LLM目前在设计上是无状态的。用户的每次请求都是独立的，无关联的计算。
-以及LLM的知识并不是随时更新的，是静态有限的。知识完全来自其训练数据。
-
-智能体的记忆的实现是从人类记忆系统学习的。
-人类记忆是一个多层级的认知系统，它不仅能存储信息，还能根据重要性、时间和上下文对信息进行分类和整理。
-
-工作流程
-
-这是采用的与人类记忆系统相似的分层级分类别的记忆存储系统。
-这个记忆模块共有四种不同类型的记忆模块组成：
-
-工作记忆 (Working Memory)：短期记忆，是存储当前工作的上下文信息。会话结束后便会自动清理。
-情景记忆 (Episodic Memory)：负责长期存储具体的交互事件和智能体的学习经历。
-语义记忆 (Semantic Memory)：是存储一些抽象的知识，概念和规则。比如用户的偏好，以及长期遵守的指令或领域知识点。
-感知记忆 (Perceptual Memory)：该模块专门处理图像、音频等多模态信息，并支持跨模态检索。
-
-实现关键点
-这里需要学习到的是一个非常重要的架构知识：
-记忆系统的相关操作非常多。所以我们需要设计一个类来封装这些操作，然后对外只暴露几个接口。
-同时，不同的记忆有不同的处理以及不同的存储方式，在添加的时候，需要进行判断和路由。
-def execute(self, action: str, **kwargs) -&gt; str:    &quot;&quot;&quot;执行记忆操作    支持的操作：    - add: 添加记忆（支持4种类型: working/episodic/semantic/perceptual）    - search: 搜索记忆    - summary: 获取记忆摘要    - stats: 获取统计信息    - update: 更新记忆    - remove: 删除记忆    - forget: 遗忘记忆（多种策略）    - consolidate: 整合记忆（短期→长期）    - clear_all: 清空所有记忆    &quot;&quot;&quot;    if action == &quot;add&quot;:        return self._add_memory(**kwargs)    elif action == &quot;search&quot;:        return self._search_memory(**kwargs)    elif action == &quot;summary&quot;:        return self._get_summary(**kwargs)    # ... 其他操作
-添加记忆
-添加记忆需要的时候，需要注意几个关键点。
-一条记忆需要包含这个记忆从什么地方来的（会话ID管理，确保每个记忆都有明确的会话归属），多模态数据的智能处理（自动判断文件类型），上下文信息补充（每个记忆添加时间戳以及会话信息），同时还有重要性排序。
-因此，这里就天生包含了一个 路由分发的系统。
-查找记忆
-它需要在大量记忆中快速找到与查询最相关的内容。它涉及语义理解、相关性计算和结果排序等多个环节。
-这个部分与RAG的文档查找系统是匹配的喔。主要就是来进行一个句子的匹配。
-遗忘记忆
-遗忘机制是最具认知科学色彩的功能，它模拟人类大脑的选择性遗忘过程，支持三种策略：基于重要性（删除不重要的记忆）、基于时间（删除过时的记忆）和基于容量（当存储接近上限时删除最不重要的记忆）。
-这个功能的添加，会不会是防止一些不重要的记忆来污染记忆库。只保留一些重要的东西。
-固化记忆
-consolidate操作借鉴了神经科学中的记忆固化概念，模拟人类大脑将短期记忆转化为长期记忆的过程。默认设置是将重要性超过0.7的工作记忆转换为情景记忆，这个阈值确保只有真正重要的信息才会被长期保存。
-
-重复出现的记忆能否从工作记忆变为情景记忆？ 这个记忆除了我们手动添加以外，agent能够自动识别然后添加吗？
-
-四种记忆类型
-工作记忆
-工作记忆的设计重点在于快速访问和自动清理，这种设计确保了系统的响应速度和资源效率。
-工作记忆采用了纯内存存储方案，配合TTL（Time To Live）机制进行自动清理。这种设计的优势在于访问速度极快，但也意味着工作记忆的内容在系统重启后会丢失。
-
-
-__init__
-初始化工作记忆：设置容量上限、过期时间，并创建一个空列表 memories 存储记忆项（MemoryItem 对象）。
-
-
-add(memory_item)
-
-首先调用 _expire_old_memories() 删除过期的记忆（基于时间戳）。
-如果当前记忆数量超过容量，则调用 _remove_lowest_priority_memory() 移除优先级最低的记忆（具体策略代码未展示，通常是基于重要性或 LRU 等）。
-最后将新的记忆项追加到列表中。
-
-
-
-retrieve(query, limit=5)
-
-
-先执行过期清理。
-
-
-混合评分：对每条记忆计算一个综合分数，并按分数降序返回前 limit 条。评分公式为：
-(相似度×时间衰减)×(0.8+重要性×0.4)(相似度 × 时间衰减) × (0.8 + 重要性 × 0.4)
-(相似度×时间衰减)×(0.8+重要性×0.4)
-
-base_relevance：若 TF-IDF 检索有结果，则 0.7 × vector_score + 0.3 × keyword_score；否则直接用 keyword_score。
-time_decay：基于记忆时间戳的衰减系数（越新的记忆分数越高）。
-importance_weight：由记忆的 importance 属性决定（重要性越高权重越大）。
-
-
-
-最后排序并返回前 limit 个结果。
-
-
-
-
-容量有限，并且还有根据存在时间进行清理。纯内存存储，具有极高的访问速度。检索方式就是 TF-IDF向量化 + 关键词匹配
-
-TF-IDF 向量化本质上是词袋模型（Bag of Words）的一种扩展或加权形式。
-
-
-情景记忆
-情景记忆负责存储具体的事件和经历，它的设计重点在于保持事件的完整性和时间序列关系。
-情景记忆采用了SQLite+Qdrant的混合存储方案，SQLite负责结构化数据的存储和复杂查询，Qdrant负责高效的向量检索。
-
-以事件（Episode）为单位，将完整的情景上下文（时间、会话、属性）存入关系库，同时将内容向量化存入向量库，检索时先用结构化条件缩小范围，再用向量相似度排序，最后用“语义+时间+重要性”加权打分。
-
-
-__init__(config: MemoryConfig)
-
-初始化 SQLite 文档存储（SQLiteDocumentStore）——用于存储情景的元数据、内容、时间戳等结构化字段。
-初始化 Qdrant 向量存储（QdrantVectorStore）——用于存储内容的向量表示，支持语义相似度检索。
-创建嵌入模型（embedder），将文本转为向量。
-初始化空的会话索引字典 sessions。
-
-2. add(memory_item: MemoryItem) -&gt; str
-
-根据传入的 MemoryItem 构建一个 Episode 对象，包含：
-
-episode_id：唯一标识（与 MemoryItem.id 相同）
-session_id：从 metadata 中提取（默认为 &quot;default&quot;）
-timestamp：时间戳
-content：内容文本
-context：其他元数据（如重要性、标签等）
-
-
-更新会话索引：如果该 session_id 尚未出现在 sessions 中，则创建新列表；然后将当前 episode_id 追加进去。
-持久化存储：调用 _persist_episode(episode)（未展示完整代码，但推测会将结构化数据写入 SQLite，同时将向量数据写入 Qdrant）。
-返回记忆项的 ID。
-
-3. retrieve(query: str, limit: int = 5, **kwargs) -&gt; List[MemoryItem]
-采用两阶段检索 + 综合评分：
-
-第一阶段：结构化预过滤
-调用 _structured_filter(**kwargs)，根据传入的过滤条件（如 session_id、时间范围、重要性阈值等）从 SQLite 中筛选出符合条件的候选 ID 集合 candidate_ids。
-第二阶段：向量语义检索
-调用 _vector_search(query, limit * 5, kwargs.get(&quot;user_id&quot;))，将查询文本向量化，在 Qdrant 中执行 ANN（近似最近邻）搜索，返回 limit * 5 个最相似的命中结果（hits），每个 hit 包含向量相似度得分和元数据。
-第三阶段：综合评分与排序
-遍历每个 hit：
-
-检查该命中是否应包含（_should_include），通常基于 candidate_ids 交集以及 kwargs 中的额外限制。
-调用 _calculate_episode_score(hit) 计算最终得分。
-将得分和构造出的 MemoryItem 存入 results 列表。
-
-
-按得分降序排序，取前 limit 条返回。
-
-4. _calculate_episode_score(hit) -&gt; float
-评分公式（体现情景记忆的特点）：
-base_relevance=(vec_score×0.8)+(recency_score×0.2)
-
-vec_score：向量相似度（0~1），占 80% 权重，强调语义相关性。
-recency_score：时间近因性（越新越高），占 20% 权重，体现情景记忆对“近期经历”的偏好。
-
-然后乘以重要性权重：
-importance_weight=0.8+(importance×0.4)
-
-importance 范围通常为 [0, 1]，因此权重范围在 [0.8, 1.2] 之间，使重要事件得分更高。
-
-最终得分 = base_relevance * importance_weight。
-
-SQLite  与  Qdrant  中的记忆都是按照ID进行对应的。会先通过结构查询在结构化数据库中查询，然后再返回的结果中，再向量数据库中计算相似度。返回前50个。
-
-语义记忆
-语义记忆是记忆系统中最复杂的部分，它负责存储抽象的概念、规则和知识。语义记忆的设计重点在于知识的结构化表示和智能推理能力。
-
-语义记忆负责存储抽象的、去语境化的通用知识（例如“巴黎是法国首都”、“Python是一种编程语言”）
-
-语义记忆采用了Neo4j图数据库和Qdrant向量数据库的混合架构，这种设计让系统既能进行快速的语义检索，又能利用知识图谱进行复杂的关系推理。
-
-Qdrant（向量库）：负责“模糊感知”。将文本转化为向量，通过语义相似度找到“听起来像什么”的内容。
-Neo4j（图库）：负责“逻辑推理”。存储实体（节点）和关系（边），支持多跳查询（例如“A的朋友的同事是谁”）。
-协同逻辑：向量库负责从海量数据中快速“捞”出候选集，图库负责在候选集上进行精确的关系匹配和推理。
-
-添加流程
-先将记忆内容转化成向量，存入Qdrant。在存入的时候，会使用NLP从记忆中提取实体以及关系。然后，使用Neo4J来存储实体以及关系。
-在存入 Qdrant 的时候，每一个向量的元数据会包含这个向量中包含的 实体。使得向量点对应了那些图节点。
-检索流程
-采用双路并行召回的方式
-
-向量检索（语义理解）：将查询向量化，在 Qdrant 中找出语义最相似的 limit * 2 条记忆。
-图检索（关系推理）：利用查询中的关键词或实体，在 Neo4j 中进行图遍历，找出相关联的 limit * 2 条记忆（例如查询“苹果公司”，图检索可能还会返回“乔布斯”）。
-
-评分算法
-这个评分算法也很巧妙：
-最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)
-最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)
-可以看到这个向量得分权重与图权重差比很大。
-语义记忆以语义理解为主。如果一条记忆与查询在字面/语义上高度匹配（向量分高），它就是首要结果。然后，图搜索的结果只是一个辅助，用来发现那些字面不匹配但是逻辑相关的隐藏知识。
-
-这里的向量得分是通过计算语义相似度，然后图得分一般是通过 图拓扑距离以及Neo4J全文索引来计算相似度
-
-
-感知记忆
-感知记忆支持文本、图像、音频等多种模态的数据存储和检索。它采用了模态分离的存储策略，为不同模态的数据创建独立的向量集合
-即将不同的模态的数据存储起来，使得这个Agent具有了多模态的搜索能力。
-文本编码使用 embedding模型。 图像编码使用 clip模型。 视频编码使用的 clap模型。
-并且这三个模型的分数据库存储的。因为，转换之后的向量维度会不一样。
-并且这个感知记忆还有一个指数衰减模型（模拟人类遗忘曲线）。
-
-recency_score = exp(-0.1 * age_hours / 24)
-物理意义：当信息存入 24 小时内，age_hours/24 接近 0，得分接近 1.0；当存入 7 天（168 小时） 时，age_hours/24 = 7，得分约等于 exp(-0.7) ≈ 0.5；随着时间拉长，分数无限逼近 0.1（代码设置了最低保底 0.1）。
-保底分 0.1 确保了即使是非常久远的记忆，只要它的向量相似度极高（比如 1.0），依然能获得 1.0 * 0.8 + 0.1 * 0.2 = 0.82 的高分。这让系统既有“喜新”的倾向，又永远不会彻底“忘旧”。
-
-同模态搜索（文本到文本）
-在搜索的时候，会根据查询的模态去到相应的数据库中进行查询。
-跨模态搜索（文本到视频，文本到图像）
-在搜索的时候，文本编码器将文本编码到向量。然后这个向量再到相应的模态数据库中间进行查询。
-
-这些语义相近的，不同模态的数据在向量空间中都是相近的。
-
-评分计算
-(向量相似度×0.8+时间近因性×0.2)×(0.8+重要性×0.4)(向量相似度 × 0.8 + 时间近因性 × 0.2) × (0.8 + 重要性 × 0.4)
-(向量相似度×0.8+时间近因性×0.2)×(0.8+重要性×0.4)
-上面的时间近因性就是模拟的人类遗忘曲线。
-重要性权重的“钳制”设计（0.8 ~ 1.2）：
-代码没有将重要性直接乘进去（如 importance * 2），而是使用 0.8 + (importance * 0.4)。这使得重要性得分被钳制在 [0.8, 1.2] 的极小范围内。
-
-为什么要钳制？防止“高重要性”的记忆因为权重过大，淹没掉真正的语义相关性。它保证了无论一条记忆多么重要，只要语义不相关，它绝不会排到语义强相关的前面去。这是一种稳健性设计，确保检索质量的首位永远是“相关性”，其次才是“重要性”。
-
-
-上下文工程
-
-技术发展的太快太快了。真的一切都有可能的。
-
-所谓“上下文”，是指在对大语言模型（LLM）进行采样时所包含的那组 tokens。手头的工程问题，是在 LLM 的固有约束之下，优化这些 tokens 的效用，以便稳定地得到预期结果。
-上下文腐蚀（context rot）——随着上下文窗口中的 tokens 增加，模型从上下文中准确回忆信息的能力反而下降。
-这种稀缺并非偶然，而是源自 LLM 的架构约束。Transformer 让每个 token 能够与上下文中的所有 token 建立关联，理论上形成 (n^2) 级别的两两注意力关系。随着上下文长度增长，模型对这些两两关系的建模能力会被“拉薄”，从而自然地产生“上下文规模”与“注意力集中度”的张力。
-
-即上下文过长 会降低模型对每个token的注意力。
-
-LLM的本质就是抽奖，但是我们可以通过上下文用尽可能少、但高信号密度的 tokens，最大化获得期望结果的概率。
-在实践中，我们通常会把这些组件分为 系统提示词  工具   示例。
-
-面向长时程的上下文工程
-长时程任务要求智能体在超出上下文窗口的长序列行动中，仍能保持连贯性、上下文一致与目标导向。例如大型代码库迁移、跨数小时的系统性研究。指望无限增大上下文窗口并不能根治“上下文污染”与相关性退化的问题，因此需要直接面向这些约束的工程手段：压缩整合（Compaction）、结构化笔记（Structured note-taking）与子代理架构（Sub-agent architectures）。
-压缩整合（Compaction）
-
-定义：当对话接近上下文上限时，对其进行高保真总结，并用该摘要重启一个新的上下文窗口，以维持长程连贯性。
-实践：让模型压缩并保留架构性决策、未解决缺陷、实现细节，丢弃重复的工具输出与噪声；新窗口携带压缩摘要 + 最近少量高相关工件（如“最近访问的若干文件”）。
-
-结构化笔记（Structured note-taking）
-
-
-定义：也称“智能体记忆”。智能体以固定频率将关键信息写入上下文外的持久化存储，在后续阶段按需拉回。
-
-
-在非编码场景中同样有效（如长期策略性任务、游戏/仿真中的目标管理与统计计数）。结合第八章的 MemoryTool，可轻松实现文件式/向量式的外部记忆并在运行时检索。
-
-这种或许就是外置记忆库。
-
-
-
-子代理架构（Sub-agent architectures）
-
-思想：由主代理负责高层规划与综合，多个专长子代理在“干净的上下文窗口”中各自深挖、调用工具并探索，最后仅回传凝练摘要（常见 1,000–2,000 tokens）。
-好处：实现关注点分离。庞杂的搜索上下文留在子代理内部，主代理专注于整合与推理；适合需要并行探索的复杂研究/分析任务。
-
-
-这个就像是Claude code使用的多agent模型一样的，就是比较烧token。只要有报销的话，token也不会有什么啦。
-
-接下来介绍几个组件吧，主要是ContextBuilder （上下文管理系统）NoteTool （短程笔记）TerminalTool（即时终端文件探索）
-ContextBuilder
-将&quot;获取(Gather)- 选择(Select)- 结构化(Structure)- 压缩(Compress)&quot;抽象为可复用流水线，减少在 Agent 实现中的重复模板代码。
-这种统一的接口设计让开发者无需在每个 Agent 中重复编写上下文管理逻辑。
-
-将记忆提取，组装，拼接压缩的一系列操作给放在一起，并黑盒化。对于agent来说就是一些接口。
-
-NoteTool笔记
-这种是对于一些需要结构化追踪的记忆，比如在执行大型项目重构的过程中需要存储长时间的记忆。Agent会通过这个来记录结构化的笔记。
-笔记使用md和yaml格式，适合使用git控制。
-md文件是存储的记忆或者工作进度的详细内容，而yaml是存储的摘要。在检索的适合可以只看yaml。
-这个工具的话，拥有几个核心操作组成一个完整的生命周期。
-创建笔记，读取笔记，更新笔记，搜索笔记，列出笔记，笔记摘要，删除笔记。
-TerminalTool工具
-在许多实际场景中，智能体需要即时访问和探索文件系统——查看日志文件、分析代码库结构、检索配置文件等。
-TerminalTool 为智能体提供了安全的命令行执行能力，支持常用的文件系统和文本处理命令，同时通过多层安全机制确保系统安全。
-会先设定命令白名单。然后就是设定工作目录。设定时间限制，最后就是输出大小控制。来保证agent不会乱执行命令。
-然后这个工具有两个核心的。命令执行。目录导航。
-
-通信协议
-MCP（Model Context Protocol）用于智能体与工具的标准化通信，A2A（Agent-to-Agent Protocol）用于智能体间的点对点协作，ANP（Agent Network Protocol）用于构建大规模智能体网络。
-MCP
-
-一文搞懂 MCP：从入门到实战（含本地项目 MCP Server 示例）-CSDN博客
-
-MCP（Model Context Protocol）由 Anthropic 团队提出[1]，其核心设计理念是标准化智能体与外部工具/资源的通信方式。
-
-MCP 统一了智能体与外部工具的交互方式。
-
-MCP 的设计哲学是&quot;上下文共享&quot;。它不仅仅是一个 RPC（远程过程调用）协议，更重要的是它允许智能体和工具之间共享丰富的上下文信息。
-MCP架构
-
-MCP 协议采用 Host、Client、Servers 三层架构设计。
-
-
-Host层
-这一层就是Agent，负责接收用户提问并与 Claude 模型交互。Host 是用户直接交互的界面，它管理整个对话流程。
-
-
-Client层
-Host有需要就与Client提出请求，Client 负责与适当的 MCP Server 建立连接，发送请求并接收响应。
-
-这里Client就相当于一个路由器了，可以将Host的不同请求分发给不同的服务器。
-
-
-
-Server（服务器层）
-这个有很多喔，每个不同的服务器就代表着不同的功能。
-
-
-MCP核心能力
-
-这三种能力的区别在于：Tools 是主动的（执行操作），Resources 是被动的（提供数据），Prompts 是指导性的（提供模板）。
-
-所以MCP其实是一个协议，会有一个MCP服务器运行在远端。但是这样AI获得的信息不就是MCP给的了嘛？
-
-工作流程
-
-
-工具发现阶段：MCP Client 连接到 Server 后，首先调用list_tools()获取所有可用工具的描述信息（包括工具名称、功能说明、参数定义）
-
-
-上下文构建：Client 将工具列表转换为 LLM 能理解的格式，添加到系统提示词中。例如：
-你可以使用以下工具：- read_file(path: str): 读取指定路径的文件内容- search_code(query: str, language: str): 在代码库中搜索Copy to clipboardErrorCopied
-
-
-模型推理：LLM 分析用户问题和可用工具，决定是否需要调用工具以及调用哪个工具。这个决策基于工具的描述和当前对话上下文
-
-
-工具执行：如果 LLM 决定使用工具，Client 通过 MCP Server 执行所选工具，获取结果
-
-
-结果整合：工具执行结果被送回给 LLM，LLM 结合结果生成最终回答。
-
-
-
-跟Function Call很像啊这个。
-
-
-Function Calling 与 MCP 并非竞争关系，而是相辅相成的。
-Function Calling 是大语言模型的一项核心能力，它体现了模型内在的智能，使模型能够理解何时需要调用函数，并精准生成相应的调用参数。
-相对地，MCP 则扮演着基础设施协议的角色，它在工程层面解决了工具与模型如何连接的问题，通过标准化的方式来描述和调用工具。
-
-MCP传输方式
-MCP 协议的一个重要特性是传输层无关性（Transport Agnostic）。这意味着 MCP 协议本身不依赖于特定的传输方式，可以在不同的通信通道上运行。
-
-from hello_agents.tools import MCPTool# 1. Memory Transport - 内存传输（用于测试）# 不指定任何参数，使用内置演示服务器mcp_tool = MCPTool()# 2. Stdio Transport - 标准输入输出传输（本地开发）# 使用命令列表启动本地服务器mcp_tool = MCPTool(server_command=[&quot;python&quot;, &quot;examples/mcp_example_server.py&quot;])# 3. Stdio Transport with Args - 带参数的命令传输# 可以传递额外参数mcp_tool = MCPTool(server_command=[&quot;python&quot;, &quot;examples/mcp_example_server.py&quot;, &quot;--debug&quot;])# 4. Stdio Transport - 社区服务器（npx方式）# 使用npx启动社区MCP服务器mcp_tool = MCPTool(server_command=[&quot;npx&quot;, &quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;.&quot;])# 5. HTTP/SSE/StreamableHTTP Transport# 注意：MCPTool主要用于Stdio和Memory传输# 对于HTTP/SSE等远程传输，建议直接使用MCPClient
-
-这个是可以在自己本地运行一个服务器，然后也可以在云端使用别人开发好的MCP服务器。
-
-常用服务器
-
-
-
-]]></content>
-      <categories>
-        <category>Agent 与 RAG</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>LoRA</title>
-    <url>/notes/lora/</url>
-    <content><![CDATA[LoRA 无悔 - Thinking Machines Lab --- LoRA Without Regret - Thinking Machines Lab
-]]></content>
-      <categories>
-        <category>模型训练</category>
-      </categories>
   </entry>
   <entry>
     <title>Hello LangChain / LangGraph</title>
@@ -2597,6 +1966,61 @@ interrupt_after：在节点执行之后中断，等待人工确认结果后，�
 ]]></content>
       <categories>
         <category>Agent 与 RAG</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>mHC</title>
+    <url>/notes/mhc/</url>
+    <content><![CDATA[
+DeepSeek最新论文，Manifold-Constrained Hyper-Connections（mHC）核心思想解读 - 知乎
+学习DSA  CSA  HCA 的时候看到的一个眼熟的技术。专门学习了解一下。
+
+
+左边的是 传统的残差网络。核心公式是：
+xl+1=xl+f(xl,wl)x_{l+1} = x_{l}+f(x_l,w_l)
+xl+1​=xl​+f(xl​,wl​)
+该设计的革命性在于恒等映射（identity mapping） 特性——浅层特征可无修改地直接传递至深层。
+直接解决了深层网络会出现梯度消失和爆炸的问题。
+
+Hyper-Connections（HC）
+传统的残差连接都是只有一条路径，路径十分单一。学习空间也比较有限。因此，在残差路径中将残差流进行了拓宽。原本只有一个D维的，现在拓宽成了多个的残差流。公式如下：
+xl+1=Hlresxl+Hlpost⊤F(Hlprexl,Wl)x_{l+1} = \mathcal{H}_l^{\mathrm{res}} x_l + \mathcal{H}_l^{\mathrm{post}\top} \mathcal{F}\big(\mathcal{H}_l^{\mathrm{pre}} x_l, \mathcal{W}_l\big)
+xl+1​=Hlres​xl​+Hlpost⊤​F(Hlpre​xl​,Wl​)
+
+HresH_{res}Hres​​实现了多流残差内部的特征混合，增强路径多样性；
+HpreH_{pre}Hpre​ 将n个残差流的特征聚合为单层 Transformer的输入维度CCC。
+HpostH_{post}Hpost​ 将单层输出映射回n个残差流，维持多流结构。
+
+HC 不需要增加 Attention 和 FFN 等主要计算单元的计算规模，就能通过扩展残差流数量、增加流间连接和信息交互方式，提高 Transformer 的信息传递拓扑复杂度，从而探索多流残差结构带来的性能收益。
+但是缺点也很明显。
+
+
+恒等性被无约束矩阵给破坏了，导致学习不在稳定了。
+
+deepSeek 在 mHC 论文中指出，HC 的残差映射缺少约束，多个映射矩阵连续相乘时，可能导致信号放大或衰减，限制其在大规模模型中的扩展。
+
+
+
+多流特征的矩阵增加了大量的内存I/O开销，降低了效率。
+HC的总I/O成本为(8n+2)C+2n2+4n(8n+2)C+2n^2+4n(8n+2)C+2n2+4n，而标准残差连接仅为3C3C3C。
+
+在现代GPU中，内存带宽是主要瓶颈（&quot;内存墙&quot;问题），过高的I/O成本会显著降低训练吞吐量
+
+
+
+
+mHC
+HC破坏了这个恒等性，mHC通过给矩阵添加数学约束：让特征混合矩阵Hlres\mathcal{H}_l^{\mathrm{res}}Hlres​成为一个双随机矩阵。
+解决恒等映射
+
+解决系统级开销
+
+
+感觉这些是关于Infra的一些东西啊，还是比较难得哈。
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
       </categories>
   </entry>
   <entry>
@@ -3648,58 +3072,634 @@ Phoenix
       </categories>
   </entry>
   <entry>
-    <title>mHC</title>
-    <url>/notes/mhc/</url>
-    <content><![CDATA[
-DeepSeek最新论文，Manifold-Constrained Hyper-Connections（mHC）核心思想解读 - 知乎
-学习DSA  CSA  HCA 的时候看到的一个眼熟的技术。专门学习了解一下。
+    <title>LoRA</title>
+    <url>/notes/lora/</url>
+    <content><![CDATA[LoRA 无悔 - Thinking Machines Lab --- LoRA Without Regret - Thinking Machines Lab
+]]></content>
+      <categories>
+        <category>模型训练</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>Hello-Agents 学习笔记</title>
+    <url>/notes/hello-agents/</url>
+    <content><![CDATA[Agents
+
+这是学习Agents的第一站。之前那个hello LLM不太适合我，搞大模型算法开发，能轮到我嘛。
+参考资料：Hello-Agents
+
+基础概念
+智能体是能够通过传感器来感知自己所处环境，并自主通过执行器来做出行动以达成特定目标的实体。
+符号主义AI：以显式符号与逻辑规则为核心，将知识整理为规则库、知识图谱，通过逻辑推理实现智能，决策透明可解释，但高度依赖人工构建规则，存在知识获取瓶颈，面对复杂现实场景易失效。
+亚符号主义AI：以神经网络的隐式统计模式为核心，知识分布存储于网络参数中，从海量数据自主学习，擅长图像、声音等非结构化数据的模式识别，鲁棒性强，但决策过程为黑箱、可解释性差，逻辑推理薄弱且易产生事实幻觉。
+神经符号AI：融合前两者优势的混合范式，对应人类 “快直觉 + 慢理性” 的双系统思维，既保留神经网络的数据学习与感知能力，又具备符号系统的逻辑推理、可解释性
+Agent的任务环境是使用PEAS模型定义的，包括：性能度量（在预算和时间内，最大化用户满意度和行程合理性），环境，执行器，传感器。
+Agent的运行机制主要是一个循环，这个循环包括了感知，规划，工具选择，行动。行动不是循环的终点，行动会让任务环境变化，继续下一个循环，向目标前进。这就是Thought-Action-Observation范式。
+Agent的驱动是由LLM来完成的，需要明确的交互协议来规范LLM与环境的信息交换。这个协议就是规定智能体的每次输出必须按照一定的结构化定义。
+
+LLM是大脑。它来使用工具，达成目标。
+
+传感器得到的信息，也必须被我们处理之后再去给LLM。
+智能体的交互模式有单智能体循环，多智能体协作，高级控制流架构。
+工作流与Agent的差异：
+
+工作流：是传统的自动化范式，对一系列任务或步骤进行预先定义的、结构化的编排。它本质上是一个精确的、静态的流程图。
+Agent：是具备自主性的、以目标为导向的系统。它不仅仅是执行预设指令，而是能够在一定程度上理解环境、进行推理、制定计划，并动态地采取行动以达成最终目标。
+
+涌现是由明斯基提出的理论中的词，指的是复杂的、有目的性的智能行为，并非由某个高级智能体预先规划，而是从大量简单的底层智能体之间的局部交互中自发产生的。
+缩放法则 揭示了模型性能与模型参数量、训练数据量以及计算资源之间存在着可预测的幂律关系。为了达到最优的模型性能，模型参数数量和训练数据量之间存在一个最优配比。
+模型幻觉： 即模型生成了与事实并不相符的信息，过度自信地编造了信息。原因有：数据集中有错误，矛盾的信息。模型缺失事实核查模块。在逻辑链条中错误。
+
+解决方法： 引入高质量的数据清洗，引入事实性知识以及强化学习。探索新的模型架构，使模型能够表达其对生成内容的不确定性。检索增强生成（RAG），多步推理与验证，引入外部工具。
 
 
-左边的是 传统的残差网络。核心公式是：
-xl+1=xl+f(xl,wl)x_{l+1} = x_{l}+f(x_l,w_l)
-xl+1​=xl​+f(xl​,wl​)
-该设计的革命性在于恒等映射（identity mapping） 特性——浅层特征可无修改地直接传递至深层。
-直接解决了深层网络会出现梯度消失和爆炸的问题。
+大模型概念
+N-gram：是根据马尔科夫链计算一个词出现的概率，一个词的出现概率只与它前面有限的n-1个词有关。但是，数据稀疏性（从未在语料库中出现的词语的概率为0），泛化能力差（模型无法理解词与词之间的语义相似性）。
+神经网络：通过神经网络来学习词向量之间的关系，解决了泛化问题。同时，使用RNN以及LSTM来解决网络的记忆问题。
+Transfoemer：使用自注意力机制解决了RNN无法进行大规模并行训练的问题。由编码器与解码器组成。
+Decoder-Only： 只有解码器。同时，使用了掩码自注意力机制，将一个初始文本给大模型，大模型在后面续写一个词，然后再将续写的词加在输入文本末尾形成新的词形成新输入，然后重复这个过程。
 
-Hyper-Connections（HC）
-传统的残差连接都是只有一条路径，路径十分单一。学习空间也比较有限。因此，在残差路径中将残差流进行了拓宽。原本只有一个D维的，现在拓宽成了多个的残差流。公式如下：
-xl+1=Hlresxl+Hlpost⊤F(Hlprexl,Wl)x_{l+1} = \mathcal{H}_l^{\mathrm{res}} x_l + \mathcal{H}_l^{\mathrm{post}\top} \mathcal{F}\big(\mathcal{H}_l^{\mathrm{pre}} x_l, \mathcal{W}_l\big)
-xl+1​=Hlres​xl​+Hlpost⊤​F(Hlpre​xl​,Wl​)
-
-HresH_{res}Hres​​实现了多流残差内部的特征混合，增强路径多样性；
-HpreH_{pre}Hpre​ 将n个残差流的特征聚合为单层 Transformer的输入维度CCC。
-HpostH_{post}Hpost​ 将单层输出映射回n个残差流，维持多流结构。
-
-HC 不需要增加 Attention 和 FFN 等主要计算单元的计算规模，就能通过扩展残差流数量、增加流间连接和信息交互方式，提高 Transformer 的信息传递拓扑复杂度，从而探索多流残差结构带来的性能收益。
-但是缺点也很明显。
+提示工程
+使用研究如何设计出精准的提示，从而引导模型产生我们期待输出的回复。
 
 
-恒等性被无约束矩阵给破坏了，导致学习不在稳定了。
+模型采样参数
 
-deepSeek 在 mHC 论文中指出，HC 的残差映射缺少约束，多个映射矩阵连续相乘时，可能导致信号放大或衰减，限制其在大规模模型中的扩展。
+Temperature：温度使控制模型输出随机性以及确定性的参数，主要是向softmax中引入温度系数。T变小时，高概率权重变大，文本内容更保守和重复率高。T变大时，分布平坦，生成更多样性单可能出现不连贯的内容。T&lt;0.3: 严谨生成：事实性任务： 0.3&lt;T&lt;0.7:日常对话，常规创作。0.7&lt;T&lt;2：输出创新发散：创意性任务。
+Top-K： 其原理将所有的token按概率从高到底排序，取前K个候选词，并将前K个的概率进行”归一化“。
+Top-P：将所有的token进行排序，然后从第一个进行排序，累加概率直到达到或者超过阈值P。
 
 
 
-多流特征的矩阵增加了大量的内存I/O开销，降低了效率。
-HC的总I/O成本为(8n+2)C+2n2+4n(8n+2)C+2n^2+4n(8n+2)C+2n2+4n，而标准残差连接仅为3C3C3C。
-
-在现代GPU中，内存带宽是主要瓶颈（&quot;内存墙&quot;问题），过高的I/O成本会显著降低训练吞吐量
+零样本、单样本与少样本提示
+就是在给大模型任务的时候，给不给大模型示例（Exemplar）。
 
 
+指令调优
+使用大量的”指令-回答”格式的数据对预训练模型进行进一步的训练。经过这个训练之后，模型能够更好地理解并遵循用户的指令。
 
 
-mHC
-HC破坏了这个恒等性，mHC通过给矩阵添加数学约束：让特征混合矩阵Hlres\mathcal{H}_l^{\mathrm{res}}Hlres​成为一个双随机矩阵。
-解决恒等映射
-
-解决系统级开销
+基础提示技巧： 赋予模型一个特定的角色，可以引导它的回答风格，使其输出更符合特定场景的需求。
 
 
-感觉这些是关于Infra的一些东西啊，还是比较难得哈。
+思维链： 就是引导模型一步一步地思考，直接在提示中加入一句简单的引导语，如“请逐步思考”或“Let’s think step by step”。
+
+
+
+智能体构建
+
+我们使用python-dotenv 库用于安全地管理我们的 API 密钥。
+将key保存在同目录下的.env文化中。
+每次使用api_key = os.getenv(“SERPAPI_API_KEY”) ，需要
+from dotenv import load_dotenvload_dotenv() //加载进环境变量
+
+ReAct
+ReAct（Reason + Act）是一个经典的智能体范式。这个结构就是重复思考-&gt;行动-&gt;观察这个循环。
+
+工具构建
+工具就是LLM来与外部世界进行交互的一个手和脚。
+网页搜索工具
+SerpApi：Dashboard - SerpApi 。能够成结构地返回搜索结果。
+from serpapi import SerpApiClientdef search(query: str) -&gt; str:    &quot;&quot;&quot;    一个基于SerpApi的实战网页搜索引擎工具。    它会智能地解析搜索结果，优先返回直接答案或知识图谱信息。    &quot;&quot;&quot;    print(f&quot;🔍 正在执行 [SerpApi] 网页搜索: &#123;query&#125;&quot;)    try:        api_key = os.getenv(&quot;SERPAPI_API_KEY&quot;)        if not api_key:            return &quot;错误:SERPAPI_API_KEY 未在 .env 文件中配置。&quot;        params = &#123;            &quot;engine&quot;: &quot;google&quot;,            &quot;q&quot;: query,            &quot;api_key&quot;: api_key,            &quot;gl&quot;: &quot;cn&quot;,  # 国家代码            &quot;hl&quot;: &quot;zh-cn&quot;, # 语言代码        &#125;                client = SerpApiClient(params)        results = client.get_dict()                # 智能解析:优先寻找最直接的答案        if &quot;answer_box_list&quot; in results:            return &quot;\n&quot;.join(results[&quot;answer_box_list&quot;])        if &quot;answer_box&quot; in results and &quot;answer&quot; in results[&quot;answer_box&quot;]:            return results[&quot;answer_box&quot;][&quot;answer&quot;]        if &quot;knowledge_graph&quot; in results and &quot;description&quot; in results[&quot;knowledge_graph&quot;]:            return results[&quot;knowledge_graph&quot;][&quot;description&quot;]        if &quot;organic_results&quot; in results and results[&quot;organic_results&quot;]:            # 如果没有直接答案，则返回前三个有机结果的摘要            snippets = [                f&quot;[&#123;i+1&#125;] &#123;res.get(&#x27;title&#x27;, &#x27;&#x27;)&#125;\n&#123;res.get(&#x27;snippet&#x27;, &#x27;&#x27;)&#125;&quot;                for i, res in enumerate(results[&quot;organic_results&quot;][:3])            ]            return &quot;\n\n&quot;.join(snippets)                return f&quot;对不起，没有找到关于 &#x27;&#123;query&#125;&#x27; 的信息。&quot;    except Exception as e:        return f&quot;搜索时发生错误: &#123;e&#125;&quot;
+
+这个在语法方面没有多少难度，主要是通过基础的规则对API返回的结果进行解析。
+
+工具管理
+工具管理需要使用一个统一的管理器来注册和调度这些工具。
+from typing import Dict, Anyclass ToolExecutor:    &quot;&quot;&quot;    一个工具执行器，负责管理和执行工具。    &quot;&quot;&quot;    def __init__(self):        self.tools: Dict[str, Dict[str, Any]] = &#123;&#125;    def registerTool(self, name: str, description: str, func: callable):        &quot;&quot;&quot;        向工具箱中注册一个新工具。        &quot;&quot;&quot;        if name in self.tools:            print(f&quot;警告:工具 &#x27;&#123;name&#125;&#x27; 已存在，将被覆盖。&quot;)        self.tools[name] = &#123;&quot;description&quot;: description, &quot;func&quot;: func&#125;        print(f&quot;工具 &#x27;&#123;name&#125;&#x27; 已注册。&quot;)    def getTool(self, name: str) -&gt; callable:        &quot;&quot;&quot;        根据名称获取一个工具的执行函数。        &quot;&quot;&quot;        return self.tools.get(name, &#123;&#125;).get(&quot;func&quot;)    def getAvailableTools(self) -&gt; str:        &quot;&quot;&quot;        获取所有可用工具的格式化描述字符串。        &quot;&quot;&quot;        return &quot;\n&quot;.join([            f&quot;- &#123;name&#125;: &#123;info[&#x27;description&#x27;]&#125;&quot;             for name, info in self.tools.items()        ])
+这个注册器中，会有函数名，以及工具描述。
+而这些数据会被全部丢给大模型。 让大模型决定调用什么。
+ReAct智能体
+系统提示词设计
+这一步我认为就是给模型进行角色扮演，使得模型严格按照我们的规则进行输出。
+# ReAct 提示词模板REACT_PROMPT_TEMPLATE = &quot;&quot;&quot; 请注意，你是一个有能力调用外部工具的智能助手。可用工具如下:&#123;tools&#125;  #给其所有能够使用的工具请严格按照以下格式进行回应:Thought: 你的思考过程，用于分析问题、拆解任务和规划下一步行动。Action: 你决定采取的行动，必须是以下格式之一:- `&#123;&#123;tool_name&#125;&#125;[&#123;&#123;tool_input&#125;&#125;]`:调用一个可用工具。- `Finish[最终答案]`:当你认为已经获得最终答案时。- 当你收集到足够的信息，能够回答用户的最终问题时，你必须在Action:字段后使用 Finish[最终答案] 来输出最终答案。现在，请开始解决以下问题:Question: &#123;question&#125;  #这是我们的问题History: &#123;history&#125;	  #这是模型的上下文&quot;&quot;&quot;
+核心循环
+ReAct的核心就是一个思考-行动-观察的循环，直到任务完成或者达到最大步数限制。
+class ReActAgent:    def __init__(self, llm_client: HelloAgentsLLM, tool_executor: ToolExecutor, max_steps: int = 5):        self.llm_client = llm_client #大模型API调用类型        self.tool_executor = tool_executor	#工具类调用        self.max_steps = max_steps	#最大迭代次数        self.history = [] #存储上下文    def run(self, question: str):        &quot;&quot;&quot;        运行ReAct智能体来回答一个问题。        &quot;&quot;&quot;        self.history = [] # 每次运行时重置历史记录        current_step = 0        while current_step &lt; self.max_steps:            current_step += 1            print(f&quot;--- 第 &#123;current_step&#125; 步 ---&quot;)            # 1. 格式化提示词            tools_desc = self.tool_executor.getAvailableTools() #获取可得到的工具            history_str = &quot;\n&quot;.join(self.history)            prompt = REACT_PROMPT_TEMPLATE.format( #格式化替换提示模板中的变量                tools=tools_desc,                question=question,                history=history_str            )            # 2. 调用LLM进行思考            messages = [&#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt&#125;]            response_text = self.llm_client.think(messages=messages)                        if not response_text:                print(&quot;错误:LLM未能返回有效响应。&quot;)                break                             # 3. 解析LLM的输出                # 这里需要通过判断LLM的输出来判断其是否完成任务或者还需调用工具。            thought, action = self._parse_output(response_text)                        if thought:                print(f&quot;思考: &#123;thought&#125;&quot;)            if not action:                print(&quot;警告:未能解析出有效的Action，流程终止。&quot;)                break            # 4. 执行Action            if action.startswith(&quot;Finish&quot;):                # 如果是Finish指令，提取最终答案并结束                final_answer = re.match(r&quot;Finish\[(.*)\]&quot;, action).group(1)                print(f&quot;🎉 最终答案: &#123;final_answer&#125;&quot;)                return final_answer                        tool_name, tool_input = self._parse_action(action) #解析工具名，获得工具函数名            if not tool_name or not tool_input:                # ... 处理无效Action格式 ...                continue            print(f&quot;🎬 行动: &#123;tool_name&#125;[&#123;tool_input&#125;]&quot;)                        tool_function = self.tool_executor.getTool(tool_name) #获得工具函数地址            if not tool_function:                observation = f&quot;错误:未找到名为 &#x27;&#123;tool_name&#125;&#x27; 的工具。&quot;            else:                observation = tool_function(tool_input) # 调用真实工具             # (这段逻辑紧随工具调用之后，在 while 循环的末尾)            print(f&quot;👀 观察: &#123;observation&#125;&quot;)                        # 将本轮的Action和Observation添加到历史记录中            self.history.append(f&quot;Action: &#123;action&#125;&quot;)            self.history.append(f&quot;Observation: &#123;observation&#125;&quot;)        # 循环结束        print(&quot;已达到最大步数，流程终止。&quot;)        return None# (这些方法是 ReActAgent 类的一部分)    def _parse_output(self, text: str):        &quot;&quot;&quot;解析LLM的输出，提取Thought和Action。        &quot;&quot;&quot;        # Thought: 匹配到 Action: 或文本末尾        thought_match = re.search(r&quot;Thought:\s*(.*?)(?=\nAction:|$)&quot;, text, re.DOTALL)        # Action: 匹配到文本末尾        action_match = re.search(r&quot;Action:\s*(.*?)$&quot;, text, re.DOTALL)        thought = thought_match.group(1).strip() if thought_match else None        action = action_match.group(1).strip() if action_match else None        return thought, action    def _parse_action(self, action_text: str):        &quot;&quot;&quot;解析Action字符串，提取工具名称和输入。        &quot;&quot;&quot;        match = re.match(r&quot;(\w+)\[(.*)\]&quot;, action_text, re.DOTALL)        if match:            return match.group(1), match.group(2)        return None, Noneif __name__ == &#x27;__main__&#x27;:    # 1. 初始化工具执行器    toolExecutor = ToolExecutor()    # 2. 注册我们的实战搜索工具    search_description = &quot;一个网页搜索引擎。当你需要回答关于时事、事实以及在你的知识库中找不到的信息时，应使用此工具。&quot;    toolExecutor.registerTool(&quot;Search&quot;, search_description, search)    llmClient = HelloAgentsLLM()    test = ReActAgent(llmClient,toolExecutor)    test.run(&quot;GPU volatile 是什么？&quot;)
+LLM模型的智力程度直接影响了这个工具的好用与否。因为，如果模型并未按照规定的格式进行输出，则会导致工具调用失败。
+同时，在工具链进行调用的时候，能清楚地看见工具的输入每一轮会变化的，LLM会根据上一轮的输出来调整这一轮工具调用的输入。
+特点
+优点
+
+高可解释性：每次的工具调用，都会有思考链直观透明地看。
+动态规划与纠错能力：ReAct是走一步看一步的，会根据每个工具的输出结果，及时更改后续的思考和工具调用。
+工具协同：LLM 负责（规划和推理），工具负责解决具体问题，二者协同工作，突破了单一 LLM 在知识时效性、计算准确性等方面的固有局限。
+
+缺点
+
+LLM自身能力要求高。
+效率问题，每轮都要调用LLM。
+提示词脆弱，不同的提示词会导致LLM有不同的行为。
+局部最优解，步进式的决策模式意味着智能体缺乏一个全局的、长远的规划。
+
+
+Plan-and-Solve
+跟上面的步进式不一样，这是先规划好方向以及步骤，然后再进行执行的。
+
+这种会分成两部分，一个是规划器一个是执行器。
+规划器
+规划器来调用LLM生成严格的步骤，并且以设定好的格式输出。
+#提示词PLANNER_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一个顶级的AI规划专家。你的任务是将用户提出的复杂问题分解成一个由多个简单步骤组成的行动计划。请确保计划中的每个步骤都是一个独立的、可执行的子任务，并且严格按照逻辑顺序排列。你的输出必须是一个Python列表，其中每个元素都是一个描述子任务的字符串。问题: &#123;question&#125;请严格按照以下格式输出你的计划,```python与```作为前后缀是必要的:```python[&quot;步骤1&quot;, &quot;步骤2&quot;, &quot;步骤3&quot;, ...]```&quot;&quot;&quot;#规划器# 假定 llm_client.py 中的 HelloAgentsLLM 类已经定义好# from llm_client import HelloAgentsLLMclass Planner:    def __init__(self, llm_client):        self.llm_client = llm_client  #接入大模型    def plan(self, question: str) -&gt; list[str]:        &quot;&quot;&quot;        根据用户问题生成一个行动计划。        &quot;&quot;&quot;        prompt = PLANNER_PROMPT_TEMPLATE.format(question=question)  #根据问题格式化提示词                # 为了生成计划，我们构建一个简单的消息列表        messages = [&#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt&#125;] #格式化列表                print(&quot;--- 正在生成计划 ---&quot;)        # 使用流式输出来获取完整的计划        response_text = self.llm_client.think(messages=messages) or &quot;&quot;                print(f&quot;✅ 计划已生成:\n&#123;response_text&#125;&quot;)                # 解析LLM输出的列表字符串        try:            # 找到```python和```之间的内容            plan_str = response_text.split(&quot;```python&quot;)[1].split(&quot;```&quot;)[0].strip()            # 使用ast.literal_eval来安全地执行字符串，将其转换为Python列表            plan = ast.literal_eval(plan_str)            return plan if isinstance(plan, list) else []        except (ValueError, SyntaxError, IndexError) as e:            print(f&quot;❌ 解析计划时出错: &#123;e&#125;&quot;)            print(f&quot;原始响应: &#123;response_text&#125;&quot;)            return []        except Exception as e:            print(f&quot;❌ 解析计划时发生未知错误: &#123;e&#125;&quot;)            return []
+执行器
+也是使用提示词来与LLM进行交互来规范LLM的行为。使其按照给定的计划严格执行。
+EXECUTOR_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一位顶级的AI执行专家。你的任务是严格按照给定的计划，一步步地解决问题。你将收到原始问题、完整的计划、以及到目前为止已经完成的步骤和结果。请你专注于解决“当前步骤”，并仅输出该步骤的最终答案，不要输出任何额外的解释或对话。# 原始问题:&#123;question&#125;# 完整计划:&#123;plan&#125;# 历史步骤与结果:&#123;history&#125;# 当前步骤:&#123;current_step&#125;请仅输出针对“当前步骤”的回答:&quot;&quot;&quot;class Executor:    def __init__(self, llm_client):        self.llm_client = llm_client    def execute(self, question: str, plan: list[str]) -&gt; str:        &quot;&quot;&quot;        根据计划，逐步执行并解决问题。        &quot;&quot;&quot;        history = &quot;&quot; # 用于存储历史步骤和结果的字符串                print(&quot;\n--- 正在执行计划 ---&quot;)                for i, step in enumerate(plan):            print(f&quot;\n-&gt; 正在执行步骤 &#123;i+1&#125;/&#123;len(plan)&#125;: &#123;step&#125;&quot;)                        prompt = EXECUTOR_PROMPT_TEMPLATE.format(   #根据规划器规划的步骤来格式化提示词                question=question,                plan=plan,                history=history if history else &quot;无&quot;, # 如果是第一步，则历史为空                current_step=step               )                        messages = [&#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt&#125;]                        response_text = self.llm_client.think(messages=messages) or &quot;&quot;  #调用LLM                        # 更新历史记录，为下一步做准备            history += f&quot;步骤 &#123;i+1&#125;: &#123;step&#125;\n结果: &#123;response_text&#125;\n\n&quot;  #存储这一步骤的输出结果。                        print(f&quot;✅ 步骤 &#123;i+1&#125; 已完成，结果: &#123;response_text&#125;&quot;)        # 循环结束后，最后一步的响应就是最终答案        final_answer = response_text        return final_answer
+我们从提示词可以发现，每一个步骤的执行都会看到整个计划以及之前步骤执行的结果。
+智能体
+就是将规划器以及执行器整合在了一起，接收一个 LLM 客户端，初始化内部的规划器和执行器，并提供一个简单的 run 方法来启动整个流程。
+class PlanAndSolveAgent:    def __init__(self, llm_client):        &quot;&quot;&quot;        初始化智能体，同时创建规划器和执行器实例。        &quot;&quot;&quot;        self.llm_client = llm_client			#接入LLM        self.planner = Planner(self.llm_client)  #注册规划器        self.executor = Executor(self.llm_client)#注册执行器    def run(self, question: str):        &quot;&quot;&quot;        运行智能体的完整流程:先规划，后执行。        &quot;&quot;&quot;        print(f&quot;\n--- 开始处理问题 ---\n问题: &#123;question&#125;&quot;)                # 1. 调用规划器生成计划        plan = self.planner.plan(question)                # 检查计划是否成功生成        if not plan:            print(&quot;\n--- 任务终止 --- \n无法生成有效的行动计划。&quot;)            return        # 2. 调用执行器执行计划        final_answer = self.executor.execute(question, plan)                print(f&quot;\n--- 任务完成 ---\n最终答案: &#123;final_answer&#125;&quot;)
+
+Reflection
+这是事后检查的程序，其核心工作流程概括为一个简洁的三步循环：执行-&gt;反思-&gt;优化。
+
+执行：就是前面的ReAct和Plan-and-Solve尝试完成任务，生成一个初稿。
+反思：会调用一个大模型来扮演一个“评审员”的角色来审视第一步生成的初稿。
+优化：然后又会调用一个大模型，这个大模型会来根据反思得到的反馈以及初稿当成上下文进行一个修改。
+
+
+能为智能体提供一个内部纠错回路，同时将一次性的任务执行变成了持续优化的过程，这个记忆系统还是多模态的。
+
+记忆器
+这个类比较特殊，就是用来充当短期记忆存储器的，就是将每一次的反思和行动用列表的形式来存储。
+然后将这些列表进行序列化成完整的文本，以制作提示词。
+提示词
+上面提到的不同的行为阶段，有不同模型以不同的角色来进行操作。
+//初始执行提示词INITIAL_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一位资深的Python程序员。请根据以下要求，编写一个Python函数。你的代码必须包含完整的函数签名、文档字符串，并遵循PEP 8编码规范。要求: &#123;task&#125;请直接输出代码，不要包含任何额外的解释。&quot;&quot;&quot;//反思提示词 这是来用于对执行大模型输出的结果的一个分析以及修改。REFLECT_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一位极其严格的代码评审专家和资深算法工程师，对代码的性能有极致的要求。你的任务是审查以下Python代码，并专注于找出其在&lt;strong&gt;算法效率&lt;/strong&gt;上的主要瓶颈。# 原始任务:&#123;task&#125;# 待审查的代码:```python&#123;code&#125;```请分析该代码的时间复杂度，并思考是否存在一种&lt;strong&gt;算法上更优&lt;/strong&gt;的解决方案来显著提升性能。如果存在，请清晰地指出当前算法的不足，并提出具体的、可行的改进算法建议（例如，使用筛法替代试除法）。如果代码在算法层面已经达到最优，才能回答“无需改进”。请直接输出你的反馈，不要包含任何额外的解释。&quot;&quot;&quot;//这个就是优化提示词，是直接根据上面的反馈大模型的返回结果给出的结果对于代码进行优化。REFINE_PROMPT_TEMPLATE = &quot;&quot;&quot;你是一位资深的Python程序员。你正在根据一位代码评审专家的反馈来优化你的代码。# 原始任务:&#123;task&#125;# 你上一轮尝试的代码:&#123;last_code_attempt&#125;评审员的反馈：&#123;feedback&#125;请根据评审员的反馈，生成一个优化后的新版本代码。你的代码必须包含完整的函数签名、文档字符串，并遵循PEP 8编码规范。请直接输出优化后的代码，不要包含任何额外的解释。&quot;&quot;&quot;
+智能体封装
+就是将上面的动作进行一个组装，先进行一个初始化执行，然后在循环中进行反思，达到目标要求之后，最后返回最终结果。
+优缺点
+
+大模型调用太多了，一个任务一次循环就需要调用多次大模型。
+太慢了。要是每个模型的调用都需要时间的话，那么这个任务执行下来就需要很多时间。
+提示词太重要了。Reflection 的成功在很大程度上依赖于高质量、有针对性的提示词。为“执行”、“反思”、“优化”等不同阶段设计和调试有效的提示词，需要投入更多的开发精力。
+解决方案质量的跃迁:最大的收益在于，它能将一个“合格”的初始方案，迭代优化成一个“优秀”的最终方案。
+鲁棒性与可靠性增强:通过内部的自我纠错循环，智能体能够发现并修复初始方案中可能存在的逻辑漏洞。
+
+
+智能体框架
+前面我们自己手写的一次性脚本能很好地完成特定任务，但如果要用它们来构建多个、不同类型且逻辑复杂的智能体应用，很快就会遇到瓶颈。
+一个框架的本质，是提供一套经过验证的“规范”。它将所有智能体共有的、重复性的工作（如主循环、状态管理、工具调用、日志记录等）进行抽象和封装，让我们在构建新的智能体时，能够专注于其独特的业务逻辑，而非通用的底层实现。
+框架的价值注意体现在：
+
+提升代码复用率，能够基于 框架提供的标准组件快速搭建，从而避免重复劳动。
+实现核心组件的解耦和可拓展性。即将模型层，工具层，记忆层区分开。
+能够实现长时间地更好地状态管理。
+
+AutoGen
+这是将复杂的任务解决流程，映射为不同角色的智能体之间的一系列自动化对话。
+
+这也是我想实现的东西。
+
+核心架构
+
+
+core：是框架的底层基础，封装了与语言模型交互，消息传递等核心功能。
+AgentChat：是用来开发对话式智能体应用的高级接口。降低系统的耦合度。
+异步优先：在LLM调用等待的时候，可以执行处理其他任务，从而避免线程阻塞。
+核心智能体组件： AssistantAgent (助理智能体)：解决任务的LLM。UserProxyAgent (用户代理智能体)：替用户管理智能体的智能体。
+轮询群聊 (RoundRobinGroupChat)： 即一种明确的、顺序化的对话协调机制。即工作流程是明确的，能够轻易确定下来的就使用这种方式。
+
+优缺点
+
+将复杂的任务以不同的角色对话的方式来解耦变成简短的工作。显著降低了为复杂任务建模的门槛。开发者可以将更多精力聚焦于定义“谁（角色）”以及“做什么（职责）”，而非“如何做（流程控制）”。
+一个精心设计的智能体可以在不同项目中被复用，易于维护和扩展。
+调试起来会比较麻烦，会出现“对话式调试”的难题。
+
+
+AgentScope
+如果说 AutoGen 的设计哲学是&quot;以对话驱动协作&quot;，那么 AgentScope 则代表了另一种技术路径：工程化优先的多智能体平台。
+AgentScope 选择了组合式架构和消息驱动模式。这种设计不仅增强了系统的模块化程度，也为其出色的并发性能和分布式能力奠定了基础。
+核心架构
+
+
+基础组件层 (Foundational Components)
+
+Message：将文本和多模态的信息全部统一成了固定的消息格式。
+Memory：提供短期和长期的记忆管理。
+Model_API：封装各种LLM的调用。
+Tool：封装了很多的与外部世界交互的能力。
+
+
+智能体基础设施层 (Agent-level Infrastructure)
+
+含有各种智能体，比如：浏览器使用智能体、深度研究智能体。
+这一层原生支持异步执行与实时控制。
+
+
+多智能体协作层 (Multi-Agent Cooperation)
+
+MsgHub:是消息中心，负责智能体间的消息路由和状态管理。
+Pipeline：这是工作流，负责编排各智能体的工作流程。
+
+
+开发与部署层 (Deployment &amp; Development)
+
+这个就是给用户使用的地方了，可以提供生产级的运行环境，以及完整的可视化开发工具链。
+
+
+
+消息调用
+所用智能体的交互都能被抽象为消息的发送和接受，而不是函数调用。
+from agentscope.message import Msg# 消息的标准结构message = Msg(    name=&quot;Alice&quot;,           # 发送者名称    content=&quot;Hello, Bob!&quot;,  # 消息内容    role=&quot;user&quot;,           # 角色类型    metadata=&#123;             # 元数据信息        &quot;timestamp&quot;: &quot;2024-01-15T10:30:00Z&quot;,        &quot;message_type&quot;: &quot;text&quot;,        &quot;priority&quot;: &quot;normal&quot;    &#125;)
+
+很像那个QT中的回调函数的调用，即某个窗口被点击之后，这个窗口会发送消息，槽函数接收到消息之后就会执行。
+
+消息传递机制
+即智能体之间的信息传递全都是由MsgHub负责，它不仅负责消息的路由和分发，还集成了持久化和分布式通信等高级功能。
+
+可以将消息以多种方式传递给多个智能体，构建负责灵活的交互网络。
+所有消息自动保存到数据库（如 SQLite, MongoDB），确保了长期运行任务的状态可以被恢复。
+原生分布式支持: 这是 AgentScope 的标志性特性。智能体可以被部署在不同的进程或服务器上，MsgHub 会通过 RPC（远程过程调用）自动处理跨节点的通信，对开发者完全透明。
+
+优缺点
+
+
+对开发者的技术要求较高，需要理解异步编程、分布式通信等概念。
+
+
+AgentScope 更适合需要构建大规模、高可靠性的生产级多智能体系统，而对于快速原型开发或简单应用场景，选择更轻量级的框架可能更为合适。
+
+
+
+CAMEL
+这个跟之前得框架都不一样，这是想在最少人类得干预得情况下，让两个LLM通过角色扮演自主协作解决复杂任务。
+角色扮演
+一个任务通常有两个智能体协作完成。一个扮演“AI 用户” (AI User)，负责提出需求、下达指令和构思任务步骤；另一个则扮演“AI 助理” (AI Assistant)，负责根据指令执行具体操作和提供解决方案。
+引导性提示
+这是 CAMEL 最核心的技术，引导性提示发挥作用的地方。是为了让智能体在没有人类监督得情况下，始终待在自己的角色中。
+一般都是下面这样的结构：
+
+明确自身角色。
+告知协作者角色。
+定义共同目标。
+设定行为约束和沟通协议：指令会要求 AI 用户“一次只提出一个清晰、具体的步骤”，并要求 AI 助理“在完成上一步之前不要追问更多细节”，同时规定双方需在回复的末尾使用特定标志（如 &lt;SOLUTION&gt;）来标识任务的完成。
+
+优缺点
+
+CAMEL 最大的优势在于其&quot;轻架构、重提示&quot;的设计哲学。CAMEL 通过精心设计的初始提示就能实现高质量的智能体协作。
+但是太过依赖于提示词的质量了。
+调试太过复杂了。
+在大规模的智能体的实现上还是有问题的。
+
+
+LangGraph
+LangGraph 将智能体的执行流程建模为一种状态机（State Machine），并将其表示为有向图（Directed Graph）。
+在这种范式中，图的节点（Nodes）代表一个具体的计算步骤（如调用 LLM、执行工具），而边（Edges）则定义了从一个节点到另一个节点的跳转逻辑。
+这个有三个基本构成要素：
+
+
+全局状态（State）：整个图的执行过程都围绕一个共享的状态对象进行。所有的节点都能读取和更新这个中心状态。
+
+
+节点（Nodes）：每个节点都是一个接收当前状态作为输入、并返回一个更新后的状态作为输出的 Python 函数。节点是执行具体工作的单元。
+
+
+边（Edges）：边负责连接节点，定义工作流的方向。 LangGraph 最强大的功能在于条件边（Conditional Edges）。它通过一个函数来判断当前的状态，然后动态地决定下一步应该跳转到哪个节点。
+
+这正是实现循环和复杂逻辑分支的关键。
+
+
+
+
+记忆
+智能体能够记住之前发生的对话以及处理过的事情，对智能体的智能提升很大。
+
+因为，LLM目前在设计上是无状态的。用户的每次请求都是独立的，无关联的计算。
+以及LLM的知识并不是随时更新的，是静态有限的。知识完全来自其训练数据。
+
+智能体的记忆的实现是从人类记忆系统学习的。
+人类记忆是一个多层级的认知系统，它不仅能存储信息，还能根据重要性、时间和上下文对信息进行分类和整理。
+
+工作流程
+
+这是采用的与人类记忆系统相似的分层级分类别的记忆存储系统。
+这个记忆模块共有四种不同类型的记忆模块组成：
+
+工作记忆 (Working Memory)：短期记忆，是存储当前工作的上下文信息。会话结束后便会自动清理。
+情景记忆 (Episodic Memory)：负责长期存储具体的交互事件和智能体的学习经历。
+语义记忆 (Semantic Memory)：是存储一些抽象的知识，概念和规则。比如用户的偏好，以及长期遵守的指令或领域知识点。
+感知记忆 (Perceptual Memory)：该模块专门处理图像、音频等多模态信息，并支持跨模态检索。
+
+实现关键点
+这里需要学习到的是一个非常重要的架构知识：
+记忆系统的相关操作非常多。所以我们需要设计一个类来封装这些操作，然后对外只暴露几个接口。
+同时，不同的记忆有不同的处理以及不同的存储方式，在添加的时候，需要进行判断和路由。
+def execute(self, action: str, **kwargs) -&gt; str:    &quot;&quot;&quot;执行记忆操作    支持的操作：    - add: 添加记忆（支持4种类型: working/episodic/semantic/perceptual）    - search: 搜索记忆    - summary: 获取记忆摘要    - stats: 获取统计信息    - update: 更新记忆    - remove: 删除记忆    - forget: 遗忘记忆（多种策略）    - consolidate: 整合记忆（短期→长期）    - clear_all: 清空所有记忆    &quot;&quot;&quot;    if action == &quot;add&quot;:        return self._add_memory(**kwargs)    elif action == &quot;search&quot;:        return self._search_memory(**kwargs)    elif action == &quot;summary&quot;:        return self._get_summary(**kwargs)    # ... 其他操作
+添加记忆
+添加记忆需要的时候，需要注意几个关键点。
+一条记忆需要包含这个记忆从什么地方来的（会话ID管理，确保每个记忆都有明确的会话归属），多模态数据的智能处理（自动判断文件类型），上下文信息补充（每个记忆添加时间戳以及会话信息），同时还有重要性排序。
+因此，这里就天生包含了一个 路由分发的系统。
+查找记忆
+它需要在大量记忆中快速找到与查询最相关的内容。它涉及语义理解、相关性计算和结果排序等多个环节。
+这个部分与RAG的文档查找系统是匹配的喔。主要就是来进行一个句子的匹配。
+遗忘记忆
+遗忘机制是最具认知科学色彩的功能，它模拟人类大脑的选择性遗忘过程，支持三种策略：基于重要性（删除不重要的记忆）、基于时间（删除过时的记忆）和基于容量（当存储接近上限时删除最不重要的记忆）。
+这个功能的添加，会不会是防止一些不重要的记忆来污染记忆库。只保留一些重要的东西。
+固化记忆
+consolidate操作借鉴了神经科学中的记忆固化概念，模拟人类大脑将短期记忆转化为长期记忆的过程。默认设置是将重要性超过0.7的工作记忆转换为情景记忆，这个阈值确保只有真正重要的信息才会被长期保存。
+
+重复出现的记忆能否从工作记忆变为情景记忆？ 这个记忆除了我们手动添加以外，agent能够自动识别然后添加吗？
+
+四种记忆类型
+工作记忆
+工作记忆的设计重点在于快速访问和自动清理，这种设计确保了系统的响应速度和资源效率。
+工作记忆采用了纯内存存储方案，配合TTL（Time To Live）机制进行自动清理。这种设计的优势在于访问速度极快，但也意味着工作记忆的内容在系统重启后会丢失。
+
+
+__init__
+初始化工作记忆：设置容量上限、过期时间，并创建一个空列表 memories 存储记忆项（MemoryItem 对象）。
+
+
+add(memory_item)
+
+首先调用 _expire_old_memories() 删除过期的记忆（基于时间戳）。
+如果当前记忆数量超过容量，则调用 _remove_lowest_priority_memory() 移除优先级最低的记忆（具体策略代码未展示，通常是基于重要性或 LRU 等）。
+最后将新的记忆项追加到列表中。
+
+
+
+retrieve(query, limit=5)
+
+
+先执行过期清理。
+
+
+混合评分：对每条记忆计算一个综合分数，并按分数降序返回前 limit 条。评分公式为：
+(相似度×时间衰减)×(0.8+重要性×0.4)(相似度 × 时间衰减) × (0.8 + 重要性 × 0.4)
+(相似度×时间衰减)×(0.8+重要性×0.4)
+
+base_relevance：若 TF-IDF 检索有结果，则 0.7 × vector_score + 0.3 × keyword_score；否则直接用 keyword_score。
+time_decay：基于记忆时间戳的衰减系数（越新的记忆分数越高）。
+importance_weight：由记忆的 importance 属性决定（重要性越高权重越大）。
+
+
+
+最后排序并返回前 limit 个结果。
+
+
+
+
+容量有限，并且还有根据存在时间进行清理。纯内存存储，具有极高的访问速度。检索方式就是 TF-IDF向量化 + 关键词匹配
+
+TF-IDF 向量化本质上是词袋模型（Bag of Words）的一种扩展或加权形式。
+
+
+情景记忆
+情景记忆负责存储具体的事件和经历，它的设计重点在于保持事件的完整性和时间序列关系。
+情景记忆采用了SQLite+Qdrant的混合存储方案，SQLite负责结构化数据的存储和复杂查询，Qdrant负责高效的向量检索。
+
+以事件（Episode）为单位，将完整的情景上下文（时间、会话、属性）存入关系库，同时将内容向量化存入向量库，检索时先用结构化条件缩小范围，再用向量相似度排序，最后用“语义+时间+重要性”加权打分。
+
+
+__init__(config: MemoryConfig)
+
+初始化 SQLite 文档存储（SQLiteDocumentStore）——用于存储情景的元数据、内容、时间戳等结构化字段。
+初始化 Qdrant 向量存储（QdrantVectorStore）——用于存储内容的向量表示，支持语义相似度检索。
+创建嵌入模型（embedder），将文本转为向量。
+初始化空的会话索引字典 sessions。
+
+2. add(memory_item: MemoryItem) -&gt; str
+
+根据传入的 MemoryItem 构建一个 Episode 对象，包含：
+
+episode_id：唯一标识（与 MemoryItem.id 相同）
+session_id：从 metadata 中提取（默认为 &quot;default&quot;）
+timestamp：时间戳
+content：内容文本
+context：其他元数据（如重要性、标签等）
+
+
+更新会话索引：如果该 session_id 尚未出现在 sessions 中，则创建新列表；然后将当前 episode_id 追加进去。
+持久化存储：调用 _persist_episode(episode)（未展示完整代码，但推测会将结构化数据写入 SQLite，同时将向量数据写入 Qdrant）。
+返回记忆项的 ID。
+
+3. retrieve(query: str, limit: int = 5, **kwargs) -&gt; List[MemoryItem]
+采用两阶段检索 + 综合评分：
+
+第一阶段：结构化预过滤
+调用 _structured_filter(**kwargs)，根据传入的过滤条件（如 session_id、时间范围、重要性阈值等）从 SQLite 中筛选出符合条件的候选 ID 集合 candidate_ids。
+第二阶段：向量语义检索
+调用 _vector_search(query, limit * 5, kwargs.get(&quot;user_id&quot;))，将查询文本向量化，在 Qdrant 中执行 ANN（近似最近邻）搜索，返回 limit * 5 个最相似的命中结果（hits），每个 hit 包含向量相似度得分和元数据。
+第三阶段：综合评分与排序
+遍历每个 hit：
+
+检查该命中是否应包含（_should_include），通常基于 candidate_ids 交集以及 kwargs 中的额外限制。
+调用 _calculate_episode_score(hit) 计算最终得分。
+将得分和构造出的 MemoryItem 存入 results 列表。
+
+
+按得分降序排序，取前 limit 条返回。
+
+4. _calculate_episode_score(hit) -&gt; float
+评分公式（体现情景记忆的特点）：
+base_relevance=(vec_score×0.8)+(recency_score×0.2)
+
+vec_score：向量相似度（0~1），占 80% 权重，强调语义相关性。
+recency_score：时间近因性（越新越高），占 20% 权重，体现情景记忆对“近期经历”的偏好。
+
+然后乘以重要性权重：
+importance_weight=0.8+(importance×0.4)
+
+importance 范围通常为 [0, 1]，因此权重范围在 [0.8, 1.2] 之间，使重要事件得分更高。
+
+最终得分 = base_relevance * importance_weight。
+
+SQLite  与  Qdrant  中的记忆都是按照ID进行对应的。会先通过结构查询在结构化数据库中查询，然后再返回的结果中，再向量数据库中计算相似度。返回前50个。
+
+语义记忆
+语义记忆是记忆系统中最复杂的部分，它负责存储抽象的概念、规则和知识。语义记忆的设计重点在于知识的结构化表示和智能推理能力。
+
+语义记忆负责存储抽象的、去语境化的通用知识（例如“巴黎是法国首都”、“Python是一种编程语言”）
+
+语义记忆采用了Neo4j图数据库和Qdrant向量数据库的混合架构，这种设计让系统既能进行快速的语义检索，又能利用知识图谱进行复杂的关系推理。
+
+Qdrant（向量库）：负责“模糊感知”。将文本转化为向量，通过语义相似度找到“听起来像什么”的内容。
+Neo4j（图库）：负责“逻辑推理”。存储实体（节点）和关系（边），支持多跳查询（例如“A的朋友的同事是谁”）。
+协同逻辑：向量库负责从海量数据中快速“捞”出候选集，图库负责在候选集上进行精确的关系匹配和推理。
+
+添加流程
+先将记忆内容转化成向量，存入Qdrant。在存入的时候，会使用NLP从记忆中提取实体以及关系。然后，使用Neo4J来存储实体以及关系。
+在存入 Qdrant 的时候，每一个向量的元数据会包含这个向量中包含的 实体。使得向量点对应了那些图节点。
+检索流程
+采用双路并行召回的方式
+
+向量检索（语义理解）：将查询向量化，在 Qdrant 中找出语义最相似的 limit * 2 条记忆。
+图检索（关系推理）：利用查询中的关键词或实体，在 Neo4j 中进行图遍历，找出相关联的 limit * 2 条记忆（例如查询“苹果公司”，图检索可能还会返回“乔布斯”）。
+
+评分算法
+这个评分算法也很巧妙：
+最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)
+最终得分=[(向量得分×0.7)+(图得分×0.3)]×(0.8+重要性×0.4)
+可以看到这个向量得分权重与图权重差比很大。
+语义记忆以语义理解为主。如果一条记忆与查询在字面/语义上高度匹配（向量分高），它就是首要结果。然后，图搜索的结果只是一个辅助，用来发现那些字面不匹配但是逻辑相关的隐藏知识。
+
+这里的向量得分是通过计算语义相似度，然后图得分一般是通过 图拓扑距离以及Neo4J全文索引来计算相似度
+
+
+感知记忆
+感知记忆支持文本、图像、音频等多种模态的数据存储和检索。它采用了模态分离的存储策略，为不同模态的数据创建独立的向量集合
+即将不同的模态的数据存储起来，使得这个Agent具有了多模态的搜索能力。
+文本编码使用 embedding模型。 图像编码使用 clip模型。 视频编码使用的 clap模型。
+并且这三个模型的分数据库存储的。因为，转换之后的向量维度会不一样。
+并且这个感知记忆还有一个指数衰减模型（模拟人类遗忘曲线）。
+
+recency_score = exp(-0.1 * age_hours / 24)
+物理意义：当信息存入 24 小时内，age_hours/24 接近 0，得分接近 1.0；当存入 7 天（168 小时） 时，age_hours/24 = 7，得分约等于 exp(-0.7) ≈ 0.5；随着时间拉长，分数无限逼近 0.1（代码设置了最低保底 0.1）。
+保底分 0.1 确保了即使是非常久远的记忆，只要它的向量相似度极高（比如 1.0），依然能获得 1.0 * 0.8 + 0.1 * 0.2 = 0.82 的高分。这让系统既有“喜新”的倾向，又永远不会彻底“忘旧”。
+
+同模态搜索（文本到文本）
+在搜索的时候，会根据查询的模态去到相应的数据库中进行查询。
+跨模态搜索（文本到视频，文本到图像）
+在搜索的时候，文本编码器将文本编码到向量。然后这个向量再到相应的模态数据库中间进行查询。
+
+这些语义相近的，不同模态的数据在向量空间中都是相近的。
+
+评分计算
+(向量相似度×0.8+时间近因性×0.2)×(0.8+重要性×0.4)(向量相似度 × 0.8 + 时间近因性 × 0.2) × (0.8 + 重要性 × 0.4)
+(向量相似度×0.8+时间近因性×0.2)×(0.8+重要性×0.4)
+上面的时间近因性就是模拟的人类遗忘曲线。
+重要性权重的“钳制”设计（0.8 ~ 1.2）：
+代码没有将重要性直接乘进去（如 importance * 2），而是使用 0.8 + (importance * 0.4)。这使得重要性得分被钳制在 [0.8, 1.2] 的极小范围内。
+
+为什么要钳制？防止“高重要性”的记忆因为权重过大，淹没掉真正的语义相关性。它保证了无论一条记忆多么重要，只要语义不相关，它绝不会排到语义强相关的前面去。这是一种稳健性设计，确保检索质量的首位永远是“相关性”，其次才是“重要性”。
+
+
+上下文工程
+
+技术发展的太快太快了。真的一切都有可能的。
+
+所谓“上下文”，是指在对大语言模型（LLM）进行采样时所包含的那组 tokens。手头的工程问题，是在 LLM 的固有约束之下，优化这些 tokens 的效用，以便稳定地得到预期结果。
+上下文腐蚀（context rot）——随着上下文窗口中的 tokens 增加，模型从上下文中准确回忆信息的能力反而下降。
+这种稀缺并非偶然，而是源自 LLM 的架构约束。Transformer 让每个 token 能够与上下文中的所有 token 建立关联，理论上形成 (n^2) 级别的两两注意力关系。随着上下文长度增长，模型对这些两两关系的建模能力会被“拉薄”，从而自然地产生“上下文规模”与“注意力集中度”的张力。
+
+即上下文过长 会降低模型对每个token的注意力。
+
+LLM的本质就是抽奖，但是我们可以通过上下文用尽可能少、但高信号密度的 tokens，最大化获得期望结果的概率。
+在实践中，我们通常会把这些组件分为 系统提示词  工具   示例。
+
+面向长时程的上下文工程
+长时程任务要求智能体在超出上下文窗口的长序列行动中，仍能保持连贯性、上下文一致与目标导向。例如大型代码库迁移、跨数小时的系统性研究。指望无限增大上下文窗口并不能根治“上下文污染”与相关性退化的问题，因此需要直接面向这些约束的工程手段：压缩整合（Compaction）、结构化笔记（Structured note-taking）与子代理架构（Sub-agent architectures）。
+压缩整合（Compaction）
+
+定义：当对话接近上下文上限时，对其进行高保真总结，并用该摘要重启一个新的上下文窗口，以维持长程连贯性。
+实践：让模型压缩并保留架构性决策、未解决缺陷、实现细节，丢弃重复的工具输出与噪声；新窗口携带压缩摘要 + 最近少量高相关工件（如“最近访问的若干文件”）。
+
+结构化笔记（Structured note-taking）
+
+
+定义：也称“智能体记忆”。智能体以固定频率将关键信息写入上下文外的持久化存储，在后续阶段按需拉回。
+
+
+在非编码场景中同样有效（如长期策略性任务、游戏/仿真中的目标管理与统计计数）。结合第八章的 MemoryTool，可轻松实现文件式/向量式的外部记忆并在运行时检索。
+
+这种或许就是外置记忆库。
+
+
+
+子代理架构（Sub-agent architectures）
+
+思想：由主代理负责高层规划与综合，多个专长子代理在“干净的上下文窗口”中各自深挖、调用工具并探索，最后仅回传凝练摘要（常见 1,000–2,000 tokens）。
+好处：实现关注点分离。庞杂的搜索上下文留在子代理内部，主代理专注于整合与推理；适合需要并行探索的复杂研究/分析任务。
+
+
+这个就像是Claude code使用的多agent模型一样的，就是比较烧token。只要有报销的话，token也不会有什么啦。
+
+接下来介绍几个组件吧，主要是ContextBuilder （上下文管理系统）NoteTool （短程笔记）TerminalTool（即时终端文件探索）
+ContextBuilder
+将&quot;获取(Gather)- 选择(Select)- 结构化(Structure)- 压缩(Compress)&quot;抽象为可复用流水线，减少在 Agent 实现中的重复模板代码。
+这种统一的接口设计让开发者无需在每个 Agent 中重复编写上下文管理逻辑。
+
+将记忆提取，组装，拼接压缩的一系列操作给放在一起，并黑盒化。对于agent来说就是一些接口。
+
+NoteTool笔记
+这种是对于一些需要结构化追踪的记忆，比如在执行大型项目重构的过程中需要存储长时间的记忆。Agent会通过这个来记录结构化的笔记。
+笔记使用md和yaml格式，适合使用git控制。
+md文件是存储的记忆或者工作进度的详细内容，而yaml是存储的摘要。在检索的适合可以只看yaml。
+这个工具的话，拥有几个核心操作组成一个完整的生命周期。
+创建笔记，读取笔记，更新笔记，搜索笔记，列出笔记，笔记摘要，删除笔记。
+TerminalTool工具
+在许多实际场景中，智能体需要即时访问和探索文件系统——查看日志文件、分析代码库结构、检索配置文件等。
+TerminalTool 为智能体提供了安全的命令行执行能力，支持常用的文件系统和文本处理命令，同时通过多层安全机制确保系统安全。
+会先设定命令白名单。然后就是设定工作目录。设定时间限制，最后就是输出大小控制。来保证agent不会乱执行命令。
+然后这个工具有两个核心的。命令执行。目录导航。
+
+通信协议
+MCP（Model Context Protocol）用于智能体与工具的标准化通信，A2A（Agent-to-Agent Protocol）用于智能体间的点对点协作，ANP（Agent Network Protocol）用于构建大规模智能体网络。
+MCP
+
+一文搞懂 MCP：从入门到实战（含本地项目 MCP Server 示例）-CSDN博客
+
+MCP（Model Context Protocol）由 Anthropic 团队提出[1]，其核心设计理念是标准化智能体与外部工具/资源的通信方式。
+
+MCP 统一了智能体与外部工具的交互方式。
+
+MCP 的设计哲学是&quot;上下文共享&quot;。它不仅仅是一个 RPC（远程过程调用）协议，更重要的是它允许智能体和工具之间共享丰富的上下文信息。
+MCP架构
+
+MCP 协议采用 Host、Client、Servers 三层架构设计。
+
+
+Host层
+这一层就是Agent，负责接收用户提问并与 Claude 模型交互。Host 是用户直接交互的界面，它管理整个对话流程。
+
+
+Client层
+Host有需要就与Client提出请求，Client 负责与适当的 MCP Server 建立连接，发送请求并接收响应。
+
+这里Client就相当于一个路由器了，可以将Host的不同请求分发给不同的服务器。
+
+
+
+Server（服务器层）
+这个有很多喔，每个不同的服务器就代表着不同的功能。
+
+
+MCP核心能力
+
+这三种能力的区别在于：Tools 是主动的（执行操作），Resources 是被动的（提供数据），Prompts 是指导性的（提供模板）。
+
+所以MCP其实是一个协议，会有一个MCP服务器运行在远端。但是这样AI获得的信息不就是MCP给的了嘛？
+
+工作流程
+
+
+工具发现阶段：MCP Client 连接到 Server 后，首先调用list_tools()获取所有可用工具的描述信息（包括工具名称、功能说明、参数定义）
+
+
+上下文构建：Client 将工具列表转换为 LLM 能理解的格式，添加到系统提示词中。例如：
+你可以使用以下工具：- read_file(path: str): 读取指定路径的文件内容- search_code(query: str, language: str): 在代码库中搜索Copy to clipboardErrorCopied
+
+
+模型推理：LLM 分析用户问题和可用工具，决定是否需要调用工具以及调用哪个工具。这个决策基于工具的描述和当前对话上下文
+
+
+工具执行：如果 LLM 决定使用工具，Client 通过 MCP Server 执行所选工具，获取结果
+
+
+结果整合：工具执行结果被送回给 LLM，LLM 结合结果生成最终回答。
+
+
+
+跟Function Call很像啊这个。
+
+
+Function Calling 与 MCP 并非竞争关系，而是相辅相成的。
+Function Calling 是大语言模型的一项核心能力，它体现了模型内在的智能，使模型能够理解何时需要调用函数，并精准生成相应的调用参数。
+相对地，MCP 则扮演着基础设施协议的角色，它在工程层面解决了工具与模型如何连接的问题，通过标准化的方式来描述和调用工具。
+
+MCP传输方式
+MCP 协议的一个重要特性是传输层无关性（Transport Agnostic）。这意味着 MCP 协议本身不依赖于特定的传输方式，可以在不同的通信通道上运行。
+
+from hello_agents.tools import MCPTool# 1. Memory Transport - 内存传输（用于测试）# 不指定任何参数，使用内置演示服务器mcp_tool = MCPTool()# 2. Stdio Transport - 标准输入输出传输（本地开发）# 使用命令列表启动本地服务器mcp_tool = MCPTool(server_command=[&quot;python&quot;, &quot;examples/mcp_example_server.py&quot;])# 3. Stdio Transport with Args - 带参数的命令传输# 可以传递额外参数mcp_tool = MCPTool(server_command=[&quot;python&quot;, &quot;examples/mcp_example_server.py&quot;, &quot;--debug&quot;])# 4. Stdio Transport - 社区服务器（npx方式）# 使用npx启动社区MCP服务器mcp_tool = MCPTool(server_command=[&quot;npx&quot;, &quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;.&quot;])# 5. HTTP/SSE/StreamableHTTP Transport# 注意：MCPTool主要用于Stdio和Memory传输# 对于HTTP/SSE等远程传输，建议直接使用MCPClient
+
+这个是可以在自己本地运行一个服务器，然后也可以在云端使用别人开发好的MCP服务器。
+
+常用服务器
+
+
 
 ]]></content>
       <categories>
-        <category>模型架构</category>
+        <category>Agent 与 RAG</category>
       </categories>
   </entry>
   <entry>
@@ -3865,6 +3865,890 @@ Q的压缩向量不用缓存的。
 
 这个是个可能正确的回答吧。主要是权衡了表达能力以及计算效率。
 这里提到了共享，这个共享是指多头共享同一份隐向量。
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>现代 LLM 架构</title>
+    <url>/notes/modern-llm-architecture/</url>
+    <content><![CDATA[NanoGPT
+
+主要是学习教程，然后看看nanoGPT的源码，是为了了解LLM底层是怎么实现的。以及transformer是怎么工作的。
+【珍藏】从头开始用代码构建GPT - 大神Andrej Karpathy 的“神经网络从Zero到Hero 系列”之七_哔哩哔哩_bilibili
+同时，还补充了点现代LLM的知识。
+wyann22/aios
+第 4 章 语言模型架构和训练的技术细节 | Diy-LLM
+
+字节到向量
+这个是将文本变化为向量。分为了文本 ，ID，向量的阶段。分别经过了 tokennizer以及embedding模型。
+划分方式有2种，字符级划分，字符字词划分(BPE)方式。
+
+这个教程使用的是 字符级划分。
+这样会导致一句话会用较长的序列来表示一段话，这样词表比较小。如果使用子词划分的话，会用较短的序列来表示一段话，但是词表会比较大。
+
+
+你关注的是序列长度和维度，但还有一个更本质的权衡：
+
+小词表 + 长序列 → 模型要把大部分算力花在&quot;把字符拼成词&quot;上（低层 Attention 做字符组合） 大词表 + 短序列 → token 自带语义，模型把算力花在&quot;理解句子&quot;上
+
+这就是为什么 BPE 在实践中更好——不是维度的问题，而是把&quot;组词&quot;这件事从模型里剥离出去了，让 Transformer 专心做高层语义理解。char-rnn 时代（2015 年）LSTM 要同时学会拼词和理解句子，100 万字符的 Shakespeare 就要训很久；GPT-2 用 BPE 后同样的架构能处理 90 亿 token 的 WebText。
+
+这里有几个开源教程。
+
+
+https://www.youtube.com/watch?v=zduSFxRajkE: 从零实现 BPE，亲眼看到词表怎么构建、怎么存储、怎么查
+https://github.com/openai/tiktoken/blob/main/tiktoken/_educational.py: tiktoken 仓库里有一个教学版实现，只有 ~200 行，把 BPE 编码/解码逻辑写得非常清楚，比读生产代码友好得多。
+
+
+上面就是得到了token ID。但是这个ID只是位置，并没有语义信息。我们使用训练好的embedding模型将这个token ID转为有语义的向量。
+
+Token ID 是&quot;地址&quot;，Embedding 是&quot;内容&quot;。ID 本身没有任何语义，它只是一个整数——语义全部存储在 Embedding 矩阵的那一行向量里。
+
+最后向量的维度多少就是取决于这个 Embedding模型的输出维度了。
+
+输入到transformer
+一个网络的输入的维度一般都是 [B,T,C]。 B是批次数，T是时间长度，C是特征维度
+T 时间长度
+在训练的时候，并不是直接将所有的文本全部送入到transformer中。而是有一个最大的blocksize块的。
+训练时并不是把整个语料一次性送入 Transformer，而是每次随机取 block_size 长度的窗口（=1024 个 token），作为一次前向传播的输入。
+def get_batch(split):    data = np.memmap(f&#x27;train.bin&#x27;, dtype=np.uint16, mode=&#x27;r&#x27;)    # 随机选 batch_size=12 个起点      ix = torch.randint(len(data) - block_size, (batch_size,))    # 每个起点取连续的 1024 个 token    x = torch.stack([data[i : i+block_size] for i in ix])    y = torch.stack([data[i+1 : i+1+block_size] for i in ix])    return x, y
+
+我们可以发现，这是根据前面的token来推断后面的这个token。这个也是transformer乃至LLM的原理。
+同时，不同长度的输入会让transformer学会不同上下文预测一个字符。不同长度的上下文让 Transformer 学会在任意可用上下文中做预测——不一定要 1024 个 token，1 个也行，500 个也行。
+当输入超出最大块大小的时候，transformer的输入就必须截断。
+
+输入超出 block_size 时，首先位置编码表装不下会直接报错。即使绕过这个硬限制，模型也从未在训练中见过超长距离的 attention，输出不可靠。所以必须截断——这既是硬性约束也是安全措施。
+
+B 批次数
+多个批次在训练的会一起挤在一个张量中。这样是为了让GPU忙碌。同时，他们之间是高度并行且没有信息互通。
+x = torch.stack([data[i : i+block_size] for i in ix])y = torch.stack([data[i+1 : i+1+block_size] for i in ix])
+将上面随机提取到的token全部堆叠在一个张量中去。
+
+结构进化
+这个教程或许会从下面的角度来说明GPT的优势。我们来看看。
+Bigram（只看当前词）  ↓ + 位置编码 — 让模型知道 token 的位置  ↓ + Attention — 让模型能看到前面所有 token  ↓ + 多头 — 多种视角同时关注  ↓ + MLP 层 — 非线性的特征变换  ↓ + 多层堆叠 — 更深的推理  ↓ + Residual 连接 — 让深层模型可训练  ↓ + LayerNorm — 稳定训练  = GPT（nanoGPT 的 model.py）
+我们一步一步来看。
+
+bigram
+Bigram（二元语言模型） 是最简单的语言模型——它只根据 当前这一个 token 来预测下一个 token。
+P(下一个词∣全部历史)≈P(下一个词∣当前这一个词)P(\text{下一个词} \mid \text{全部历史}) \approx P(\text{下一个词} \mid \text{当前这一个词})
+P(下一个词∣全部历史)≈P(下一个词∣当前这一个词)
+“Bi-gram” = “两个词的组合”（当前词 + 下一个词）。
+Bigram 模型:  token ID → Embedding(vocab_size, vocab_size) → 直接作为 logits 输出GPT 模型:  token ID → Embedding(vocab_size, 768) → Transformer ×12 → Linear(768, vocab_size) → logits
+Bigram 没有 Transformer、没有 Attention、没有隐藏层。整个模型就是一个 nn.Embedding 查表操作。
+import torchimport torch.nn as nnclass BigramLanguageModel(nn.Module):    def __init__(self, vocab_size):        super().__init__()        # 唯一的参数：一个 vocab_size × vocab_size 的矩阵        self.token_embedding_table = nn.Embedding(vocab_size, vocab_size)    def forward(self, idx, targets=None):        # idx: (batch, seq_len) — token ID 序列        # 查表：每个 token ID → 一个 vocab_size 维的向量（作为 logits）        logits = self.token_embedding_table(idx)  # (batch, seq_len, vocab_size)        if targets is None:  #如果没有给出 targets 那么这就是一个前向传播，不计算Loss，给了 就计算Loss。            return logits, None        # 计算交叉熵损失        loss = nn.functional.cross_entropy(            logits.view(-1, logits.size(-1)),            targets.view(-1)        )        return logits, loss    #这是推理过程，用来预测。    def generate(self, idx, max_new_tokens):        # idx: 当前上下文token索引，形状为 (B, T)，B批次、T当前序列长度        # max_new_tokens: 需要循环生成的新token总数量        for _ in range(max_new_tokens):  # 循环max_new_tokens次，每次生成1个新token            # 1. 送入模型前向推理，得到原始预测分数logits和损失loss（生成阶段loss不使用）            logits, loss = self(idx)            # 2. 只保留序列最后一个时间步的预测结果，Bigram仅用最后一个token预测下一词            # 切片[:, -1, :]：取全部批次、最后一个序列位置、全部词表维度            # 形状从 (B, T, C) 变为 (B, C)，C为词表大小vocab_size            logits = logits[:, -1, :]            # 3. 对词表维度做softmax，将logits原始分数转换为概率分布，所有类别概率和为1            # dim=-1 代表在最后一维（词表维度C）做归一化，输出形状保持 (B, C)            probs = F.softmax(logits, dim=-1)            # 4. 根据概率分布多项式采样，每个batch抽取1个下一个token索引            # 不是贪心取最大概率，随机采样保证生成文本有多样性，输出形状 (B, 1)            idx_next = torch.multinomial(probs, num_samples=1)  #按照概率权重进行采用            # 5. 将刚采样出的新token拼接到原有序列末尾，序列长度T自增1            # dim=1 沿序列长度维度拼接，拼接后形状更新为 (B, T+1)，作为下一轮上下文            idx = torch.cat((idx, idx_next), dim=1)        # 循环完成，返回原始上下文 + 全部新生成token的完整序列        return idx# 1. 实例化二元语言模型m = BigramLanguageModel(vocab_size)# 2. 训练阶段前向传播：传入输入xb与标签yb，得到预测分数和损失logits, loss = m(xb, yb)# 打印logits张量形状 (B, T, vocab_size)print(logits.shape)# 打印交叉熵损失值print(loss)# 3. 构造生成文本的初始输入序列# zeros((1,1))：batch=1，初始序列长度=1，全部填充0；dtype=long 适配token索引idx = torch.zeros((1, 1), dtype=torch.long)# 4. 调用generate自动生成100个新token，解码打印文本# m.generate(idx, max_new_tokens=100) 输出 (1, T) 完整token序列# [0] 取出第0个batch；tolist() 张量转列表；decode 将token数字转回原始文本print(decode(m.generate(idx, max_new_tokens=100)[0].tolist()))
+每次只用序列最后一个 token 预测下一词（Bigram 二元语言模型特性）。
+不贪心取最大值，多项式采样保证生成多样性。
+自回归生成：生成的新 token 立刻拼回上下文，作为下一轮输入。
+
+训练
+def train(model, train_data, val_data, config, device):    optimizer = torch.optim.AdamW(model.parameters(), lr=config[&#x27;lr&#x27;])    baseline_loss = math.log(model.vocab_size)    for step in range(config[&#x27;max_iters&#x27;]):        # 评估 &amp; 日志        if step % config[&#x27;eval_interval&#x27;] == 0:            losses = estimate_loss(                model, train_data, val_data,                config[&#x27;batch_size&#x27;], config[&#x27;block_size&#x27;], config[&#x27;eval_iters&#x27;]            )            print(f&quot;step &#123;step:5d&#125; | train loss &#123;losses[&#x27;train&#x27;]:.4f&#125; &quot;                  f&quot;| val loss &#123;losses[&#x27;val&#x27;]:.4f&#125; | baseline &#123;baseline_loss:.2f&#125;&quot;)        # 一步训练        x, y = get_batch(train_data, config[&#x27;batch_size&#x27;], config[&#x27;block_size&#x27;])        x, y = x.to(device), y.to(device)        _, loss = model(x, y)        optimizer.zero_grad(set_to_none=True)        loss.backward()        optimizer.step()    return baseline_loss
+上面这个模型的输出，只能是根据最后一个token来预测新的token。没有看到上下文的所有细节。
+所以，我们可以添加其他的使其能够看到其他上下文token的东西。
+
+Attention
+这里引入了注意力机制，使得这个token能够看见其他的token。但是当前时刻的toekn只能看见过去时刻的token，不能看见未来的。
+前置tricks
+前 T个Token求平均。
+# 固定随机种子，保证每次运行生成相同随机数，方便复现结果torch.manual_seed(1337)# 定义三个维度：B批次、T序列长度、C特征通道数B,T,C = 4,8,2 # 生成随机输入张量 x，形状 (4, 8, 2)# 含义：4条样本，每条样本8个时间步，每个时间步2维特征x = torch.randn(B,T,C)print(x.shape)  # 输出 torch.Size([4, 8, 2])# 目标注释：xbow[b,t] = 前t+1个位置（i&lt;=t）所有特征的均值# 也就是对每条序列，每个位置t，求 [0~t] 区间的平均值# xbow = x bag of words 上下文均值向量# 初始化结果容器，和x同尺寸，初始全0xbow = torch.zeros((B,T,C))# 双层循环遍历所有批次、所有时间步for b in range(B):      # 遍历每一条样本（batch维度）    for t in range(T):  # 遍历当前样本的每一个时间步        # x[b, :t+1]：取第b条样本，从开头到第t个位置（包含t），形状 (t+1, C)        xprev = x[b,:t+1]        # 在第0维（时间维）求均值，压缩时间维度，得到 (C,) 向量        xbow[b,t] = torch.mean(xprev, 0)
+这是简单的求前t个token平均值的代码，只是教学用的，在实际使用中这样速度很慢。实际中，都是使用的矩阵来进行计算。
+这里使用下三角矩阵以及内积来使用矩阵并行计算前Ttoken的平均值。
+# 构造下三角掩码，只保留i&lt;=t的元素weights = torch.tril(torch.ones(T,T))# 每行归一化，每行权重和为1，用于求均值weights = weights / weights.sum(1, keepdim=True)  # (T,T) @ (B,T,C) -&gt; (B,T,C) 批量一次性算出所有位置均值xbow_fast = weights @ x
+weights.sum(1, keepdim=True)  是在第 1 维（行内横向求和），并且加上keepdim=True来保持整个维度不减。
+
+这里是固定均分权重做前文均值；
+Transformer 自注意力中权重不是固定矩阵，而是由 token 相似度计算得到attention_score，同样会做 softmax 归一化（和这里行归一化逻辑一致），再加权聚合上下文。
+下三角掩码 + 行归一化，是因果语言模型（GPT 系列）最核心的基础操作。
+
+但是上面的代码只能进行均值聚合，无法进行拓展。因此采用下面的方式进行实现。
+tril = torch.tril(torch.ones(T,T))wei = torch.zeros((T,T))# 未来位置填充负无穷，屏蔽未来token   过去与未来无法通讯wei = wei.masked_fill(tril == 0, float(&#x27;-inf&#x27;))# softmax按行归一，自动均分有效位置权重wei = F.softmax(wei, dim=-1)xbow3 = wei @ x
+wei中存的数值其实就是当前Token与这些位置的Token的相似度。未来的token存的负无穷代表当前时刻的token与未来时刻的token 是绝对没有关系的。
+
+位置编码
+Self-Attention 是&quot;无序&quot;的——把它丢给一堆 token，它看不出谁在前谁在后。位置编码就是给每个 token 标上序号。
+
+由于 Transformer 的核心是自注意力机制，它本身不具备对输入顺序的感知能力，如果直接将词向量输入模型，那么“我爱你”和“你爱我”会被视为相同的集合。
+
+每个 token 只有自己的语义信息，并没有自己的位置信息，位置编码就是告诉 attention token 的位置信息。
+class Bigram(nn.Module):    &quot;&quot;&quot;    vocab_size × vocab_size 的 Embedding 表。    第 i 行 = &quot;如果当前 token 是 i，下一个 token 是每个候选的分数(logits)&quot;。    &quot;&quot;&quot;    def __init__(self, vocab_size):        super().__init__()        self.embed = nn.Embedding(vocab_size, n_embed)        self.position_embedding_table = nn.Embedding(BLOCK_SIZE,n_embed)  #可学习的位置编码        self.lm_head = nn.Linear(n_embed,vocab_size) #一层MLP        self.vocab_size = vocab_size    def forward(self, idx, targets=None):        B,T =  idx.shape        tok_emb = self.embed(idx)          position_emb = self.position_embedding_table(torch.arange(T, device=idx.device))        x = tok_emb+position_emb  #token 向量与 位置向量相加        logits = self.lm_head(x)                if targets is None:            return logits, None        loss = F.cross_entropy(            logits.view(-1, self.vocab_size),             # (B*T, vocab_size)            targets.view(-1),                             # (B*T,)        )        return logits, loss
+
+
+为什么这里使用的是可以学习的位置编码
+
+
+
+维度
+Sinusoidal（原始论文）
+Learned（你的代码）
+
+
+
+
+生成方式
+用 sin/cos 函数按固定公式算
+当做可训练参数，随机初始化后梯度更新
+
+
+参数数量
+0（不增加参数）
+BLOCK_SIZE × n_embed（256×32=8192 个参数）
+
+
+是否需要训练
+不需要
+需要
+
+
+外推到更长序列
+理论上可以（用公式算出训练时没见过的位置）
+不能——训练时最多 256，推理时超过 256 就查不到
+
+
+实际效果
+GPT-1 用 learned，效果和 sinusoidal 差不多
+GPT-2/GPT-3 都用 learned，在实践中成为主流
+
+
+
+关键权衡：
+
+Sinusoidal 的优势是外推能力——公式能算出任意位置的编码，理论上模型可以处理比训练时更长的序列（虽然实践中效果有限）
+Learned 的优势是灵活性——模型自己学&quot;什么位置信息对任务有用&quot;，而不是被 sin/cos 的固定模式限制。但对你的训练窗口（256）来说，它不能处理第 257 个位置
+
+
+GPT-2 和 GPT-3 都选择了 learned positional embedding。OpenAI 在实践中发现效果足够好，且实现更简单。
+
+
+
+为什么Token向量与位置嵌入向量是直接加在一起的
+相加 ≠ 混淆，而是&quot;叠加信号&quot;，前提条件是嵌入维度足够大，两个信号可以在不同的&quot;子空间&quot;里各自表达。
+直觉类比：就像两张半透明的图叠加在一起——总图里你能同时看清两张图的轮廓，因为它们利用了不同的&quot;频段&quot;。
+数学上：32 维空间很大。token 嵌入主要占据某些维度方向，位置嵌入占据另一些维度方向。训练过程中梯度会自然地让两者在不需要共享的维度上分离。
+这不是什么巧妙的工程技巧——网络自己会学会用不同维度表达不同信息，只要你给了足够大的嵌入空间。
+
+类比：FFT 可以把音频分解成不同频率成分——一个复杂信号在&quot;频域&quot;里是多个独立分量的叠加。相加在高维空间里并不会让信息丢失。
+
+但是还是有不足的，即attention无法区分 这两个token语义相近是因为 语义还是位置。
+
+
+位置编码矩阵的每一行在学什么？
+直觉：每个位置的编码向量，本质是网络为&quot;第 k 个位置&quot;学到的&quot;身份指纹&quot;。
+
+相邻位置（第 5 和第 6）的向量相似度远高于远距离位置（第 5 和第 200）——说明网络学到了&quot;距离信息&quot;。
+这个矩阵不是均匀的——开头几个位置的向量变化剧烈（因为序列起点的 token 分布特殊），中间趋于平滑。
+和 sinusoidal 不同，learned embedding 不受 sin/cos 周期约束，可以学到任务特有的位置模式。
+
+
+位置编码在整个嵌入空间中通常是一个低秩结构——256 个位置向量其实分布在远小于 32 维的子空间里。这暗示网络不需要为每个位置学完全独立的信息，而是学一个&quot;位置之间如何相对关联&quot;的模式。
+
+
+
+
+RoPE
+现代的LLM都使用的是RoPE编码方式了。
+上面的可学习位置编码，说到底都是绝对位置编码。有三个缺陷，长度限定了，学不到相对距离。
+
+长度限定：位置 1025 的 token 没有对应行，直接越界。要扩到 4096 得重新训练整个 wpe 矩阵。
+学不到相对位置：Attention 的 Q·K 内积里，wpe[5] 和 wpe[100] 只反映&quot;位置 5 的 token 喜欢关注位置 100 的 token&quot;——这是一个统计结论。&quot;距离 95 的依赖关系&quot;无法被表达，因为每个位置对 (5,100)、(10,105)、(200,295) 学到的东西无法共享。
+
+RoPE 是根据不同的位置差给不同的token的Q，K进行旋转，使其能够看到相对位置。
+并且，对于QK，不同维度用不同的频率旋转。低维度旋转慢。高维旋转快。
+
+是为了防止所有维度只用一个旋转角度，使得所有维度产生相同的相位差。
+这些维度在训练地位是平等的，但是在训练之后，RoPE给其不同的旋转角度，使得其对不同的相对距离敏感。从而使其能够理解句子到全文的范围。
+
+# 对第 d 个维度对(d 是 0, 2, 4, ..., head_size-2)freq_d = 1 / (10000 ** (2d / head_size))# 位置 pos 在这个维度对上的旋转角度angle = pos * freq_d
+RoPE 的核心设定：不对整个 d 维向量做旋转，而是把 d 维拆成 d/2 个互不干扰的 2D 子空间，每个子空间单独转。
+
+代码实现
+
+
+预计算所有位置所有维度对的cos与sin值
+def precompute_freqs_cis(head_size, max_seq_len, base=10000.0): # max_seq_len 是这个模型的上下文窗口大小   head_size是注意力头的维度   &quot;&quot;&quot;   预计算所有位置的 cos/sin 值，形状 (max_seq_len, head_size//2)   返回 2 维的 cos 和 sin，每个位置每个维度对一个角度。   &quot;&quot;&quot;   # 每个维度对的旋转频率（高频→低频）   # 形状: (head_size//2, )   freq = 1.0 / (base ** (torch.arange(0, head_size, 2).float() / head_size))  #这是两两分组的      # 每个位置的&quot;未经频率缩放的&quot;角度   # 形状: (max_seq_len, head_size//2)   pos = torch.arange(max_seq_len).unsqueeze(1)        # (T, 1)   angles = pos * freq.unsqueeze(0)                     # (T, head_size//2)      cos = angles.cos()                                   # (T, head_size//2)   sin = angles.sin()   return cos, sin  #(max_seq_len, head_size // 2)
+后面会大量使用这个，即提前预计算，使用空间换时间的方法。
+
+
+对Q和K施加旋转。
+def apply_rotary_emb(x, cos, sin):    &quot;&quot;&quot;    x:     (B, n_head, T, head_size)    cos:   (T, head_size//2) — cos 值    sin:   (T, head_size//2) — sin 值    每两个维度一组旋转。head_size 被折成 head_size//2 对。    &quot;&quot;&quot;    # 把 head_size 拆成两半: 偶数维和奇数维    x_even = x[..., 0::2]      # 第 0, 2,  4,  ... head_size-2 维    x_odd  = x[..., 1::2]      # 第 1, 3,  5,  ... head_size-1 维    # 二维旋转: [x&#x27;] = [cos  -sin] [x_even]    #           [y&#x27;]   [sin   cos] [x_odd]    # 维度广播: cos/sin 从 (T, head_size//2) → (1, 1, T, head_size//2)    cos = cos.unsqueeze(0).unsqueeze(0)    sin = sin.unsqueeze(0).unsqueeze(0)    x_even_rotated = x_even * cos - x_odd * sin    x_odd_rotated  = x_even * sin + x_odd * cos    # 交错拼回原始形状    return torch.stack([x_even_rotated, x_odd_rotated], dim=-1).flatten(-2)
+这是提前将所有的向量进行旋转。然后再进行内积，不同的维度有不同的旋转角度。
+
+
+Attention中使用
+class CausalSelfAttention(nn.Module):    def __init__(self, config):        super().__init__()        self.c_attn = nn.Linear(config.n_embd, 3 * config.n_embd, bias=config.bias)        self.c_proj = nn.Linear(config.n_embd, config.n_embd, bias=config.bias)        self.n_head = config.n_head        self.n_embd = config.n_embd        self.head_size = config.n_embd // config.n_head        # 预计算 RoPE 的 cos/sin（最大长度 block_size）        cos, sin = precompute_freqs_cis(self.head_size, config.block_size)        self.register_buffer(&#x27;cos&#x27;, cos, persistent=False)        self.register_buffer(&#x27;sin&#x27;, sin, persistent=False)    def forward(self, x):        B, T, C = x.shape        # QKV 投影        q, k, v = self.c_attn(x).split(self.n_embd, dim=2)        q = q.view(B, T, self.n_head, self.head_size).transpose(1, 2)  # (B,nh,T,hs)        k = k.view(B, T, self.n_head, self.head_size).transpose(1, 2)        v = v.view(B, T, self.n_head, self.head_size).transpose(1, 2)        # === RoPE: 只旋转 Q 和 K（V 不旋转） ===        q = apply_rotary_emb(q, self.cos[:T], self.sin[:T])        k = apply_rotary_emb(k, self.cos[:T], self.sin[:T])        # 常规 Attention（Flash Attention 或手动）        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)  # (B,nh,T,hs)        y = y.transpose(1, 2).contiguous().view(B, T, C)        y = self.c_proj(y)        return y
+
+
+先旋转，再内积的数学依据是什么呢？
+两个旋转后向量的内积 = 旋转差值的余弦 × 原始内积(R₃·Q_raw) · (R₈·K_raw) = Q_raw · (R₈₋₃ · K_raw)                             ↑                         旋转只差 5 份                         5 = 8 - 3 = 距离差
+这样就将绝对位置变换为了相对位置，attention能够注意到两个token的相对位置了。
+同时RoPE具有外推性。
+之前的遇到比最大上下文长度的就不行了，但是使用RoPE可以通过位置缩放（位置插值）把位置索引缩回到训练范围内，让外推更稳。
+# 训练 4K → 推理 32K：把位置除以 8pos_32k = torch.arange(32768) / 8.0     # 32K 位置缩放到 4K 范围内
+这就是 LLaMA 能支持 128K 上下文的原理——不是重新训练，就是缩放一下位置索引。
+
+GPT-2 的 wpe 是在一张固定的表里查&quot;位置 5 是什么&quot;，RoPE 是在问&quot;距离 5 意味着什么&quot;。第二种问法的答案在任何长度下都成立。
+
+总结
+为什么大家都喜欢用RoPE：
+首先它是显式相对位置，内积仅依赖相对距离，符合注意力本质；而且它可以无限外推，正交旋转可无限延伸；还是无参高效的，零额外参数，计算开销可忽略。
+
+
+RoPE计算优化方法
+
+相比原始论文中的正弦余弦嵌入，这里的不同之处在于：RoPE会在实际的注意力层中运作，而非在底层添加位置嵌入。每当进行注意力计算时，都会在该层进行干预，从而获得位置信息。所以每次注意力都得计算这个，这个也是优化的方向。
+
+上面是显式的拆开计算。要拆成两个 64 维张量、分别算、再 cat 拼回——多一次 reshape/拼接和 kernel 启动。
+但是还有一种一次性通过向量完成拼装的方法。
+每个token根据自己的位置都有不同地角度，然后每个token又有很多的维度，在维度中取两两一对。不同的对数的频率不一样。
+{x′=x⋅cos⁡θ−y⋅sin⁡θ(1)y′=x⋅sin⁡θ+y⋅cos⁡θ(2)\begin{cases}
+x&#x27; = x\cdot\cos\theta - y\cdot\sin\theta \quad (1)\\
+y&#x27; = x\cdot\sin\theta + y\cdot\cos\theta \quad (2)
+\end{cases}
+{x′=x⋅cosθ−y⋅sinθ(1)y′=x⋅sinθ+y⋅cosθ(2)​
+这是两对向量的核心公式。
+之前的操作是将两个向量拆开分别计算，然后再cat在一起。速度慢了。
+现在是使用向量，直接对拼在一起的（x,y）进行旋转。
+上面的公式整理一下就可以得到
+{x2i′=x2i⋅cos⁡(mθi)−x2i+1⋅sin⁡(mθi)(3)偶数位x2i+1′=x2i⋅sin⁡(mθi)+x2i+1⋅cos⁡(mθi)(4)奇数位\begin{cases}
+x&#x27;_{2i} = x_{2i}\cdot\cos(m\theta_i) - x_{2i+1}\cdot\sin(m\theta_i) \quad (3) \quad \text{偶数位}\\[4pt]
+x&#x27;_{2i+1} = x_{2i}\cdot\sin(m\theta_i) + x_{2i+1}\cdot\cos(m\theta_i) \quad (4) \quad \text{奇数位}
+\end{cases}
+{x2i′​=x2i​⋅cos(mθi​)−x2i+1​⋅sin(mθi​)(3)偶数位x2i+1′​=x2i​⋅sin(mθi​)+x2i+1​⋅cos(mθi​)(4)奇数位​
+变换一下
+x2i′=x2i⋅cos⁡θ⏟自己+(−x2i+1)⋅sin⁡θ⏟变换项x2i+1′=x2i+1⋅cos⁡θ⏟自己+x2i⋅sin⁡θ⏟变换项\begin{aligned}
+x&#x27;_{2i} &amp;= \underbrace{x_{2i}\cdot\cos\theta}_{自己} + \underbrace{(-x_{2i+1})\cdot\sin\theta}_{变换项}\\[6pt]
+x&#x27;_{2i+1} &amp;= \underbrace{x_{2i+1}\cdot\cos\theta}_{自己} + \underbrace{x_{2i}\cdot\sin\theta}_{变换项}
+\end{aligned}
+x2i′​x2i+1′​​=自己x2i​⋅cosθ​​+变换项(−x2i+1​)⋅sinθ​​=自己x2i+1​⋅cosθ​​+变换项x2i​⋅sinθ​​​
+旋转后的分量 = 原分量 × cosθ + 变换后的分量 × sinθ
+然后找到变换后的分量与原分量的区别。
+
+(x,y)逆时针旋转90度 就变成了（-y，x）。刚好对应上了。
+
+平面直角坐标系中，点(x,y)(x,y)(x,y)逆时针旋转90°的坐标变换公式：
+{x′=−yy′=x\begin{cases} x&#x27; = -y \\ y&#x27; = x \end{cases}
+{x′=−yy′=x​
+将向量相邻维度(x2i, x2i+1)(x_{2i},\,x_{2i+1})(x2i​,x2i+1​)当作二维坐标(x,y)(x,y)(x,y)，旋转输出(−x2i+1, x2i)(-x_{2i+1},\,x_{2i})(−x2i+1​,x2i​)​​，和上述变换项完全吻合。
+x′=xcos⁡θ+rot90(x)⋅sin⁡θ\boldsymbol{x&#x27;} = x\cos\theta + \mathrm{rot90}(x)\cdot\sin\theta
+x′=xcosθ+rot90(x)⋅sinθ
+#并且这个 是前半部分 与后半部分组对，并不是 交错配对。def rotate_half(x: torch.Tensor) -&gt; torch.Tensor:    &quot;&quot;&quot;将后半部分取负并与前半部分交换: [x1, x2] -&gt; [-x2, x1]&quot;&quot;&quot;    x1 = x[..., : x.shape[-1] // 2]    x2 = x[..., x.shape[-1] // 2 :]    return torch.cat((-x2, x1), dim=-1)#使用角度def apply_rotary_pos_emb(    q: torch.Tensor,    k: torch.Tensor,    cos: torch.Tensor,    sin: torch.Tensor,) -&gt; tuple[torch.Tensor, torch.Tensor]:    &quot;&quot;&quot;    对 Q 和 K 应用旋转位置编码    q, k: (batch, heads, seq_len, head_dim)    cos, sin: (1, seq_len, head_dim)  -&gt; unsqueeze 成 (1, 1, seq_len, head_dim)    &quot;&quot;&quot;    cos = cos.unsqueeze(1).to(q.dtype)    sin = sin.unsqueeze(1).to(q.dtype)    q_embed = q * cos + rotate_half(q) * sin    k_embed = k * cos + rotate_half(k) * sin    return q_embed, k_embed
+
+Self-Attention
+Self-Attention 解决的就是这个：让序列中每两个 token 之间都能直接&quot;对话&quot;。“sat” 可以回头看到 “the cat”，从而知道主语是单数，下一个词可能是 “on” 而不是 “and”。
+Attention⁡(Q,K,V)=softmax⁡(QKTdk)V\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{Q K^{T}}{\sqrt{d_{k}}}\right) V
+Attention(Q,K,V)=softmax(dk​​QKT​)V
+这里使用的是自注意力机制，即 QKV都是由 输入的Token得来的。
+
+
+
+概念
+直觉
+形状
+
+
+
+
+Q（Query，查询）
+“我正在找什么？”——你脑子里的需求
+(T, head_dim)
+
+
+K（Key，键）
+“这本书讲什么？”——每本书的标签
+(T, head_dim)
+
+
+V（Value，值）
+“书里的实际内容”
+(T, head_dim)
+
+
+
+1. 拿你的 Q 和每本书的 K 做内积 → 得到&quot;匹配分数&quot;（这本书跟我的需求有多相关？）2. 把所有分数做 softmax → 得到&quot;注意力权重&quot;（我该花多少精力在这本书上？）3. 用权重加权所有 V → 得到最终信息
+class Bigram(nn.Module):    def __init__(self, vocab_size):        super().__init__()        self.embed = nn.Embedding(vocab_size, n_embed)        self.position_embedding_table = nn.Embedding(BLOCK_SIZE, n_embed)        # ---- 单头自注意力 ----        head_size = 16        self.head_size = head_size  # forward 里缩放要用        self.key   = nn.Linear(n_embed, head_size, bias=False)   # K: &quot;我有什么特征&quot;        self.query = nn.Linear(n_embed, head_size, bias=False)   # Q: &quot;我想找什么&quot;        self.value = nn.Linear(n_embed, head_size, bias=False)   # V: &quot;我能提供什么信息&quot;        # ---- 输出 ----        self.lm_head = nn.Linear(head_size, vocab_size)        self.vocab_size = vocab_size    def forward(self, idx, targets=None):        B, T = idx.shape        tok_emb = self.embed(idx)        pos_emb = self.position_embedding_table(torch.arange(T, device=idx.device))        x = tok_emb + pos_emb                                # (B, T, n_embed)        # ---- 单头因果自注意力 ----        k = self.key(x)                                       # (B, T, head_size)        q = self.query(x)                                     # (B, T, head_size)        v = self.value(x)                                     # (B, T, head_size)        # Q @ K^T → 亲和度矩阵 + 缩放防方差膨胀        wei = q @ k.transpose(-2, -1) * (self.head_size ** -0.5)  # (B, T, T)        # 因果掩码：遮掉未来位置        tril = torch.tril(torch.ones(T, T, device=x.device))        wei = wei.masked_fill(tril == 0, float(&#x27;-inf&#x27;))        # softmax → 注意力权重，每行之和 = 1        wei = F.softmax(wei, dim=-1)        # 用权重加权 V → 每个 token 汇总前面所有 token 的信息        x = wei @ v                                           # (B, T, head_size)        # ---- 输出 ----        logits = self.lm_head(x)                              # (B, T, vocab_size)        if targets is None:            return logits, None        loss = F.cross_entropy(            logits.view(-1, self.vocab_size),                 # (B*T, vocab_size)            targets.view(-1),                                 # (B*T,)        )        return logits, loss
+这里是用的自注意力机制。即每个Token都会通过同一个线形层扮演三种角色。
+# ---- 单头因果自注意力 ----k = self.key(x)                                       # (B, T, head_size)q = self.query(x)                                     # (B, T, head_size)v = self.value(x)                                     # (B, T, head_size)
+同一个输入 x，用同一个 Linear 层投影出 Q/K/V 三个副本。这意味着：
+
+“cat” 的 Q 在问：“序列里谁跟我有关系？”
+“cat” 的 K 在答：“我就是 cat，我的特征是这样的”
+其他 token 通过 Q·K^T 找到 “cat”，然后从它的 V 里提取信息
+
+关键直觉：训练之后，不同 token 的 Q 和 K 会自然地&quot;对齐&quot;——语义相关的 token（比如 “cat” 和 “sat”）的 Q·K 内积很大，模型学会把信息从相关 token 的 V 汇总过来。
+
+Attention 就是在一个有向完全图上做消息传递
+把序列中的 T 个 token 看作 T 个节点，attention 权重矩阵 wei（T×T）就是这个图的邻接矩阵：
+wei[i, j] = &quot;节点 i 从节点 j 接收多少信息&quot;              ↑ 有向边：j → i，权重越大越粗
+每一步前向传播都在动态构造一张新图：
+wei = q @ k.transpose(-2, -1)        # ← 根据当前输入算出边权重wei = wei.masked_fill(tril==0, -inf)  # ← 砍掉&quot;未来→过去&quot;的边（因果约束）wei = F.softmax(wei, dim=-1)          # ← 归一化，每行出边权重之和=1x = wei @ v                           # ← 沿边传递消息，聚合到每个节点
+
+
+QK-norm
+当这个模型非常大了之后，Q 和 K 的数值范围会逐渐漂移。Q·K^T 产生巨大值 → softmax 变 one-hot → attention 只盯一个 token → 训练崩溃。
+QK-Norm 强制每次 attention 计算前把 Q、K 拉到统一尺度，防止深层 attention logits 爆炸。
+# 你现在的代码（无 QK-Norm）q = self.query(x)          # (B, T, head_size)k = self.key(x)wei = q @ k.T / sqrt(d)    # 直接算 attention# 加了 QK-Normq = self.query(x)k = self.key(x)q = LN(q)                  # ← 比正常多了这两行k = LN(k)                  # ←wei = q @ k.T / sqrt(d)
+
+softmax
+加上softmax主要是为了训练稳定以及放大差异。
+如果，没有softmax，那么一个特别大的分数会让输出被一个 token 主导；一正一负会互相抵消让信息丢失。而且不同 batch 里分数范围不一样，模型训练非常不稳定。
+加上softmax之后，会让每个token恰好有一份注意力预算。必须分配给前面的 token。你想多看 t0？那 t2 就得少分点。零和竞争迫使模型学会&quot;谁更重要&quot;。
+指数函数的非线性让&quot;稍微相关&quot;和&quot;非常相关&quot;的差距被拉大。模型可以做出&quot;我就是想从 t5 拿信息，其他人少来&quot;的干脆决策，而不是平均主义。
+
+注意力缩放 √d
+Q 和 K 的每个元素均值 0、方差 1（假设初始化良好）。两个向量做内积：16 个乘法结果加起来，方差会膨胀到 16。
+因此，需要除于就是把方差拉回 1，让 softmax 处在&quot;非饱和区&quot;。
+dim=1  时:  q·k 方差 ≈ 1 → softmax 正常，概率分布柔和dim=16 时:  q·k 方差 ≈ 16 → 分值范围变大 → softmax 趋近 argmaxdim=768时:  q·k 方差 ≈ 768 → 分值范围巨大 → softmax 完全退化成 one-hot
+防止点积过大导致 softmax 退化成 one-hot。
+
+概率论中，d个独立项求和的话，方差会累加起来。因此需要将方差拉回到1来。
+
+为什么是除于√d
+Var(bX)=∑(bx−bμ)2f(x)=b2Var(X) \mathrm{Var}(bX)=\sum (bx - b\mu)^2 f(x)=b^2\mathrm{Var}(X) 
+Var(bX)=∑(bx−bμ)2f(x)=b2Var(X)
+常数值变大 d倍，则方差 变大 d平方倍。，如果想让方差从 d倍变为1 ,那么X就要变为1/√d倍。
+
+多头注意力
+单头版本，每个 token 学出来的注意力分布是唯一的：
+wei (T×T)—— 一张注意力图，所有 token 共用同一种&quot;关注模式&quot;
+但是同一句话中的关联不止一种。
+
+&quot;猫 坐 在 垫子 上 ， 它 很 舒服&quot;
+一个注意力头要同时处理：
+
+&quot;猫&quot;和&quot;它&quot;的指代关系（共指消解）
+&quot;坐&quot;和&quot;在…上&quot;的句法搭配
+&quot;舒服&quot;和&quot;猫&quot;的远距离语义关联
+
+
+但是，单头注意力预算只有1份。因此使用多头进行并行。
+每个头有自己独立的 Q/K/V 投影，算出自己的一张注意力图：
+头 1 (维度 0~7):   学到 &quot;关注主语-谓语关系&quot;头 2 (维度 8~15):  学到 &quot;关注相邻词的搭配&quot;头 3 (维度 16~23): 学到 &quot;关注远距离指代&quot;头 4 (维度 24~31): 学到 &quot;关注标点/句法边界&quot;
+四个头没有直接通信——每个头只在自己的 8 维子空间算 Q·K^T，互不干扰。单头内部的预算约束仍然存在，但不同的头可以有不同的&quot;预算分配方案&quot;。
+
+最后将所有头的输出凭借起来，经过一层投影送回去。
+class MultiHeadAttention(nn.Module):    &quot;&quot;&quot;多个头并行自注意力，各头关注不同子空间，输出拼接回 n_embed 维&quot;&quot;&quot;    def __init__(self, num_heads, head_size):        super().__init__()        self.heads = nn.ModuleList([Head(head_size) for _ in range(num_heads)])         # nn.ModuleList 只是让 PyTorch 追踪参数。本质就是个循环 + 拼接。    def forward(self, x):        # 逐头计算 → 沿最后一维拼接：num_heads × head_size = n_embed        return torch.cat([h(x) for h in self.heads], dim=-1)
+4 个头各自在 8 维子空间独立算 Attention，算完在末尾拼成 32 维。 因此，每个注意力头的维度都是有讲究的。
+
+
+
+变量
+你的值
+含义
+
+
+
+
+n_embed
+32
+嵌入总维度
+
+
+num_heads
+4
+头数
+
+
+head_size
+8
+每个头的维度 = 32/4
+
+
+
+约束：head_size × num_heads = n_embed。这样拼回去维度不变，可以直接喂给下游（lm_head）。
+
+GQA 分组注意力机制
+上面我们使用的是多头注意力机制。多头注意力机制意味着 每个 Q 分别对应着 自己的一个 K以及V。不同Q的KV之间有大量的相同信息。
+因此，想到了这些KV之间是否能够共享？提出了分组注意力机制，即GQA。Q多组，KV少组。
+
+这里的图片有好几种注意力机制。
+左边的是传统的多头注意力机制，每个Q分配一个KV矩阵。
+右边的是多查询注意力机制，所有的Q共享一个KV矩阵。
+然后就是中间，分组注意力机制，站中间串两边。 每KV进行分组，然后Q对应一个KV组别。
+
+
+
+每组内 4 个 Q 头各从不同角度向同一组 K 发起查询——就像 4 个人看同一份资料，每个人发现不同的重点。
+
+import torchimport torch.nn as nnimport torch.nn.functional as Fclass GroupedQueryAttention(nn.Module):    &quot;&quot;&quot;    分组查询注意力 (Grouped-Query Attention, GQA)        与标准多头注意力 (MHA) 的区别：    - MHA: Q, K, V 的头数相同 (num_q_heads == num_kv_heads)    - GQA: Q 头数较多 (保持表达能力)，K/V 头数较少 (减少 KV Cache 显存)           多个 Q 头共享同一组 K, V 头，通过复制 K/V 头来匹配 Q 头数。        参数:        n_embed (int): 嵌入总维度 (例如 512)        num_q_heads (int): Q 的头数 (例如 8)        num_kv_heads (int): K 和 V 的头数 (例如 2)，必须能整除 num_q_heads    &quot;&quot;&quot;    def __init__(self, n_embed, num_q_heads, num_kv_heads):        super().__init__()        self.num_q_heads = num_q_heads        self.num_kv_heads = num_kv_heads        # 每个头的维度，由 Q 头数决定        self.head_size = n_embed // num_q_heads        # 每组包含多少个 Q 头，它们共享同一组 K/V 头        self.group_size = num_q_heads // num_kv_heads   # 例如 8//2=4        # Q: 投影到完整的 n_embed 维度 (所有 Q 头)        self.q_proj = nn.Linear(n_embed, n_embed, bias=False)        # K, V: 投影到更少的头 (num_kv_heads * head_size)        self.k_proj = nn.Linear(n_embed, num_kv_heads * self.head_size, bias=False)        self.v_proj = nn.Linear(n_embed, num_kv_heads * self.head_size, bias=False)        # 输出投影，恢复维度        self.o_proj = nn.Linear(n_embed, n_embed, bias=False)    def forward(self, x):        &quot;&quot;&quot;        前向传播                输入:            x: (B, T, C)  B=批次, T=序列长度, C=n_embed                返回:            输出: (B, T, C)        &quot;&quot;&quot;        B, T, C = x.shape        # ========== 1. 线性投影并重塑为多头格式 ==========        # q: (B, T, n_embed) -&gt; (B, T, num_q_heads, head_size) -&gt; transpose -&gt; (B, num_q_heads, T, head_size)        q = self.q_proj(x).view(B, T, self.num_q_heads, self.head_size).transpose(1, 2) #第1维和第2维更换位置        # k: (B, T, num_kv_heads * head_size) -&gt; (B, T, num_kv_heads, head_size) -&gt; transpose -&gt; (B, num_kv_heads, T, head_size)        k = self.k_proj(x).view(B, T, self.num_kv_heads, self.head_size).transpose(1, 2)        # v: 同理 -&gt; (B, num_kv_heads, T, head_size)        v = self.v_proj(x).view(B, T, self.num_kv_heads, self.head_size).transpose(1, 2)        # 此时形状:        # q: (B, 8, T, 64)   (假设 num_q_heads=8, head_size=64)        # k: (B, 2, T, 64)   (num_kv_heads=2)        # v: (B, 2, T, 64)        # ========== 2. GQA 核心：将 K/V 头的数量复制扩展到 Q 的头数 ==========        # 在 &quot;头数&quot; 维度 (dim=1) 上，将每个 KV 头重复 group_size 次        # 例如: 旧头索引 [0, 1]  -&gt; 新顺序 [0,0,0,0, 1,1,1,1] (group_size=4)        k = k.repeat_interleave(self.group_size, dim=1)  # (B, 2, T, 64) -&gt; (B, 8, T, 64)        v = v.repeat_interleave(self.group_size, dim=1)  # (B, 2, T, 64) -&gt; (B, 8, T, 64)        # 现在 Q, K, V 的头数一致，均为 num_q_heads，可以直接计算注意力        # ========== 3. 使用 PyTorch 的高效 Flash Attention ==========        # 输入形状均为 (B, num_q_heads, T, head_size)        # 输出 y: (B, num_q_heads, T, head_size)        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)        # ========== 4. 恢复形状并输出 ==========        # transpose: (B, num_q_heads, T, head_size) -&gt; (B, T, num_q_heads, head_size)        # contiguous + view: (B, T, num_q_heads * head_size) -&gt; (B, T, C)        y = y.transpose(1, 2).contiguous().view(B, T, C)        return self.o_proj(y)
+这个需要配合后面的KV-cache一起使用才更有效。
+算术强度提升
+模型的推理阶段是decode阶段，这是 带宽受限阶段，因为需要读取大量的KV cache，然后进行自回归生成。
+这有一个关键的指标  算术强度: 每读取 1 Byte 数据，能够执行多少次计算。
+GQA的明显是大于。因为在执行相同的计算的情况下，需要运行的数据更少。 但是之所以更喜欢GQA，而不是MQA，是因为，太少的KV也会损失一定的表达能力。
+
+
+残差
+class Block(nn.Module):    &quot;&quot;&quot;Transformer Block：Attention（通信） + FFN（计算），含残差连接&quot;&quot;&quot;    def __init__(self, n_embd, n_head):        super().__init__()        head_size = n_embd // n_head        self.sa = MultiHeadAttention(n_head, head_size)   # token 之间通信        self.ffwd = FeedForward(n_embd)                    # 逐 token 计算  这里其实就是两层MLP来进行计算的。        self.ln1 = nn.LayerNorm(n_embd)                    # Attention 前的归一化        self.ln2 = nn.LayerNorm(n_embd)                    # FFN 前的归一化    def forward(self, x):        # x + ... 是残差连接：让梯度能直达底层，方便堆叠        x = x + self.sa(self.ln1(x))    # 归一化 → 通信 → 残差加回        x = x + self.ffwd(self.ln2(x))  # 归一化 → 计算 → 残差加回         return x# ============================================================================# 3. Bigram 模型（嵌入 + 位置编码 + N 层 Transformer Block）# ============================================================================class Bigram(nn.Module):    def __init__(self, vocab_size):        super().__init__()        self.embed = nn.Embedding(vocab_size, n_embed)        self.position_embedding_table = nn.Embedding(BLOCK_SIZE, n_embed)        # 堆叠 n_layer 个 Transformer Block        self.blocks = nn.Sequential(*[Block(n_embed, num_heads) for _ in range(n_layer)])        # 最后的 LayerNorm（GPT-2 的做法）        self.ln_f = nn.LayerNorm(n_embed)        # 输出投影        self.lm_head = nn.Linear(n_embed, vocab_size)        self.vocab_size = vocab_size    def forward(self, idx, targets=None):        B, T = idx.shape        tok_emb = self.embed(idx)        pos_emb = self.position_embedding_table(torch.arange(T, device=idx.device))        x = tok_emb + pos_emb                                 # (B, T, n_embed)        x = self.blocks(x)                                    # N 层 Block        x = self.ln_f(x)                                      # 最终归一化        logits = self.lm_head(x)                              # (B, T, vocab_size)        if targets is None:            return logits, None        loss = F.cross_entropy(            logits.view(-1, self.vocab_size),                 # (B*T, vocab_size)            targets.view(-1),                                 # (B*T,)        )        return logits, loss
+然后上面使用了大量的残差连接。因为，多个block会让网络深度变的足够多了。所以，加上残差连接防止 梯度消失和爆炸。
+
+
+Layernorm
+LayerNorm 把每一层的输入&quot;压&quot;到统一的数值范围，让深层网络不跑偏。
+现在的网络有 3 层 Block，每层里有 Attention + FFN，中间经过多次矩阵乘法。每次乘法都在改变数据的分布。
+叠 3 层之后，前面层参数的微小变化被逐层放大，梯度要么消失要么爆炸。这叫做&quot;内部协变量偏移&quot;（internal covariate shift）。
+并且 Layernorm层具有可学习的变量 gamma 和 beta。直接归一化到标准正态分布太暴力——会丢掉有用信息。gamma 和 beta 让网络自己学&quot;哪些维度可以缩，哪些维度该放大&quot;。
+# 对每个 token 的特征向量做归一化（最后一维归一化）# x 形状: (B, T, n_embd)# 步骤1: 计算均值 μ 和方差 σ²（沿特征维度）μ = x.mean(dim=-1, keepdim=True)           # (B, T, 1)σ² = x.var(dim=-1, keepdim=True, unbiased=False)# 步骤2: 标准化到零均值、单位方差x̂ = (x - μ) / sqrt(σ² + ε)# 步骤3: 可学习的缩放 γ 和平移 βy = γ * x̂ + β
+
+残差连接:  管 “梯度能不能传到底层”  → 让深层网络能训练
+LayerNorm: 管 “数值会不会跑偏”      → 让深层网络训练稳定
+
+与batchnorm区别
+BatchNorm 沿纵向（同一个特征，跨样本）归一化；LayerNorm 沿横向（同一个样本，跨特征）归一化。
+BatchNorm：揪出所有 token 的第 0 维，凑一起算均值/方差，归一化。然后第 1 维，以此类推。
+
+这个是一个batch中的所有token的第0维，进行计算一个均值/方差，进行batch级归一化。
+
+LayerNorm：揪出一个 token 的 32 个数，凑一起算均值/方差。每个 token 独立归一化。
+
+这是一个token所有的维度进行归一化。
+
+RMSnorm
+但是在现代的LLM中使用的是RMSnorm。
+
+只留了&quot;缩放到单位 RMS&quot;，把&quot;减均值&quot;和&quot;加偏置 β&quot;全扔了：
+直接计算输入特征的均方根（Root Mean Square）,所以这就是为什么叫 RMS。
+并且，注意LN是除于的标准差，是方差开方。这个是均方根。这两者不一样哈。
+
+归一化的效能主要是来自于缩放，而不是中心化。
+# RMSNorm：只做缩放，不管均值RMS(x) = sqrt(mean(x²) + ε)    # 均方根——注意没有减均值！x̂ = x / RMS(x)                 # 只除，不移动y = γ * x̂                       # 只有一个可学习参数 γ，没有 β
+RMS(x)=1d∑i=1dxi2+ϵyi=γixiRMS(x)\begin{aligned}
+\mathrm{RMS}(x) &amp;= \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2 + \epsilon} \\
+y_i &amp;= \gamma_i \frac{x_i}{\mathrm{RMS}(x)}
+\end{aligned}
+RMS(x)yi​​=d1​i=1∑d​xi2​+ϵ​=γi​RMS(x)xi​​​
+import torchimport torch.nn as nnclass RMSNorm(nn.Module):    def __init__(self, dim, eps=1e-6):        super().__init__()        self.eps = eps        self.weight = nn.Parameter(torch.ones(dim))    def forward(self, x):        rms = torch.rsqrt(            x.pow(2).mean(dim=-1, keepdim=True) + self.eps        )        return x * rms * self.weight
+
+dim=-1：沿最后一个特征维度计算 RMS。
+keepdim=True：保留维度，方便广播。
+torch.rsqrt()：计算平方根的倒数。
+self.weight：可学习的缩放参数 (\gamma)。
+
+
+直觉1：残差连接让均值天然趋于零。 每个 Transformer 层的输出是 x + f(x)。由于 f(x) 是多层非线性变换（FFN）和 Attention 的产物，输出值围绕 x 波动——经过多层累积，激活值的均值为零是一个自然涌现的统计规律。
+直觉 2：p-norm 的好处。 论文证明了 LayerNorm 的成功主要来自 重新缩放不变性（re-scaling invariance），而不是重新中心化不变性（re-centering invariance）。换句话说，让所有样本的激活值大小一致远比让它们对称地分布在零周围重要。
+直觉 3：去掉 β 是独立决策。 很多模型中 bias 被证明贡献很小甚至有害（你 model.py 里的 bias=False 也是同样的思路）。去掉 β = 每个归一化层少 n_embd 个参数。
+
+RMSNorm的效果与LayerNorm的效果一样，但是代码更加简洁，参数越少，速度更快。
+RMSNorm能有效降低算术强度极低的操作负载，从而带来显著的加速效果。
+
+预归一化和后归一化
+关于pre-norm以及post-norm。
+
+位置上：Post-LN（原始论文设计，后归一化） 左边图
+结构：子层 -&gt; 残差连接 -&gt; 层归一化
+X=LayerNorm(X+Sublayer(X))X = \mathrm{LayerNorm}\big(X + \mathrm{Sublayer}(X)\big)
+X=LayerNorm(X+Sublayer(X))
+
+这是先进行了残差连接，然后再在两者的和得基础上进行的 层归一化。
+
+更加的依赖于warm up。因为 Post-LN 的归一化位于残差相加之后，初始化阶段的梯度传播对网络各层的状态更加敏感。
+较大的初始学习率可能引起较大的参数更新，进一步放大训练不稳定性。
+
+位置上：Pre-LN（现代主流，预归一化）右边图
+结构：层归一化 -&gt; 子层 -&gt; 残差连接
+X=X+Sublayer(LayerNorm(X))X = X + \mathrm{Sublayer}\big(\mathrm{LayerNorm}(X)\big)
+X=X+Sublayer(LayerNorm(X))
+
+对进行残差分支的输入进行的归一化，然后再合并的。
+
+Pre-LN最大的优势就是：保留一条直接的残差通路。
+最初的输入x0x_0x0​​可以通过残差连接直接连接传递到最后一层，不需要经过中间每一层的Layernorm。 这就是干净的残差流（Clean Residual Stream）。
+反向梯度传播的时候也是。
+但是，前归一化也有缺陷，会出现激活值持续增长的问题。因为，没有将残差流进行归一化，可能被多个子模块输入给累加，尺度增长很快。
+
+
+前馈网络(Feed Forward)
+
+这个也是FFN，是由MLP组成的。
+
+Attention是用来进行注意力，扮演的是到处看的角色。 然后FFN就是根据每个Token进行变换的，提高了特征表达空间的。存储更多的知识。
+我们可以看到一个上面的传统的FFN网络是具有偏置项的。
+FFN(x)=max⁡(0,xW1+b1)W2+b2\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2
+FFN(x)=max(0,xW1​+b1​)W2​+b2​
+但是现代的也将这个偏置给删除了，理由与RMS一样。
+FFN(x)=max⁡(0,xW1)W2\mathrm{FFN}(x) = \max(0, xW_1)W_2
+FFN(x)=max(0,xW1​)W2​
+
+激活函数
+MLP 的&quot;投影&quot;不是为了降低维度，而是为了在更高维度空间中做非线性变换，让每个 token 能基于 Attention 收集来的上下文信息进行独立推理。
+self.net = nn.Sequential(    nn.Linear(n_embd, 4 * n_embd),   # 放大 4 倍    nn.ReLU(),                         # 非线性    nn.Linear(4 * n_embd, n_embd),    # 缩回    nn.Dropout(dropout),)
+这是当前的，使用的激活函数是 ReLU。
+ReLU 的问题：负值全部归零。有些负值是有信息的——比如&quot;这个特征不重要，但不是完全无关&quot;。
+
+
+计算简单，但是在负半轴梯度为0，可能出现神经元长期不激活的情况，出现dead ReLU的情况。
+并且在0处不可导。但是可以采用次梯度进行训练。
+
+GELU 的改进：负值不全归零，而是按概率平滑衰减。
+GeLU(x)=x Φ(x)\mathrm{GeLU}(x) = x\,\Phi(x)
+GeLU(x)=xΦ(x)
+
+Φ(x)\Phi(x)Φ(x)​是标准正态分布的累积分布函数（CDF)。
+
+
+Swish / SiLU
+Swish(x)=x⋅σ(βx)σ(x)=11+e−xSiLU(x)=x⋅σ(x)(β=1)\begin{aligned}
+\mathrm{Swish}(x) &amp;= x\cdot \sigma(\beta x) \\
+\sigma(x) &amp;= \frac{1}{1+e^{-x}} \\
+\mathrm{SiLU}(x) &amp;= x\cdot \sigma(x) \quad(\beta=1)
+\end{aligned}
+Swish(x)σ(x)SiLU(x)​=x⋅σ(βx)=1+e−x1​=x⋅σ(x)(β=1)​
+这是下文的SwiGLU的重要组成部分。
+
+但两者有一个共同缺陷：没有&quot;选择&quot;机制。输入一股脑全过激活函数，不能有选择地让某些信息通过、某些信息阻断。
+SwiGLU
+
+GLU（Gated Linear Unit，门控线性单元）
+
+现代LLM使用带有门控机制的激活函数。
+之前的激活函数就只有一条路可走。正数保留，负数直接舍去。舍弃了很多信息。因此，现在提出的激活函数走了两条路线。
+一条原样，表达当前token的信息。一条输出范围为(-0.28, ∞)，表示这个信息是否重要，是否需要削弱和加强。
+a=xW+bg=xV+cGLU(x)=a⊙σ(g)\begin{aligned}
+a &amp;= xW + b \\
+g &amp;= xV + c \\
+\mathrm{GLU}(x) &amp;= a \odot \sigma(g)
+\end{aligned}
+agGLU(x)​=xW+b=xV+c=a⊙σ(g)​
+
+SwiGLU的公式就为这样的:
+SwiGLU(x)=SiLU(xW)⊙(xV)\mathrm{SwiGLU}(x) = \mathrm{SiLU}(xW) \odot (xV)
+SwiGLU(x)=SiLU(xW)⊙(xV)
+
+SiLU 提供平滑的非线性变换。
+逐元素乘法提供输入依赖的特征调节。
+
+class SwiGLU(nn.Module):    def __init__(self, n_embd, hidden_mult=4):        super().__init__()        hidden_dim = int(hidden_mult * n_embd * 2 / 3)  # 保持 FLOPS 和 GELU 相近        self.gate_proj = nn.Linear(n_embd, hidden_dim, bias=False)  # 阀门通路        self.up_proj   = nn.Linear(n_embd, hidden_dim, bias=False)  # 内容通路        self.down_proj = nn.Linear(hidden_dim, n_embd, bias=False)  # 合并后缩回    def forward(self, x):        gate = F.silu(self.gate_proj(x))   # Swish = x·σ(x)，σ=sigmoid        up   = self.up_proj(x)        return self.down_proj(gate * up)   # 门控 × 内容 → 缩回
+核心操作是 门控*内容。
+
+阀门是动态的——同一个 token 不同特征维度门开度不同，不同 token 同一个维度门开度也不同。全部由 gate_proj 根据输入自己决定。
+阀门激活函数使用的是Swish激活函数。
+Swish 保留了 GELU 的平滑性，但给了 SwiGLU 额外的灵活性——门可以&quot;微开&quot;（x 略负时输出一个很小的负值），不是简单的开/关。
+
+
+Dorpout
+这是为了对抗过拟合。在训练的时候，将某些神经元的概率随机置0。是为了防止神经元在学习的时候依靠固定通路。
+
+当20%的神经元被置0的时候，剩下的神经元的权重是需要进行等比例缩放的。保证权重加起来为1。
+
+
+Nano总结
+这个教程只有相当于大模型的预训练。
+预训练就相当于让大模型学会token之间的语义信息。这样所需要的数据集是非常多的。
+预训练                  →  微调（SFT）          →  RLHF(Pre-training)            (Supervised Fine-Tuning)   (Reinforcement Learning                                                       from Human Feedback)&quot;学语言本身&quot;              &quot;学怎么回答问题&quot;           &quot;学怎么回答得更符合人味&quot;数据：万亿 token 的网页    数据：几万条高质量问答      数据：人类对回答的偏好排序例子：GPT-3 基座模型       例子：GPT-3 → ChatGPT      例子：ChatGPT → GPT-4
+大模型从零开始训练一直到我们使用的。需要经过大致这三个阶段。预训练 微调 RLHF。
+
+
+
+阶段
+做什么
+数据量
+数据形式
+
+
+
+
+预训练
+让模型学会语言——语法、事实、推理
+TB 级
+原始文本，“下一个 token 预测”
+
+
+SFT 微调
+让模型学会对话格式——“问什么答什么”
+万 ~ 十万条
+问答对（prompt → 期望回答）
+
+
+RLHF
+让回答更符合人的偏好——安全、有帮助、拒绝有害请求
+万条
+人工排序（回答 A 比 B 好）
+
+
+
+
+这个主要是让我对整个大模型训练的流程有了一定的认知。
+以及对tansformer的认知加深了。
+
+
+SFT
+前面的naoGPT只能是训练出一个预测下一个token的模型。
+前面只是一个预训练。但是真正的大模型的训练阶段拥有的是 从预训练，SFT，到后面的强化学习。
+SFT的主要工作就是使其能够一问一答,而不是预测下一个token。
+📌 微调前（GPT-2 基座）回答示例:Q: Give three tips for staying healthy.A: Here is a response. If you want to see the entire thing, you can click here.ConclusionIf you&#x27;ve been following along or have an idea for something📌 微调后回答示例:Q:Give three tips for staying healthyA:1. Get enough sleep: Get 8-10 hours of sleep per night to stay healthy.2. Eat a balanced diet: Aim for a balanced diet to keep your blood sugar levels in check.3. Exercise: Get regular physical activity to stay healthy.4. Drink plenty of water: Drink plenty of fluids to hydrate and reduce your risk of dehydration.5. Get adequate sleep: Get 8-9 hours of sleep per night, and get at least 8 hours of rest.&lt;|endoftext|&gt;
+不谈就内容质量，整体的效果很好。接下来我们来看看代码细节以及数据集细节。
+
+数据集
+数据集是使用的Alpaca 数据集。总共有 52K的指令与对话。质量算是很高的了。
+
+覆盖了：写作、分类、解释、编程、菜谱设计、数据分析、头脑风暴、语法修改——几乎覆盖了日常对话的所有任务类型。
+
+Alpaca只有两种格式
+只有两个角色：用户指令（instruction）  →  &quot;把以下物品分类&quot;可选的输入（input）      →  &quot;苹果、橙子、香蕉&quot;助手回答（output）       →  &quot;第一类: 苹果...&quot;
+上面这个&quot;可选的输入（input）&quot;可有可无，
+但是目前主流的都是 三轮对话格式。分别是 system，user，assistant。
+
+
+
+角色
+含义
+Alpaca 有吗
+
+
+
+
+system
+设定 AI 的行为边界、语气、角色
+❌
+
+
+user
+用户的问题/指令
+instruction + input
+
+
+assistant
+AI 的回答
+output
+
+
+
+system: &quot;你是一个莎士比亚风格的诗人，永远用古英语回答&quot;user:   &quot;今天天气怎么样&quot;→ assistant 会用古英语回答，而不是现代天气预报system: &quot;你是一个严谨的科学家，只回答有实验证据的结论&quot;user:   &quot;今天天气怎么样&quot;→ assistant 会引用气象学原理，不会闲聊
+还有一点很重要的没有说：关于prompt的。
+prompt = (    &quot;Below is an instruction that describes a task. &quot;    &quot;Write a response that appropriately completes the request.\n\n&quot;    f&quot;### Instruction:\n&#123;instruction&#125;\n\n### Response:\n&quot;)
+Alpaca中的所有对话都是上面这个架构 ，### Instruction后面是问题， ### Response后面是答案。
+如果在预测的时候，将这两个标记符去除了，那么LLM的预测会崩溃。
+
+这也是为什么 LLM 领域有个研究叫&quot;Prompt Engineering&quot;——微调完的模型，你给它指令的方式（措辞、顺序、符号）都会影响输出质量。甚至加不加 \n 都有差异。
+
+代码实现
+代码准备，在数据集尾部加上休止符。使得模型知道这里是结尾了。
+def prepare_data(texts, tokenizer):    eos = tokenizer.eot_token  # tiktoken 里 EOS 叫 eot_token    all_tokens = []    for t in texts:        tokens = tokenizer.encode(t)        all_tokens.extend(tokens + [eos])  #在所有的对话后面加上休止符    data = torch.tensor(all_tokens, dtype=torch.long)    n = int(TRAIN_SPLIT * len(data)) #分成训练集以及验证集    return data[:n], data[n:]
+将这些问答的末尾插上了一个休止符之后，拼成一个长链。然后，模型在上面进行窗口采样训练。
+
+为什么拼成一条链表，不逐条训练?
+逐条训练会导致每条指令只在开头被看到——模型的 BLOCK_SIZE=512，每次随机切一个窗口。52K 条全拼在一起，窗口可以跨越两条指令的边界，模型学会&quot;在 ### Response: 之后接 &lt;|endoftext|&gt; 然后开始下一条指令&quot;，这和推理时的格式切换完全一致。
+
+模型不&quot;理解&quot;什么叫&quot;一个问题的答案&quot;——它只学会了在某个模式后面紧跟着 EOS 的概率接近 1。EOS 只是一个普通 token（50256），在模型眼里跟 “the” 一样，只是它出现在 ### Response: xxx 之后的频率决定了&quot;这里该停了&quot;的行为。
+
+训练细节
+这个SFT的与预训练的差别没有多少。主要是损失函数，以及学习率的区别。
+超参数
+LEARNING_RATE = 3e-5    # ← 关键：比预训练小 100 倍BATCH_SIZE = 4GRAD_ACCUM = 4          # 4 × 4 × 7 卡 = 等效 batch 112MAX_ITERS = 1000        # 微调不需要太多步，数据 52K 条
+微调 lr=3e-5 的原因：预训练模型已经 “懂语言” 了，大 lr 会把学到的知识冲掉。微调只需小幅挪动权重。
+这里的学习率使用的是 余弦退火学习率。
+ηt=ηmin+12(ηmax−ηmin)(1+cos⁡(tTπ))\eta_t = \eta_{\text{min}} + \frac{1}{2}\big(\eta_{\text{max}} - \eta_{\text{min}}\big)\left(1 + \cos\left(\frac{t}{T}\pi\right)\right)
+ηt​=ηmin​+21​(ηmax​−ηmin​)(1+cos(Tt​π))
+
+ηt\eta_tηt​：第 ttt 迭代步的当前学习率
+ηmax\eta_{\text{max}}ηmax​：周期内最大学习率
+ηmin\eta_{\text{min}}ηmin​：周期内最小学习率
+TTT：单次退火周期总迭代步数
+ttt：当前迭代步数
+
+这个学习率需要与warm up一起使用。学习率随迭代步数平滑从最大值下降至最小值。
+比线性下降更加平滑一点的。
+
+余弦退火重启（Cosine Annealing with Restarts，SGDR）,走完 T 步后，学习率重新回升到最大值，再次余弦下降。适合需要周期性跳出局部最优的场景
+
+
+损失函数
+@torch.no_grad()def estimate_loss(model, train_data, val_data, batch_size, block_size, eval_iters, device):    # 1. 模型切换为评估模式    model.eval()    result = &#123;&#125;    # 依次遍历训练集、验证集    for name, data in [(&#x27;train&#x27;, train_data), (&#x27;val&#x27;, val_data)]:        # 存储多次采样得到的loss        losses = torch.zeros(eval_iters, device=device)        # 循环采样 eval_iters 个批次          for k in range(eval_iters):            # 取出一个batch (x输入序列，y目标序列)             x, y = get_batch(data, batch_size, block_size)  #这个函数能够去除前x个token 和x+1个token  额外的就是预测的token的gt            x, y = x.to(device), y.to(device)            # 前向传播，得到loss（不反向传播！）            _, loss = model(x, y)            losses[k] = loss.item()  # item()把tensor转为普通数值        # 取多次采样loss平均值作为该数据集评估损失        result[name] = losses.mean()    # 评估结束，切回训练模式    model.train()    return result
+上面因为数据集太大了。所以也需要使用随机采样组成测试集来计算Loss。
+
+自回归代码生成
+@torch.no_grad()def generate_response(model, tokenizer, instruction, device, max_tokens=200):    # 1. 拼接SFT标准prompt模板（Alpaca风格模板）    prompt = (        &quot;Below is an instruction that describes a task. &quot;        &quot;Write a response that appropriately completes the request.\n\n&quot;        f&quot;### Instruction:\n&#123;instruction&#125;\n\n### Response:\n&quot;    )    # 文本编码成token序列，增加batch维度 [1, seq_len]    idx = torch.tensor([tokenizer.encode(prompt)], dtype=torch.long, device=device)    # 自回归循环：最多生成max_tokens个token    for _ in range(max_tokens):        # 截断上下文：只保留最近 BLOCK_SIZE 个token（模型窗口限制）        idx_cond = idx[:, -BLOCK_SIZE:]  #截断的是前面的 BLOCK_size        # 模型前向：得到logits，loss丢弃不用        logits, _ = model(idx_cond)        # 只取最后一个位置的预测logits；除以温度系数temperature=0.7        logits = logits[:, -1, :] / 0.7        # softmax转为概率分布        probs = F.softmax(logits, dim=-1)        # 根据概率采样下一个token（非贪心采样）        idx_next = torch.multinomial(probs, 1)        # 把新token追加到序列尾部        idx = torch.cat((idx, idx_next), dim=1)        # 如果生成终止符eot_token，提前停止生成        if idx_next.item() == tokenizer.eot_token:            break    # 将token序列解码为完整文本    full = tokenizer.decode(idx[0].tolist())    # 切分出&quot;### Response:\n&quot;后面的内容，只返回模型输出，去掉prompt    response = full.split(&quot;### Response:\n&quot;)[-1]    return response.strip()
+
+
+上面这个prompt不能改变。关键的 \### Instruction:与  \### Response:不能改变。需要与AlPace一样的格式。
+
+
+温度：是通过将所有预测的token的概率值来除于这个 temperature从而改变各个token之间的差距。
+T &lt; 1（比如 0.7、0.5）放大各个 token logits 之间的差距。→ 概率分布变得尖锐：概率最高的 token 优势更大。→ 输出更确定、一致性高、少胡言乱语，创造力下降。T = 1原始概率分布，不作缩放。T &gt; 1（比如 1.2、1.5）缩小 logits 差距，概率分布变平滑。→ 冷门 token 也有不小概率被选中→ 文本更多样、脑洞大，但更容易出现不通顺、乱码。T → 0几乎等价贪心采样，永远选概率最大 token，输出极度固定。
+
+
+按概率加权随机采样
+argmax（贪心）：永远选概率最高的 token
+优点：稳定；缺点：容易出现重复循环、句式单调（“重复陷阱”）
+multinomial：每个 token 被抽中的机会 = 它的概率
+优点：带来随机性，句子更多变；缺点：有可能偶尔抽到低概率怪异 token
+
+
+
+multinomial 本身不改变概率分布形态！
+它只是 “按照已经算好的 probs 抽签”。
+温度是用来调整这个 probs 分布，multinomial 负责执行抽签。
+
+工业界中还有两个举措： Top-p / Top-k。
+
+SFT也是微调。那么全量微调与LoRa的区别在什么呢？
+
+LoRA消费级显卡都能实现。并且需要的数据集规模不需要多大。只用指令对齐，垂直领域微调。
+全量适合大量充足算力，同时很多的数据集，可以深度改造模型行为，能产出全新的模型。
+
+
+]]></content>
+      <categories>
+        <category>模型架构</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>MoE（混合专家）</title>
+    <url>/notes/moe/</url>
+    <content><![CDATA[MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。
+在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。
+因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低的特点。
+y=∑i∈TGi(x)Ei(x)y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)
+y=i∈T∑​Gi​(x)Ei​(x)
+
+Gi(x)G_i(x)Gi​(x): 门控函数给第iii个专家分配的权重，一般都是被softmax的。
+Ei(x)E_i(x)Ei​(x): 第i i i个专家网络的输出。
+T\mathcal{T}T:这是被激活的专家集合。
+
+Tips：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC...）形式，而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择。
+
+Tips：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为一种由条件计算引入的优化不一致性问题。
+
+路由器
+这个就是一层线性层，输入是Token，输出就是每个专家的Logits。
+zt=Wrxt\boxed{z_t=W_rx_t}
+zt​=Wr​xt​​
+然后通过softmax转换概率，最后选取 Top-K 个的专家。
+
+如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。
+
+路由完成后，系统会把分配给同一个专家的 Token 聚集起来，批量送入对应 FFN。
+
+这里是批量选择，批量并行计算的。
+
+一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。
+这也是为什么 MoE 需要专门设计 Token Dispatch（分发）和 Combine（结果合并）机制。
+
+后续学习这个哈。
+
+TC EC
+这里还有一个知识点，路由层有两种方式。 分别是 TC（Token Choice）  和  EC（Expert Choice）。
+一个是从Token的视角来选 专家，一个是从专家的视角来选Token。
+TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。
+例如：
+S=[0.90.20.80.70.30.9]S= \begin{bmatrix} 0.9 &amp; 0.2\\ 0.8 &amp; 0.7\\ 0.3 &amp; 0.9 \end{bmatrix}
+S=​0.90.80.3​0.20.70.9​​
+
+列数是专家数，行数是Token数。这里有2个专家 3个token。
+
+TC：按行进行 Top-K:这里是对矩阵的每一行做 Top-K。
+EC：按列进行 Top-K：对矩阵的每一列做 Top-K。
+
+专家来选Token，因此EC方便控制每个专家使用多少Token。
+
+主流得Moe 都使用得 TC。
+为什么，不使用EC呢？因为EC确保了专家得负载均很，但是Token侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。
+
+
+Hash路由
+除了可学习的路由，还有这么一种方式，是通过的计算输入向量的Hash值来确认分配到某个专家的。
+
+语义相近的Token在空间中的分布是相近的。
+
+并且，天然具备较好的负载均衡和低开销实现。，但是在精细化分工和语义灵活性上不好。
+
+
+负载均衡
+Router 是通过训练学习出来的，它并不会天然保证每个专家收到相同数量的 Token。
+不均衡的分配会有下面的几个问题。
+
+
+专家计算负载不均衡
+
+
+GPU 资源利用率下降
+如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。
+
+
+Expert Capacity 溢出
+有些 MoE 会为每个专家设置最大 Token 容量。
+
+
+Auxiliary Load Balancing Loss
+Laux=αN∑i=1NfiPi
+
+
+
+
+ \boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i } 
+Laux​=αNi=1∑N​fi​Pi​​
+
+
+fi=分配该专家的Token数/总Token数f_i = 分配该专家的Token数/总Token数fi​=分配该专家的Token数/总Token数 这是当前专家获得的Token在所有的Token的占比。
+
+
+Pi=1T∑t=1Tpt,i P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} Pi​=T1​∑t=1T​pt,i​
+这个是 专家i在整个batch中收到的平均路由概率。
+专家在每个Token的时候，都会有一个被选择的概率，这个就是将这些概率全部加起来然后取平均。
+
+
+这里第一个 fif_ifi​ 是没有梯度的，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。
+这个损失项是 主要惩罚的是这两个都变大的情况，此时专家负载会过度集中。
+训练时：
+Ltotal=LLM+Laux\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }
+Ltotal​=LLM​+Laux​​
+
+在deepseek中还有一个辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。
+这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。
+这个是利用一个可学习的专家级别的偏置项，用来调整路由分数的。
+st,i=ut,i+bis_{t,i}=u_{t,i}+b_i
+st,i​=ut,i​+bi​
+
+ut,iu_{t,i}ut,i​：原始路由分数。
+bib_ibi​：专家 iii​ 的动态偏置。
+
+如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置
+偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。
+
+Expert Capacity
+这个方式，是为每个专家在一个batch中固定上限的Token数目。
+比如在一个batch中，最多只能接受200个token，多出来的就需要处理。
+
+Dropping：丢弃超出容量的 Token，或者让它们走残差路径。
+Rerouting：尝试分配给其他专家。
+Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。
+
+
+DeepseekMoE（V3）
+DeepSeekMoE是一种创新的专家混合模型，其目标是实现极致的专家专业化，以解决传统MoE模型中存在的知识混合和知识重复问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。
+
+
+知识混合：分配给某个专家的token可能多样化即涵盖多种不同类型的知识。就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。
+
+
+知识重复：不同专家处理的token可能存在重叠的知识需求。结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。
+
+
+
+
+
+细粒度专家分割
+在保持总模型参数不变的情况下，减少每个专家的参数，增加专家数量。每个专家的分工会更加明细。
+
+
+保持计算成本恒定的激活策略
+同时，专家更小的话，激活的数量会增加。 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。
+同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。
+
+
+共享专家
+在细分的专家外，添加一些常存的共享专家。所有的Token都会经过。
+
+当共享专家和激活的领域化专家保持大约1:3的比例时，在基准任务上效果最好。
+
+
+
+并且， 在负载均衡方面还有一个Loss影响深刻。
+如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。
+在训练的时候，浅层的Moe会出现梯度突变，训练不是很稳定情况。
+所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。
 
 ]]></content>
       <categories>
@@ -4740,1095 +5624,6 @@ system(tools) + user(算算 7109*2920)
       </categories>
   </entry>
   <entry>
-    <title>MoE（混合专家）</title>
-    <url>/notes/moe/</url>
-    <content><![CDATA[MoE是一种稀疏激活架构，其基本思想是将 Transformer 中原本的单一FFN 替换为多个并行的专家网络（Experts），并引入一个路由器来决定每个输入 token 应该由哪些专家进行处理。
-在一次前向传播过程中，每个 token 通常只会激活少量专家（如 Top-1 或 Top-2），其余专家保持不参与计算。
-因此，虽然整个模型拥有庞大的参数规模，但每次计算仅激活其中一小部分参数，从而实现了模型容量大、计算开销相对较低的特点。
-y=∑i∈TGi(x)Ei(x)y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)
-y=i∈T∑​Gi​(x)Ei​(x)
-
-Gi(x)G_i(x)Gi​(x): 门控函数给第iii个专家分配的权重，一般都是被softmax的。
-Ei(x)E_i(x)Ei​(x): 第i i i个专家网络的输出。
-T\mathcal{T}T:这是被激活的专家集合。
-
-Tips：可学习路由能否发挥作用的关键——并不在于具体采用何种路由（TC/EC...）形式，而在于输入表示是否已经具备足够的语义结构，使得样本在表示空间中具有可分性，从而支撑稳定且有意义的专家选择。
-
-Tips：MoE架构中，梯度更新具有条件性其更新路径由路由决策所决定。当路由网络发生变化时，反向传播所对应的优化目标及梯度路径也随之改变，从而体现为一种由条件计算引入的优化不一致性问题。
-
-路由器
-这个就是一层线性层，输入是Token，输出就是每个专家的Logits。
-zt=Wrxt\boxed{z_t=W_rx_t}
-zt​=Wr​xt​​
-然后通过softmax转换概率，最后选取 Top-K 个的专家。
-
-如果是 Top-1 就选取最好的专家，如果是选取的两个最高的，那么这两个则需要进行归一化一下。
-
-路由完成后，系统会把分配给同一个专家的 Token 聚集起来，批量送入对应 FFN。
-
-这里是批量选择，批量并行计算的。
-
-一个专家可以同时处理多个 Token，而一个 Token 也可以同时选择多个专家。
-这也是为什么 MoE 需要专门设计 Token Dispatch（分发）和 Combine（结果合并）机制。
-
-后续学习这个哈。
-
-TC EC
-这里还有一个知识点，路由层有两种方式。 分别是 TC（Token Choice）  和  EC（Expert Choice）。
-一个是从Token的视角来选 专家，一个是从专家的视角来选Token。
-TC 和 EC 使用的底层路由分数其实可以是一样的，真正的区别在于 Top-K 操作发生在哪个维度。
-例如：
-S=[0.90.20.80.70.30.9]S= \begin{bmatrix} 0.9 &amp; 0.2\\ 0.8 &amp; 0.7\\ 0.3 &amp; 0.9 \end{bmatrix}
-S=​0.90.80.3​0.20.70.9​​
-
-列数是专家数，行数是Token数。这里有2个专家 3个token。
-
-TC：按行进行 Top-K:这里是对矩阵的每一行做 Top-K。
-EC：按列进行 Top-K：对矩阵的每一列做 Top-K。
-
-专家来选Token，因此EC方便控制每个专家使用多少Token。
-
-主流得Moe 都使用得 TC。
-为什么，不使用EC呢？因为EC确保了专家得负载均很，但是Token侧可能出现很多个专家选择同一个Token，也有可能一个Token没人选。
-
-
-Hash路由
-除了可学习的路由，还有这么一种方式，是通过的计算输入向量的Hash值来确认分配到某个专家的。
-
-语义相近的Token在空间中的分布是相近的。
-
-并且，天然具备较好的负载均衡和低开销实现。，但是在精细化分工和语义灵活性上不好。
-
-
-负载均衡
-Router 是通过训练学习出来的，它并不会天然保证每个专家收到相同数量的 Token。
-不均衡的分配会有下面的几个问题。
-
-
-专家计算负载不均衡
-
-
-GPU 资源利用率下降
-如果不同专家部署在不同 GPU 上，负载较高的 GPU 会成为瓶颈，而其他 GPU 可能处于等待状态。
-
-
-Expert Capacity 溢出
-有些 MoE 会为每个专家设置最大 Token 容量。
-
-
-Auxiliary Load Balancing Loss
-Laux=αN∑i=1NfiPi
-
-
-
-
- \boxed{ L_{\mathrm{aux}} = \alpha N\sum_{i=1}^{N}f_iP_i } 
-Laux​=αNi=1∑N​fi​Pi​​
-
-
-fi=分配该专家的Token数/总Token数f_i = 分配该专家的Token数/总Token数fi​=分配该专家的Token数/总Token数 这是当前专家获得的Token在所有的Token的占比。
-
-
-Pi=1T∑t=1Tpt,i P_i= \frac{1}{T} \sum_{t=1}^{T}p_{t,i} Pi​=T1​∑t=1T​pt,i​
-这个是 专家i在整个batch中收到的平均路由概率。
-专家在每个Token的时候，都会有一个被选择的概率，这个就是将这些概率全部加起来然后取平均。
-
-
-这里第一个 fif_ifi​ 是没有梯度的，会被截断的。第二个是 通过的softmax 的概率，所以能够传递梯度。
-这个损失项是 主要惩罚的是这两个都变大的情况，此时专家负载会过度集中。
-训练时：
-Ltotal=LLM+Laux\boxed{ L_{\mathrm{total}} = L_{\mathrm{LM}}+L_{\mathrm{aux}} }
-Ltotal​=LLM​+Laux​​
-
-在deepseek中还有一个辅助损失自由负载均衡机制（Auxiliary-Loss-Free Load Balancing）。
-这个不依赖上面的Loss，只是通过下面的偏执就能达成这个目的。
-这个是利用一个可学习的专家级别的偏置项，用来调整路由分数的。
-st,i=ut,i+bis_{t,i}=u_{t,i}+b_i
-st,i​=ut,i​+bi​
-
-ut,iu_{t,i}ut,i​：原始路由分数。
-bib_ibi​：专家 iii​ 的动态偏置。
-
-如果某个专家过载，就降低它的偏置；如果某个专家负载不足，就提高它的偏置
-偏置主要影响 Top-K 专家选择，最终的路由权重仍然依据原始路由分数计算，而不是直接使用调整后的分数作为专家权重。
-
-Expert Capacity
-这个方式，是为每个专家在一个batch中固定上限的Token数目。
-比如在一个batch中，最多只能接受200个token，多出来的就需要处理。
-
-Dropping：丢弃超出容量的 Token，或者让它们走残差路径。
-Rerouting：尝试分配给其他专家。
-Dropless：不丢弃 Token，而是采用动态容量或不依赖固定容量的计算方式。
-
-
-DeepseekMoE（V3）
-DeepSeekMoE是一种创新的专家混合模型，其目标是实现极致的专家专业化，以解决传统MoE模型中存在的知识混合和知识重复问题，从而在保持计算成本适中的同时，极大地提升模型性能和参数效率。
-
-
-知识混合：分配给某个专家的token可能多样化即涵盖多种不同类型的知识。就像一位老师被要求同时教数学、历史和美术，他很难在自己的课堂上把每门课都讲得透彻。
-
-
-知识重复：不同专家处理的token可能存在重叠的知识需求。结果就像几位老师都在准备相同的教材，每个人都在重复劳动，无法凸显各自的“专业特长”，也导致专家之间缺乏明确的“专业分工”。
-
-
-
-
-
-细粒度专家分割
-在保持总模型参数不变的情况下，减少每个专家的参数，增加专家数量。每个专家的分工会更加明细。
-
-
-保持计算成本恒定的激活策略
-同时，专家更小的话，激活的数量会增加。 在参数组合上维持或提升表达能力同时控制每次前向的计算预算。
-同时，专家数目更多的话，专家的组合会更加多样，能够表达的特征也会更多样。
-
-
-共享专家
-在细分的专家外，添加一些常存的共享专家。所有的Token都会经过。
-
-当共享专家和激活的领域化专家保持大约1:3的比例时，在基准任务上效果最好。
-
-
-
-并且， 在负载均衡方面还有一个Loss影响深刻。
-如果，多个专家分布在不同的设备，deepseek会让Token均匀分布在不同的设备上。
-在训练的时候，浅层的Moe会出现梯度突变，训练不是很稳定情况。
-所以，一般都是将浅层的Moe换成Dense FFN。最新的V4则是在浅层引入了3层 Hash Moe 来代替以往的Dense FFN。
-
-]]></content>
-      <categories>
-        <category>模型架构</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>现代 LLM 架构</title>
-    <url>/notes/modern-llm-architecture/</url>
-    <content><![CDATA[NanoGPT
-
-主要是学习教程，然后看看nanoGPT的源码，是为了了解LLM底层是怎么实现的。以及transformer是怎么工作的。
-【珍藏】从头开始用代码构建GPT - 大神Andrej Karpathy 的“神经网络从Zero到Hero 系列”之七_哔哩哔哩_bilibili
-同时，还补充了点现代LLM的知识。
-wyann22/aios
-第 4 章 语言模型架构和训练的技术细节 | Diy-LLM
-
-字节到向量
-这个是将文本变化为向量。分为了文本 ，ID，向量的阶段。分别经过了 tokennizer以及embedding模型。
-划分方式有2种，字符级划分，字符字词划分(BPE)方式。
-
-这个教程使用的是 字符级划分。
-这样会导致一句话会用较长的序列来表示一段话，这样词表比较小。如果使用子词划分的话，会用较短的序列来表示一段话，但是词表会比较大。
-
-
-你关注的是序列长度和维度，但还有一个更本质的权衡：
-
-小词表 + 长序列 → 模型要把大部分算力花在&quot;把字符拼成词&quot;上（低层 Attention 做字符组合） 大词表 + 短序列 → token 自带语义，模型把算力花在&quot;理解句子&quot;上
-
-这就是为什么 BPE 在实践中更好——不是维度的问题，而是把&quot;组词&quot;这件事从模型里剥离出去了，让 Transformer 专心做高层语义理解。char-rnn 时代（2015 年）LSTM 要同时学会拼词和理解句子，100 万字符的 Shakespeare 就要训很久；GPT-2 用 BPE 后同样的架构能处理 90 亿 token 的 WebText。
-
-这里有几个开源教程。
-
-
-https://www.youtube.com/watch?v=zduSFxRajkE: 从零实现 BPE，亲眼看到词表怎么构建、怎么存储、怎么查
-https://github.com/openai/tiktoken/blob/main/tiktoken/_educational.py: tiktoken 仓库里有一个教学版实现，只有 ~200 行，把 BPE 编码/解码逻辑写得非常清楚，比读生产代码友好得多。
-
-
-上面就是得到了token ID。但是这个ID只是位置，并没有语义信息。我们使用训练好的embedding模型将这个token ID转为有语义的向量。
-
-Token ID 是&quot;地址&quot;，Embedding 是&quot;内容&quot;。ID 本身没有任何语义，它只是一个整数——语义全部存储在 Embedding 矩阵的那一行向量里。
-
-最后向量的维度多少就是取决于这个 Embedding模型的输出维度了。
-
-输入到transformer
-一个网络的输入的维度一般都是 [B,T,C]。 B是批次数，T是时间长度，C是特征维度
-T 时间长度
-在训练的时候，并不是直接将所有的文本全部送入到transformer中。而是有一个最大的blocksize块的。
-训练时并不是把整个语料一次性送入 Transformer，而是每次随机取 block_size 长度的窗口（=1024 个 token），作为一次前向传播的输入。
-def get_batch(split):    data = np.memmap(f&#x27;train.bin&#x27;, dtype=np.uint16, mode=&#x27;r&#x27;)    # 随机选 batch_size=12 个起点      ix = torch.randint(len(data) - block_size, (batch_size,))    # 每个起点取连续的 1024 个 token    x = torch.stack([data[i : i+block_size] for i in ix])    y = torch.stack([data[i+1 : i+1+block_size] for i in ix])    return x, y
-
-我们可以发现，这是根据前面的token来推断后面的这个token。这个也是transformer乃至LLM的原理。
-同时，不同长度的输入会让transformer学会不同上下文预测一个字符。不同长度的上下文让 Transformer 学会在任意可用上下文中做预测——不一定要 1024 个 token，1 个也行，500 个也行。
-当输入超出最大块大小的时候，transformer的输入就必须截断。
-
-输入超出 block_size 时，首先位置编码表装不下会直接报错。即使绕过这个硬限制，模型也从未在训练中见过超长距离的 attention，输出不可靠。所以必须截断——这既是硬性约束也是安全措施。
-
-B 批次数
-多个批次在训练的会一起挤在一个张量中。这样是为了让GPU忙碌。同时，他们之间是高度并行且没有信息互通。
-x = torch.stack([data[i : i+block_size] for i in ix])y = torch.stack([data[i+1 : i+1+block_size] for i in ix])
-将上面随机提取到的token全部堆叠在一个张量中去。
-
-结构进化
-这个教程或许会从下面的角度来说明GPT的优势。我们来看看。
-Bigram（只看当前词）  ↓ + 位置编码 — 让模型知道 token 的位置  ↓ + Attention — 让模型能看到前面所有 token  ↓ + 多头 — 多种视角同时关注  ↓ + MLP 层 — 非线性的特征变换  ↓ + 多层堆叠 — 更深的推理  ↓ + Residual 连接 — 让深层模型可训练  ↓ + LayerNorm — 稳定训练  = GPT（nanoGPT 的 model.py）
-我们一步一步来看。
-
-bigram
-Bigram（二元语言模型） 是最简单的语言模型——它只根据 当前这一个 token 来预测下一个 token。
-P(下一个词∣全部历史)≈P(下一个词∣当前这一个词)P(\text{下一个词} \mid \text{全部历史}) \approx P(\text{下一个词} \mid \text{当前这一个词})
-P(下一个词∣全部历史)≈P(下一个词∣当前这一个词)
-“Bi-gram” = “两个词的组合”（当前词 + 下一个词）。
-Bigram 模型:  token ID → Embedding(vocab_size, vocab_size) → 直接作为 logits 输出GPT 模型:  token ID → Embedding(vocab_size, 768) → Transformer ×12 → Linear(768, vocab_size) → logits
-Bigram 没有 Transformer、没有 Attention、没有隐藏层。整个模型就是一个 nn.Embedding 查表操作。
-import torchimport torch.nn as nnclass BigramLanguageModel(nn.Module):    def __init__(self, vocab_size):        super().__init__()        # 唯一的参数：一个 vocab_size × vocab_size 的矩阵        self.token_embedding_table = nn.Embedding(vocab_size, vocab_size)    def forward(self, idx, targets=None):        # idx: (batch, seq_len) — token ID 序列        # 查表：每个 token ID → 一个 vocab_size 维的向量（作为 logits）        logits = self.token_embedding_table(idx)  # (batch, seq_len, vocab_size)        if targets is None:  #如果没有给出 targets 那么这就是一个前向传播，不计算Loss，给了 就计算Loss。            return logits, None        # 计算交叉熵损失        loss = nn.functional.cross_entropy(            logits.view(-1, logits.size(-1)),            targets.view(-1)        )        return logits, loss    #这是推理过程，用来预测。    def generate(self, idx, max_new_tokens):        # idx: 当前上下文token索引，形状为 (B, T)，B批次、T当前序列长度        # max_new_tokens: 需要循环生成的新token总数量        for _ in range(max_new_tokens):  # 循环max_new_tokens次，每次生成1个新token            # 1. 送入模型前向推理，得到原始预测分数logits和损失loss（生成阶段loss不使用）            logits, loss = self(idx)            # 2. 只保留序列最后一个时间步的预测结果，Bigram仅用最后一个token预测下一词            # 切片[:, -1, :]：取全部批次、最后一个序列位置、全部词表维度            # 形状从 (B, T, C) 变为 (B, C)，C为词表大小vocab_size            logits = logits[:, -1, :]            # 3. 对词表维度做softmax，将logits原始分数转换为概率分布，所有类别概率和为1            # dim=-1 代表在最后一维（词表维度C）做归一化，输出形状保持 (B, C)            probs = F.softmax(logits, dim=-1)            # 4. 根据概率分布多项式采样，每个batch抽取1个下一个token索引            # 不是贪心取最大概率，随机采样保证生成文本有多样性，输出形状 (B, 1)            idx_next = torch.multinomial(probs, num_samples=1)  #按照概率权重进行采用            # 5. 将刚采样出的新token拼接到原有序列末尾，序列长度T自增1            # dim=1 沿序列长度维度拼接，拼接后形状更新为 (B, T+1)，作为下一轮上下文            idx = torch.cat((idx, idx_next), dim=1)        # 循环完成，返回原始上下文 + 全部新生成token的完整序列        return idx# 1. 实例化二元语言模型m = BigramLanguageModel(vocab_size)# 2. 训练阶段前向传播：传入输入xb与标签yb，得到预测分数和损失logits, loss = m(xb, yb)# 打印logits张量形状 (B, T, vocab_size)print(logits.shape)# 打印交叉熵损失值print(loss)# 3. 构造生成文本的初始输入序列# zeros((1,1))：batch=1，初始序列长度=1，全部填充0；dtype=long 适配token索引idx = torch.zeros((1, 1), dtype=torch.long)# 4. 调用generate自动生成100个新token，解码打印文本# m.generate(idx, max_new_tokens=100) 输出 (1, T) 完整token序列# [0] 取出第0个batch；tolist() 张量转列表；decode 将token数字转回原始文本print(decode(m.generate(idx, max_new_tokens=100)[0].tolist()))
-每次只用序列最后一个 token 预测下一词（Bigram 二元语言模型特性）。
-不贪心取最大值，多项式采样保证生成多样性。
-自回归生成：生成的新 token 立刻拼回上下文，作为下一轮输入。
-
-训练
-def train(model, train_data, val_data, config, device):    optimizer = torch.optim.AdamW(model.parameters(), lr=config[&#x27;lr&#x27;])    baseline_loss = math.log(model.vocab_size)    for step in range(config[&#x27;max_iters&#x27;]):        # 评估 &amp; 日志        if step % config[&#x27;eval_interval&#x27;] == 0:            losses = estimate_loss(                model, train_data, val_data,                config[&#x27;batch_size&#x27;], config[&#x27;block_size&#x27;], config[&#x27;eval_iters&#x27;]            )            print(f&quot;step &#123;step:5d&#125; | train loss &#123;losses[&#x27;train&#x27;]:.4f&#125; &quot;                  f&quot;| val loss &#123;losses[&#x27;val&#x27;]:.4f&#125; | baseline &#123;baseline_loss:.2f&#125;&quot;)        # 一步训练        x, y = get_batch(train_data, config[&#x27;batch_size&#x27;], config[&#x27;block_size&#x27;])        x, y = x.to(device), y.to(device)        _, loss = model(x, y)        optimizer.zero_grad(set_to_none=True)        loss.backward()        optimizer.step()    return baseline_loss
-上面这个模型的输出，只能是根据最后一个token来预测新的token。没有看到上下文的所有细节。
-所以，我们可以添加其他的使其能够看到其他上下文token的东西。
-
-Attention
-这里引入了注意力机制，使得这个token能够看见其他的token。但是当前时刻的toekn只能看见过去时刻的token，不能看见未来的。
-前置tricks
-前 T个Token求平均。
-# 固定随机种子，保证每次运行生成相同随机数，方便复现结果torch.manual_seed(1337)# 定义三个维度：B批次、T序列长度、C特征通道数B,T,C = 4,8,2 # 生成随机输入张量 x，形状 (4, 8, 2)# 含义：4条样本，每条样本8个时间步，每个时间步2维特征x = torch.randn(B,T,C)print(x.shape)  # 输出 torch.Size([4, 8, 2])# 目标注释：xbow[b,t] = 前t+1个位置（i&lt;=t）所有特征的均值# 也就是对每条序列，每个位置t，求 [0~t] 区间的平均值# xbow = x bag of words 上下文均值向量# 初始化结果容器，和x同尺寸，初始全0xbow = torch.zeros((B,T,C))# 双层循环遍历所有批次、所有时间步for b in range(B):      # 遍历每一条样本（batch维度）    for t in range(T):  # 遍历当前样本的每一个时间步        # x[b, :t+1]：取第b条样本，从开头到第t个位置（包含t），形状 (t+1, C)        xprev = x[b,:t+1]        # 在第0维（时间维）求均值，压缩时间维度，得到 (C,) 向量        xbow[b,t] = torch.mean(xprev, 0)
-这是简单的求前t个token平均值的代码，只是教学用的，在实际使用中这样速度很慢。实际中，都是使用的矩阵来进行计算。
-这里使用下三角矩阵以及内积来使用矩阵并行计算前Ttoken的平均值。
-# 构造下三角掩码，只保留i&lt;=t的元素weights = torch.tril(torch.ones(T,T))# 每行归一化，每行权重和为1，用于求均值weights = weights / weights.sum(1, keepdim=True)  # (T,T) @ (B,T,C) -&gt; (B,T,C) 批量一次性算出所有位置均值xbow_fast = weights @ x
-weights.sum(1, keepdim=True)  是在第 1 维（行内横向求和），并且加上keepdim=True来保持整个维度不减。
-
-这里是固定均分权重做前文均值；
-Transformer 自注意力中权重不是固定矩阵，而是由 token 相似度计算得到attention_score，同样会做 softmax 归一化（和这里行归一化逻辑一致），再加权聚合上下文。
-下三角掩码 + 行归一化，是因果语言模型（GPT 系列）最核心的基础操作。
-
-但是上面的代码只能进行均值聚合，无法进行拓展。因此采用下面的方式进行实现。
-tril = torch.tril(torch.ones(T,T))wei = torch.zeros((T,T))# 未来位置填充负无穷，屏蔽未来token   过去与未来无法通讯wei = wei.masked_fill(tril == 0, float(&#x27;-inf&#x27;))# softmax按行归一，自动均分有效位置权重wei = F.softmax(wei, dim=-1)xbow3 = wei @ x
-wei中存的数值其实就是当前Token与这些位置的Token的相似度。未来的token存的负无穷代表当前时刻的token与未来时刻的token 是绝对没有关系的。
-
-位置编码
-Self-Attention 是&quot;无序&quot;的——把它丢给一堆 token，它看不出谁在前谁在后。位置编码就是给每个 token 标上序号。
-
-由于 Transformer 的核心是自注意力机制，它本身不具备对输入顺序的感知能力，如果直接将词向量输入模型，那么“我爱你”和“你爱我”会被视为相同的集合。
-
-每个 token 只有自己的语义信息，并没有自己的位置信息，位置编码就是告诉 attention token 的位置信息。
-class Bigram(nn.Module):    &quot;&quot;&quot;    vocab_size × vocab_size 的 Embedding 表。    第 i 行 = &quot;如果当前 token 是 i，下一个 token 是每个候选的分数(logits)&quot;。    &quot;&quot;&quot;    def __init__(self, vocab_size):        super().__init__()        self.embed = nn.Embedding(vocab_size, n_embed)        self.position_embedding_table = nn.Embedding(BLOCK_SIZE,n_embed)  #可学习的位置编码        self.lm_head = nn.Linear(n_embed,vocab_size) #一层MLP        self.vocab_size = vocab_size    def forward(self, idx, targets=None):        B,T =  idx.shape        tok_emb = self.embed(idx)          position_emb = self.position_embedding_table(torch.arange(T, device=idx.device))        x = tok_emb+position_emb  #token 向量与 位置向量相加        logits = self.lm_head(x)                if targets is None:            return logits, None        loss = F.cross_entropy(            logits.view(-1, self.vocab_size),             # (B*T, vocab_size)            targets.view(-1),                             # (B*T,)        )        return logits, loss
-
-
-为什么这里使用的是可以学习的位置编码
-
-
-
-维度
-Sinusoidal（原始论文）
-Learned（你的代码）
-
-
-
-
-生成方式
-用 sin/cos 函数按固定公式算
-当做可训练参数，随机初始化后梯度更新
-
-
-参数数量
-0（不增加参数）
-BLOCK_SIZE × n_embed（256×32=8192 个参数）
-
-
-是否需要训练
-不需要
-需要
-
-
-外推到更长序列
-理论上可以（用公式算出训练时没见过的位置）
-不能——训练时最多 256，推理时超过 256 就查不到
-
-
-实际效果
-GPT-1 用 learned，效果和 sinusoidal 差不多
-GPT-2/GPT-3 都用 learned，在实践中成为主流
-
-
-
-关键权衡：
-
-Sinusoidal 的优势是外推能力——公式能算出任意位置的编码，理论上模型可以处理比训练时更长的序列（虽然实践中效果有限）
-Learned 的优势是灵活性——模型自己学&quot;什么位置信息对任务有用&quot;，而不是被 sin/cos 的固定模式限制。但对你的训练窗口（256）来说，它不能处理第 257 个位置
-
-
-GPT-2 和 GPT-3 都选择了 learned positional embedding。OpenAI 在实践中发现效果足够好，且实现更简单。
-
-
-
-为什么Token向量与位置嵌入向量是直接加在一起的
-相加 ≠ 混淆，而是&quot;叠加信号&quot;，前提条件是嵌入维度足够大，两个信号可以在不同的&quot;子空间&quot;里各自表达。
-直觉类比：就像两张半透明的图叠加在一起——总图里你能同时看清两张图的轮廓，因为它们利用了不同的&quot;频段&quot;。
-数学上：32 维空间很大。token 嵌入主要占据某些维度方向，位置嵌入占据另一些维度方向。训练过程中梯度会自然地让两者在不需要共享的维度上分离。
-这不是什么巧妙的工程技巧——网络自己会学会用不同维度表达不同信息，只要你给了足够大的嵌入空间。
-
-类比：FFT 可以把音频分解成不同频率成分——一个复杂信号在&quot;频域&quot;里是多个独立分量的叠加。相加在高维空间里并不会让信息丢失。
-
-但是还是有不足的，即attention无法区分 这两个token语义相近是因为 语义还是位置。
-
-
-位置编码矩阵的每一行在学什么？
-直觉：每个位置的编码向量，本质是网络为&quot;第 k 个位置&quot;学到的&quot;身份指纹&quot;。
-
-相邻位置（第 5 和第 6）的向量相似度远高于远距离位置（第 5 和第 200）——说明网络学到了&quot;距离信息&quot;。
-这个矩阵不是均匀的——开头几个位置的向量变化剧烈（因为序列起点的 token 分布特殊），中间趋于平滑。
-和 sinusoidal 不同，learned embedding 不受 sin/cos 周期约束，可以学到任务特有的位置模式。
-
-
-位置编码在整个嵌入空间中通常是一个低秩结构——256 个位置向量其实分布在远小于 32 维的子空间里。这暗示网络不需要为每个位置学完全独立的信息，而是学一个&quot;位置之间如何相对关联&quot;的模式。
-
-
-
-
-RoPE
-现代的LLM都使用的是RoPE编码方式了。
-上面的可学习位置编码，说到底都是绝对位置编码。有三个缺陷，长度限定了，学不到相对距离。
-
-长度限定：位置 1025 的 token 没有对应行，直接越界。要扩到 4096 得重新训练整个 wpe 矩阵。
-学不到相对位置：Attention 的 Q·K 内积里，wpe[5] 和 wpe[100] 只反映&quot;位置 5 的 token 喜欢关注位置 100 的 token&quot;——这是一个统计结论。&quot;距离 95 的依赖关系&quot;无法被表达，因为每个位置对 (5,100)、(10,105)、(200,295) 学到的东西无法共享。
-
-RoPE 是根据不同的位置差给不同的token的Q，K进行旋转，使其能够看到相对位置。
-并且，对于QK，不同维度用不同的频率旋转。低维度旋转慢。高维旋转快。
-
-是为了防止所有维度只用一个旋转角度，使得所有维度产生相同的相位差。
-这些维度在训练地位是平等的，但是在训练之后，RoPE给其不同的旋转角度，使得其对不同的相对距离敏感。从而使其能够理解句子到全文的范围。
-
-# 对第 d 个维度对(d 是 0, 2, 4, ..., head_size-2)freq_d = 1 / (10000 ** (2d / head_size))# 位置 pos 在这个维度对上的旋转角度angle = pos * freq_d
-RoPE 的核心设定：不对整个 d 维向量做旋转，而是把 d 维拆成 d/2 个互不干扰的 2D 子空间，每个子空间单独转。
-
-代码实现
-
-
-预计算所有位置所有维度对的cos与sin值
-def precompute_freqs_cis(head_size, max_seq_len, base=10000.0): # max_seq_len 是这个模型的上下文窗口大小   head_size是注意力头的维度   &quot;&quot;&quot;   预计算所有位置的 cos/sin 值，形状 (max_seq_len, head_size//2)   返回 2 维的 cos 和 sin，每个位置每个维度对一个角度。   &quot;&quot;&quot;   # 每个维度对的旋转频率（高频→低频）   # 形状: (head_size//2, )   freq = 1.0 / (base ** (torch.arange(0, head_size, 2).float() / head_size))  #这是两两分组的      # 每个位置的&quot;未经频率缩放的&quot;角度   # 形状: (max_seq_len, head_size//2)   pos = torch.arange(max_seq_len).unsqueeze(1)        # (T, 1)   angles = pos * freq.unsqueeze(0)                     # (T, head_size//2)      cos = angles.cos()                                   # (T, head_size//2)   sin = angles.sin()   return cos, sin  #(max_seq_len, head_size // 2)
-后面会大量使用这个，即提前预计算，使用空间换时间的方法。
-
-
-对Q和K施加旋转。
-def apply_rotary_emb(x, cos, sin):    &quot;&quot;&quot;    x:     (B, n_head, T, head_size)    cos:   (T, head_size//2) — cos 值    sin:   (T, head_size//2) — sin 值    每两个维度一组旋转。head_size 被折成 head_size//2 对。    &quot;&quot;&quot;    # 把 head_size 拆成两半: 偶数维和奇数维    x_even = x[..., 0::2]      # 第 0, 2,  4,  ... head_size-2 维    x_odd  = x[..., 1::2]      # 第 1, 3,  5,  ... head_size-1 维    # 二维旋转: [x&#x27;] = [cos  -sin] [x_even]    #           [y&#x27;]   [sin   cos] [x_odd]    # 维度广播: cos/sin 从 (T, head_size//2) → (1, 1, T, head_size//2)    cos = cos.unsqueeze(0).unsqueeze(0)    sin = sin.unsqueeze(0).unsqueeze(0)    x_even_rotated = x_even * cos - x_odd * sin    x_odd_rotated  = x_even * sin + x_odd * cos    # 交错拼回原始形状    return torch.stack([x_even_rotated, x_odd_rotated], dim=-1).flatten(-2)
-这是提前将所有的向量进行旋转。然后再进行内积，不同的维度有不同的旋转角度。
-
-
-Attention中使用
-class CausalSelfAttention(nn.Module):    def __init__(self, config):        super().__init__()        self.c_attn = nn.Linear(config.n_embd, 3 * config.n_embd, bias=config.bias)        self.c_proj = nn.Linear(config.n_embd, config.n_embd, bias=config.bias)        self.n_head = config.n_head        self.n_embd = config.n_embd        self.head_size = config.n_embd // config.n_head        # 预计算 RoPE 的 cos/sin（最大长度 block_size）        cos, sin = precompute_freqs_cis(self.head_size, config.block_size)        self.register_buffer(&#x27;cos&#x27;, cos, persistent=False)        self.register_buffer(&#x27;sin&#x27;, sin, persistent=False)    def forward(self, x):        B, T, C = x.shape        # QKV 投影        q, k, v = self.c_attn(x).split(self.n_embd, dim=2)        q = q.view(B, T, self.n_head, self.head_size).transpose(1, 2)  # (B,nh,T,hs)        k = k.view(B, T, self.n_head, self.head_size).transpose(1, 2)        v = v.view(B, T, self.n_head, self.head_size).transpose(1, 2)        # === RoPE: 只旋转 Q 和 K（V 不旋转） ===        q = apply_rotary_emb(q, self.cos[:T], self.sin[:T])        k = apply_rotary_emb(k, self.cos[:T], self.sin[:T])        # 常规 Attention（Flash Attention 或手动）        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)  # (B,nh,T,hs)        y = y.transpose(1, 2).contiguous().view(B, T, C)        y = self.c_proj(y)        return y
-
-
-先旋转，再内积的数学依据是什么呢？
-两个旋转后向量的内积 = 旋转差值的余弦 × 原始内积(R₃·Q_raw) · (R₈·K_raw) = Q_raw · (R₈₋₃ · K_raw)                             ↑                         旋转只差 5 份                         5 = 8 - 3 = 距离差
-这样就将绝对位置变换为了相对位置，attention能够注意到两个token的相对位置了。
-同时RoPE具有外推性。
-之前的遇到比最大上下文长度的就不行了，但是使用RoPE可以通过位置缩放（位置插值）把位置索引缩回到训练范围内，让外推更稳。
-# 训练 4K → 推理 32K：把位置除以 8pos_32k = torch.arange(32768) / 8.0     # 32K 位置缩放到 4K 范围内
-这就是 LLaMA 能支持 128K 上下文的原理——不是重新训练，就是缩放一下位置索引。
-
-GPT-2 的 wpe 是在一张固定的表里查&quot;位置 5 是什么&quot;，RoPE 是在问&quot;距离 5 意味着什么&quot;。第二种问法的答案在任何长度下都成立。
-
-总结
-为什么大家都喜欢用RoPE：
-首先它是显式相对位置，内积仅依赖相对距离，符合注意力本质；而且它可以无限外推，正交旋转可无限延伸；还是无参高效的，零额外参数，计算开销可忽略。
-
-
-RoPE计算优化方法
-
-相比原始论文中的正弦余弦嵌入，这里的不同之处在于：RoPE会在实际的注意力层中运作，而非在底层添加位置嵌入。每当进行注意力计算时，都会在该层进行干预，从而获得位置信息。所以每次注意力都得计算这个，这个也是优化的方向。
-
-上面是显式的拆开计算。要拆成两个 64 维张量、分别算、再 cat 拼回——多一次 reshape/拼接和 kernel 启动。
-但是还有一种一次性通过向量完成拼装的方法。
-每个token根据自己的位置都有不同地角度，然后每个token又有很多的维度，在维度中取两两一对。不同的对数的频率不一样。
-{x′=x⋅cos⁡θ−y⋅sin⁡θ(1)y′=x⋅sin⁡θ+y⋅cos⁡θ(2)\begin{cases}
-x&#x27; = x\cdot\cos\theta - y\cdot\sin\theta \quad (1)\\
-y&#x27; = x\cdot\sin\theta + y\cdot\cos\theta \quad (2)
-\end{cases}
-{x′=x⋅cosθ−y⋅sinθ(1)y′=x⋅sinθ+y⋅cosθ(2)​
-这是两对向量的核心公式。
-之前的操作是将两个向量拆开分别计算，然后再cat在一起。速度慢了。
-现在是使用向量，直接对拼在一起的（x,y）进行旋转。
-上面的公式整理一下就可以得到
-{x2i′=x2i⋅cos⁡(mθi)−x2i+1⋅sin⁡(mθi)(3)偶数位x2i+1′=x2i⋅sin⁡(mθi)+x2i+1⋅cos⁡(mθi)(4)奇数位\begin{cases}
-x&#x27;_{2i} = x_{2i}\cdot\cos(m\theta_i) - x_{2i+1}\cdot\sin(m\theta_i) \quad (3) \quad \text{偶数位}\\[4pt]
-x&#x27;_{2i+1} = x_{2i}\cdot\sin(m\theta_i) + x_{2i+1}\cdot\cos(m\theta_i) \quad (4) \quad \text{奇数位}
-\end{cases}
-{x2i′​=x2i​⋅cos(mθi​)−x2i+1​⋅sin(mθi​)(3)偶数位x2i+1′​=x2i​⋅sin(mθi​)+x2i+1​⋅cos(mθi​)(4)奇数位​
-变换一下
-x2i′=x2i⋅cos⁡θ⏟自己+(−x2i+1)⋅sin⁡θ⏟变换项x2i+1′=x2i+1⋅cos⁡θ⏟自己+x2i⋅sin⁡θ⏟变换项\begin{aligned}
-x&#x27;_{2i} &amp;= \underbrace{x_{2i}\cdot\cos\theta}_{自己} + \underbrace{(-x_{2i+1})\cdot\sin\theta}_{变换项}\\[6pt]
-x&#x27;_{2i+1} &amp;= \underbrace{x_{2i+1}\cdot\cos\theta}_{自己} + \underbrace{x_{2i}\cdot\sin\theta}_{变换项}
-\end{aligned}
-x2i′​x2i+1′​​=自己x2i​⋅cosθ​​+变换项(−x2i+1​)⋅sinθ​​=自己x2i+1​⋅cosθ​​+变换项x2i​⋅sinθ​​​
-旋转后的分量 = 原分量 × cosθ + 变换后的分量 × sinθ
-然后找到变换后的分量与原分量的区别。
-
-(x,y)逆时针旋转90度 就变成了（-y，x）。刚好对应上了。
-
-平面直角坐标系中，点(x,y)(x,y)(x,y)逆时针旋转90°的坐标变换公式：
-{x′=−yy′=x\begin{cases} x&#x27; = -y \\ y&#x27; = x \end{cases}
-{x′=−yy′=x​
-将向量相邻维度(x2i, x2i+1)(x_{2i},\,x_{2i+1})(x2i​,x2i+1​)当作二维坐标(x,y)(x,y)(x,y)，旋转输出(−x2i+1, x2i)(-x_{2i+1},\,x_{2i})(−x2i+1​,x2i​)​​，和上述变换项完全吻合。
-x′=xcos⁡θ+rot90(x)⋅sin⁡θ\boldsymbol{x&#x27;} = x\cos\theta + \mathrm{rot90}(x)\cdot\sin\theta
-x′=xcosθ+rot90(x)⋅sinθ
-#并且这个 是前半部分 与后半部分组对，并不是 交错配对。def rotate_half(x: torch.Tensor) -&gt; torch.Tensor:    &quot;&quot;&quot;将后半部分取负并与前半部分交换: [x1, x2] -&gt; [-x2, x1]&quot;&quot;&quot;    x1 = x[..., : x.shape[-1] // 2]    x2 = x[..., x.shape[-1] // 2 :]    return torch.cat((-x2, x1), dim=-1)#使用角度def apply_rotary_pos_emb(    q: torch.Tensor,    k: torch.Tensor,    cos: torch.Tensor,    sin: torch.Tensor,) -&gt; tuple[torch.Tensor, torch.Tensor]:    &quot;&quot;&quot;    对 Q 和 K 应用旋转位置编码    q, k: (batch, heads, seq_len, head_dim)    cos, sin: (1, seq_len, head_dim)  -&gt; unsqueeze 成 (1, 1, seq_len, head_dim)    &quot;&quot;&quot;    cos = cos.unsqueeze(1).to(q.dtype)    sin = sin.unsqueeze(1).to(q.dtype)    q_embed = q * cos + rotate_half(q) * sin    k_embed = k * cos + rotate_half(k) * sin    return q_embed, k_embed
-
-Self-Attention
-Self-Attention 解决的就是这个：让序列中每两个 token 之间都能直接&quot;对话&quot;。“sat” 可以回头看到 “the cat”，从而知道主语是单数，下一个词可能是 “on” 而不是 “and”。
-Attention⁡(Q,K,V)=softmax⁡(QKTdk)V\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{Q K^{T}}{\sqrt{d_{k}}}\right) V
-Attention(Q,K,V)=softmax(dk​​QKT​)V
-这里使用的是自注意力机制，即 QKV都是由 输入的Token得来的。
-
-
-
-概念
-直觉
-形状
-
-
-
-
-Q（Query，查询）
-“我正在找什么？”——你脑子里的需求
-(T, head_dim)
-
-
-K（Key，键）
-“这本书讲什么？”——每本书的标签
-(T, head_dim)
-
-
-V（Value，值）
-“书里的实际内容”
-(T, head_dim)
-
-
-
-1. 拿你的 Q 和每本书的 K 做内积 → 得到&quot;匹配分数&quot;（这本书跟我的需求有多相关？）2. 把所有分数做 softmax → 得到&quot;注意力权重&quot;（我该花多少精力在这本书上？）3. 用权重加权所有 V → 得到最终信息
-class Bigram(nn.Module):    def __init__(self, vocab_size):        super().__init__()        self.embed = nn.Embedding(vocab_size, n_embed)        self.position_embedding_table = nn.Embedding(BLOCK_SIZE, n_embed)        # ---- 单头自注意力 ----        head_size = 16        self.head_size = head_size  # forward 里缩放要用        self.key   = nn.Linear(n_embed, head_size, bias=False)   # K: &quot;我有什么特征&quot;        self.query = nn.Linear(n_embed, head_size, bias=False)   # Q: &quot;我想找什么&quot;        self.value = nn.Linear(n_embed, head_size, bias=False)   # V: &quot;我能提供什么信息&quot;        # ---- 输出 ----        self.lm_head = nn.Linear(head_size, vocab_size)        self.vocab_size = vocab_size    def forward(self, idx, targets=None):        B, T = idx.shape        tok_emb = self.embed(idx)        pos_emb = self.position_embedding_table(torch.arange(T, device=idx.device))        x = tok_emb + pos_emb                                # (B, T, n_embed)        # ---- 单头因果自注意力 ----        k = self.key(x)                                       # (B, T, head_size)        q = self.query(x)                                     # (B, T, head_size)        v = self.value(x)                                     # (B, T, head_size)        # Q @ K^T → 亲和度矩阵 + 缩放防方差膨胀        wei = q @ k.transpose(-2, -1) * (self.head_size ** -0.5)  # (B, T, T)        # 因果掩码：遮掉未来位置        tril = torch.tril(torch.ones(T, T, device=x.device))        wei = wei.masked_fill(tril == 0, float(&#x27;-inf&#x27;))        # softmax → 注意力权重，每行之和 = 1        wei = F.softmax(wei, dim=-1)        # 用权重加权 V → 每个 token 汇总前面所有 token 的信息        x = wei @ v                                           # (B, T, head_size)        # ---- 输出 ----        logits = self.lm_head(x)                              # (B, T, vocab_size)        if targets is None:            return logits, None        loss = F.cross_entropy(            logits.view(-1, self.vocab_size),                 # (B*T, vocab_size)            targets.view(-1),                                 # (B*T,)        )        return logits, loss
-这里是用的自注意力机制。即每个Token都会通过同一个线形层扮演三种角色。
-# ---- 单头因果自注意力 ----k = self.key(x)                                       # (B, T, head_size)q = self.query(x)                                     # (B, T, head_size)v = self.value(x)                                     # (B, T, head_size)
-同一个输入 x，用同一个 Linear 层投影出 Q/K/V 三个副本。这意味着：
-
-“cat” 的 Q 在问：“序列里谁跟我有关系？”
-“cat” 的 K 在答：“我就是 cat，我的特征是这样的”
-其他 token 通过 Q·K^T 找到 “cat”，然后从它的 V 里提取信息
-
-关键直觉：训练之后，不同 token 的 Q 和 K 会自然地&quot;对齐&quot;——语义相关的 token（比如 “cat” 和 “sat”）的 Q·K 内积很大，模型学会把信息从相关 token 的 V 汇总过来。
-
-Attention 就是在一个有向完全图上做消息传递
-把序列中的 T 个 token 看作 T 个节点，attention 权重矩阵 wei（T×T）就是这个图的邻接矩阵：
-wei[i, j] = &quot;节点 i 从节点 j 接收多少信息&quot;              ↑ 有向边：j → i，权重越大越粗
-每一步前向传播都在动态构造一张新图：
-wei = q @ k.transpose(-2, -1)        # ← 根据当前输入算出边权重wei = wei.masked_fill(tril==0, -inf)  # ← 砍掉&quot;未来→过去&quot;的边（因果约束）wei = F.softmax(wei, dim=-1)          # ← 归一化，每行出边权重之和=1x = wei @ v                           # ← 沿边传递消息，聚合到每个节点
-
-
-QK-norm
-当这个模型非常大了之后，Q 和 K 的数值范围会逐渐漂移。Q·K^T 产生巨大值 → softmax 变 one-hot → attention 只盯一个 token → 训练崩溃。
-QK-Norm 强制每次 attention 计算前把 Q、K 拉到统一尺度，防止深层 attention logits 爆炸。
-# 你现在的代码（无 QK-Norm）q = self.query(x)          # (B, T, head_size)k = self.key(x)wei = q @ k.T / sqrt(d)    # 直接算 attention# 加了 QK-Normq = self.query(x)k = self.key(x)q = LN(q)                  # ← 比正常多了这两行k = LN(k)                  # ←wei = q @ k.T / sqrt(d)
-
-softmax
-加上softmax主要是为了训练稳定以及放大差异。
-如果，没有softmax，那么一个特别大的分数会让输出被一个 token 主导；一正一负会互相抵消让信息丢失。而且不同 batch 里分数范围不一样，模型训练非常不稳定。
-加上softmax之后，会让每个token恰好有一份注意力预算。必须分配给前面的 token。你想多看 t0？那 t2 就得少分点。零和竞争迫使模型学会&quot;谁更重要&quot;。
-指数函数的非线性让&quot;稍微相关&quot;和&quot;非常相关&quot;的差距被拉大。模型可以做出&quot;我就是想从 t5 拿信息，其他人少来&quot;的干脆决策，而不是平均主义。
-
-注意力缩放 √d
-Q 和 K 的每个元素均值 0、方差 1（假设初始化良好）。两个向量做内积：16 个乘法结果加起来，方差会膨胀到 16。
-因此，需要除于就是把方差拉回 1，让 softmax 处在&quot;非饱和区&quot;。
-dim=1  时:  q·k 方差 ≈ 1 → softmax 正常，概率分布柔和dim=16 时:  q·k 方差 ≈ 16 → 分值范围变大 → softmax 趋近 argmaxdim=768时:  q·k 方差 ≈ 768 → 分值范围巨大 → softmax 完全退化成 one-hot
-防止点积过大导致 softmax 退化成 one-hot。
-
-概率论中，d个独立项求和的话，方差会累加起来。因此需要将方差拉回到1来。
-
-为什么是除于√d
-Var(bX)=∑(bx−bμ)2f(x)=b2Var(X) \mathrm{Var}(bX)=\sum (bx - b\mu)^2 f(x)=b^2\mathrm{Var}(X) 
-Var(bX)=∑(bx−bμ)2f(x)=b2Var(X)
-常数值变大 d倍，则方差 变大 d平方倍。，如果想让方差从 d倍变为1 ,那么X就要变为1/√d倍。
-
-多头注意力
-单头版本，每个 token 学出来的注意力分布是唯一的：
-wei (T×T)—— 一张注意力图，所有 token 共用同一种&quot;关注模式&quot;
-但是同一句话中的关联不止一种。
-
-&quot;猫 坐 在 垫子 上 ， 它 很 舒服&quot;
-一个注意力头要同时处理：
-
-&quot;猫&quot;和&quot;它&quot;的指代关系（共指消解）
-&quot;坐&quot;和&quot;在…上&quot;的句法搭配
-&quot;舒服&quot;和&quot;猫&quot;的远距离语义关联
-
-
-但是，单头注意力预算只有1份。因此使用多头进行并行。
-每个头有自己独立的 Q/K/V 投影，算出自己的一张注意力图：
-头 1 (维度 0~7):   学到 &quot;关注主语-谓语关系&quot;头 2 (维度 8~15):  学到 &quot;关注相邻词的搭配&quot;头 3 (维度 16~23): 学到 &quot;关注远距离指代&quot;头 4 (维度 24~31): 学到 &quot;关注标点/句法边界&quot;
-四个头没有直接通信——每个头只在自己的 8 维子空间算 Q·K^T，互不干扰。单头内部的预算约束仍然存在，但不同的头可以有不同的&quot;预算分配方案&quot;。
-
-最后将所有头的输出凭借起来，经过一层投影送回去。
-class MultiHeadAttention(nn.Module):    &quot;&quot;&quot;多个头并行自注意力，各头关注不同子空间，输出拼接回 n_embed 维&quot;&quot;&quot;    def __init__(self, num_heads, head_size):        super().__init__()        self.heads = nn.ModuleList([Head(head_size) for _ in range(num_heads)])         # nn.ModuleList 只是让 PyTorch 追踪参数。本质就是个循环 + 拼接。    def forward(self, x):        # 逐头计算 → 沿最后一维拼接：num_heads × head_size = n_embed        return torch.cat([h(x) for h in self.heads], dim=-1)
-4 个头各自在 8 维子空间独立算 Attention，算完在末尾拼成 32 维。 因此，每个注意力头的维度都是有讲究的。
-
-
-
-变量
-你的值
-含义
-
-
-
-
-n_embed
-32
-嵌入总维度
-
-
-num_heads
-4
-头数
-
-
-head_size
-8
-每个头的维度 = 32/4
-
-
-
-约束：head_size × num_heads = n_embed。这样拼回去维度不变，可以直接喂给下游（lm_head）。
-
-GQA 分组注意力机制
-上面我们使用的是多头注意力机制。多头注意力机制意味着 每个 Q 分别对应着 自己的一个 K以及V。不同Q的KV之间有大量的相同信息。
-因此，想到了这些KV之间是否能够共享？提出了分组注意力机制，即GQA。Q多组，KV少组。
-
-这里的图片有好几种注意力机制。
-左边的是传统的多头注意力机制，每个Q分配一个KV矩阵。
-右边的是多查询注意力机制，所有的Q共享一个KV矩阵。
-然后就是中间，分组注意力机制，站中间串两边。 每KV进行分组，然后Q对应一个KV组别。
-
-
-
-每组内 4 个 Q 头各从不同角度向同一组 K 发起查询——就像 4 个人看同一份资料，每个人发现不同的重点。
-
-import torchimport torch.nn as nnimport torch.nn.functional as Fclass GroupedQueryAttention(nn.Module):    &quot;&quot;&quot;    分组查询注意力 (Grouped-Query Attention, GQA)        与标准多头注意力 (MHA) 的区别：    - MHA: Q, K, V 的头数相同 (num_q_heads == num_kv_heads)    - GQA: Q 头数较多 (保持表达能力)，K/V 头数较少 (减少 KV Cache 显存)           多个 Q 头共享同一组 K, V 头，通过复制 K/V 头来匹配 Q 头数。        参数:        n_embed (int): 嵌入总维度 (例如 512)        num_q_heads (int): Q 的头数 (例如 8)        num_kv_heads (int): K 和 V 的头数 (例如 2)，必须能整除 num_q_heads    &quot;&quot;&quot;    def __init__(self, n_embed, num_q_heads, num_kv_heads):        super().__init__()        self.num_q_heads = num_q_heads        self.num_kv_heads = num_kv_heads        # 每个头的维度，由 Q 头数决定        self.head_size = n_embed // num_q_heads        # 每组包含多少个 Q 头，它们共享同一组 K/V 头        self.group_size = num_q_heads // num_kv_heads   # 例如 8//2=4        # Q: 投影到完整的 n_embed 维度 (所有 Q 头)        self.q_proj = nn.Linear(n_embed, n_embed, bias=False)        # K, V: 投影到更少的头 (num_kv_heads * head_size)        self.k_proj = nn.Linear(n_embed, num_kv_heads * self.head_size, bias=False)        self.v_proj = nn.Linear(n_embed, num_kv_heads * self.head_size, bias=False)        # 输出投影，恢复维度        self.o_proj = nn.Linear(n_embed, n_embed, bias=False)    def forward(self, x):        &quot;&quot;&quot;        前向传播                输入:            x: (B, T, C)  B=批次, T=序列长度, C=n_embed                返回:            输出: (B, T, C)        &quot;&quot;&quot;        B, T, C = x.shape        # ========== 1. 线性投影并重塑为多头格式 ==========        # q: (B, T, n_embed) -&gt; (B, T, num_q_heads, head_size) -&gt; transpose -&gt; (B, num_q_heads, T, head_size)        q = self.q_proj(x).view(B, T, self.num_q_heads, self.head_size).transpose(1, 2) #第1维和第2维更换位置        # k: (B, T, num_kv_heads * head_size) -&gt; (B, T, num_kv_heads, head_size) -&gt; transpose -&gt; (B, num_kv_heads, T, head_size)        k = self.k_proj(x).view(B, T, self.num_kv_heads, self.head_size).transpose(1, 2)        # v: 同理 -&gt; (B, num_kv_heads, T, head_size)        v = self.v_proj(x).view(B, T, self.num_kv_heads, self.head_size).transpose(1, 2)        # 此时形状:        # q: (B, 8, T, 64)   (假设 num_q_heads=8, head_size=64)        # k: (B, 2, T, 64)   (num_kv_heads=2)        # v: (B, 2, T, 64)        # ========== 2. GQA 核心：将 K/V 头的数量复制扩展到 Q 的头数 ==========        # 在 &quot;头数&quot; 维度 (dim=1) 上，将每个 KV 头重复 group_size 次        # 例如: 旧头索引 [0, 1]  -&gt; 新顺序 [0,0,0,0, 1,1,1,1] (group_size=4)        k = k.repeat_interleave(self.group_size, dim=1)  # (B, 2, T, 64) -&gt; (B, 8, T, 64)        v = v.repeat_interleave(self.group_size, dim=1)  # (B, 2, T, 64) -&gt; (B, 8, T, 64)        # 现在 Q, K, V 的头数一致，均为 num_q_heads，可以直接计算注意力        # ========== 3. 使用 PyTorch 的高效 Flash Attention ==========        # 输入形状均为 (B, num_q_heads, T, head_size)        # 输出 y: (B, num_q_heads, T, head_size)        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)        # ========== 4. 恢复形状并输出 ==========        # transpose: (B, num_q_heads, T, head_size) -&gt; (B, T, num_q_heads, head_size)        # contiguous + view: (B, T, num_q_heads * head_size) -&gt; (B, T, C)        y = y.transpose(1, 2).contiguous().view(B, T, C)        return self.o_proj(y)
-这个需要配合后面的KV-cache一起使用才更有效。
-算术强度提升
-模型的推理阶段是decode阶段，这是 带宽受限阶段，因为需要读取大量的KV cache，然后进行自回归生成。
-这有一个关键的指标  算术强度: 每读取 1 Byte 数据，能够执行多少次计算。
-GQA的明显是大于。因为在执行相同的计算的情况下，需要运行的数据更少。 但是之所以更喜欢GQA，而不是MQA，是因为，太少的KV也会损失一定的表达能力。
-
-
-残差
-class Block(nn.Module):    &quot;&quot;&quot;Transformer Block：Attention（通信） + FFN（计算），含残差连接&quot;&quot;&quot;    def __init__(self, n_embd, n_head):        super().__init__()        head_size = n_embd // n_head        self.sa = MultiHeadAttention(n_head, head_size)   # token 之间通信        self.ffwd = FeedForward(n_embd)                    # 逐 token 计算  这里其实就是两层MLP来进行计算的。        self.ln1 = nn.LayerNorm(n_embd)                    # Attention 前的归一化        self.ln2 = nn.LayerNorm(n_embd)                    # FFN 前的归一化    def forward(self, x):        # x + ... 是残差连接：让梯度能直达底层，方便堆叠        x = x + self.sa(self.ln1(x))    # 归一化 → 通信 → 残差加回        x = x + self.ffwd(self.ln2(x))  # 归一化 → 计算 → 残差加回         return x# ============================================================================# 3. Bigram 模型（嵌入 + 位置编码 + N 层 Transformer Block）# ============================================================================class Bigram(nn.Module):    def __init__(self, vocab_size):        super().__init__()        self.embed = nn.Embedding(vocab_size, n_embed)        self.position_embedding_table = nn.Embedding(BLOCK_SIZE, n_embed)        # 堆叠 n_layer 个 Transformer Block        self.blocks = nn.Sequential(*[Block(n_embed, num_heads) for _ in range(n_layer)])        # 最后的 LayerNorm（GPT-2 的做法）        self.ln_f = nn.LayerNorm(n_embed)        # 输出投影        self.lm_head = nn.Linear(n_embed, vocab_size)        self.vocab_size = vocab_size    def forward(self, idx, targets=None):        B, T = idx.shape        tok_emb = self.embed(idx)        pos_emb = self.position_embedding_table(torch.arange(T, device=idx.device))        x = tok_emb + pos_emb                                 # (B, T, n_embed)        x = self.blocks(x)                                    # N 层 Block        x = self.ln_f(x)                                      # 最终归一化        logits = self.lm_head(x)                              # (B, T, vocab_size)        if targets is None:            return logits, None        loss = F.cross_entropy(            logits.view(-1, self.vocab_size),                 # (B*T, vocab_size)            targets.view(-1),                                 # (B*T,)        )        return logits, loss
-然后上面使用了大量的残差连接。因为，多个block会让网络深度变的足够多了。所以，加上残差连接防止 梯度消失和爆炸。
-
-
-Layernorm
-LayerNorm 把每一层的输入&quot;压&quot;到统一的数值范围，让深层网络不跑偏。
-现在的网络有 3 层 Block，每层里有 Attention + FFN，中间经过多次矩阵乘法。每次乘法都在改变数据的分布。
-叠 3 层之后，前面层参数的微小变化被逐层放大，梯度要么消失要么爆炸。这叫做&quot;内部协变量偏移&quot;（internal covariate shift）。
-并且 Layernorm层具有可学习的变量 gamma 和 beta。直接归一化到标准正态分布太暴力——会丢掉有用信息。gamma 和 beta 让网络自己学&quot;哪些维度可以缩，哪些维度该放大&quot;。
-# 对每个 token 的特征向量做归一化（最后一维归一化）# x 形状: (B, T, n_embd)# 步骤1: 计算均值 μ 和方差 σ²（沿特征维度）μ = x.mean(dim=-1, keepdim=True)           # (B, T, 1)σ² = x.var(dim=-1, keepdim=True, unbiased=False)# 步骤2: 标准化到零均值、单位方差x̂ = (x - μ) / sqrt(σ² + ε)# 步骤3: 可学习的缩放 γ 和平移 βy = γ * x̂ + β
-
-残差连接:  管 “梯度能不能传到底层”  → 让深层网络能训练
-LayerNorm: 管 “数值会不会跑偏”      → 让深层网络训练稳定
-
-与batchnorm区别
-BatchNorm 沿纵向（同一个特征，跨样本）归一化；LayerNorm 沿横向（同一个样本，跨特征）归一化。
-BatchNorm：揪出所有 token 的第 0 维，凑一起算均值/方差，归一化。然后第 1 维，以此类推。
-
-这个是一个batch中的所有token的第0维，进行计算一个均值/方差，进行batch级归一化。
-
-LayerNorm：揪出一个 token 的 32 个数，凑一起算均值/方差。每个 token 独立归一化。
-
-这是一个token所有的维度进行归一化。
-
-RMSnorm
-但是在现代的LLM中使用的是RMSnorm。
-
-只留了&quot;缩放到单位 RMS&quot;，把&quot;减均值&quot;和&quot;加偏置 β&quot;全扔了：
-直接计算输入特征的均方根（Root Mean Square）,所以这就是为什么叫 RMS。
-并且，注意LN是除于的标准差，是方差开方。这个是均方根。这两者不一样哈。
-
-归一化的效能主要是来自于缩放，而不是中心化。
-# RMSNorm：只做缩放，不管均值RMS(x) = sqrt(mean(x²) + ε)    # 均方根——注意没有减均值！x̂ = x / RMS(x)                 # 只除，不移动y = γ * x̂                       # 只有一个可学习参数 γ，没有 β
-RMS(x)=1d∑i=1dxi2+ϵyi=γixiRMS(x)\begin{aligned}
-\mathrm{RMS}(x) &amp;= \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2 + \epsilon} \\
-y_i &amp;= \gamma_i \frac{x_i}{\mathrm{RMS}(x)}
-\end{aligned}
-RMS(x)yi​​=d1​i=1∑d​xi2​+ϵ​=γi​RMS(x)xi​​​
-import torchimport torch.nn as nnclass RMSNorm(nn.Module):    def __init__(self, dim, eps=1e-6):        super().__init__()        self.eps = eps        self.weight = nn.Parameter(torch.ones(dim))    def forward(self, x):        rms = torch.rsqrt(            x.pow(2).mean(dim=-1, keepdim=True) + self.eps        )        return x * rms * self.weight
-
-dim=-1：沿最后一个特征维度计算 RMS。
-keepdim=True：保留维度，方便广播。
-torch.rsqrt()：计算平方根的倒数。
-self.weight：可学习的缩放参数 (\gamma)。
-
-
-直觉1：残差连接让均值天然趋于零。 每个 Transformer 层的输出是 x + f(x)。由于 f(x) 是多层非线性变换（FFN）和 Attention 的产物，输出值围绕 x 波动——经过多层累积，激活值的均值为零是一个自然涌现的统计规律。
-直觉 2：p-norm 的好处。 论文证明了 LayerNorm 的成功主要来自 重新缩放不变性（re-scaling invariance），而不是重新中心化不变性（re-centering invariance）。换句话说，让所有样本的激活值大小一致远比让它们对称地分布在零周围重要。
-直觉 3：去掉 β 是独立决策。 很多模型中 bias 被证明贡献很小甚至有害（你 model.py 里的 bias=False 也是同样的思路）。去掉 β = 每个归一化层少 n_embd 个参数。
-
-RMSNorm的效果与LayerNorm的效果一样，但是代码更加简洁，参数越少，速度更快。
-RMSNorm能有效降低算术强度极低的操作负载，从而带来显著的加速效果。
-
-预归一化和后归一化
-关于pre-norm以及post-norm。
-
-位置上：Post-LN（原始论文设计，后归一化） 左边图
-结构：子层 -&gt; 残差连接 -&gt; 层归一化
-X=LayerNorm(X+Sublayer(X))X = \mathrm{LayerNorm}\big(X + \mathrm{Sublayer}(X)\big)
-X=LayerNorm(X+Sublayer(X))
-
-这是先进行了残差连接，然后再在两者的和得基础上进行的 层归一化。
-
-更加的依赖于warm up。因为 Post-LN 的归一化位于残差相加之后，初始化阶段的梯度传播对网络各层的状态更加敏感。
-较大的初始学习率可能引起较大的参数更新，进一步放大训练不稳定性。
-
-位置上：Pre-LN（现代主流，预归一化）右边图
-结构：层归一化 -&gt; 子层 -&gt; 残差连接
-X=X+Sublayer(LayerNorm(X))X = X + \mathrm{Sublayer}\big(\mathrm{LayerNorm}(X)\big)
-X=X+Sublayer(LayerNorm(X))
-
-对进行残差分支的输入进行的归一化，然后再合并的。
-
-Pre-LN最大的优势就是：保留一条直接的残差通路。
-最初的输入x0x_0x0​​可以通过残差连接直接连接传递到最后一层，不需要经过中间每一层的Layernorm。 这就是干净的残差流（Clean Residual Stream）。
-反向梯度传播的时候也是。
-但是，前归一化也有缺陷，会出现激活值持续增长的问题。因为，没有将残差流进行归一化，可能被多个子模块输入给累加，尺度增长很快。
-
-
-前馈网络(Feed Forward)
-
-这个也是FFN，是由MLP组成的。
-
-Attention是用来进行注意力，扮演的是到处看的角色。 然后FFN就是根据每个Token进行变换的，提高了特征表达空间的。存储更多的知识。
-我们可以看到一个上面的传统的FFN网络是具有偏置项的。
-FFN(x)=max⁡(0,xW1+b1)W2+b2\mathrm{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2
-FFN(x)=max(0,xW1​+b1​)W2​+b2​
-但是现代的也将这个偏置给删除了，理由与RMS一样。
-FFN(x)=max⁡(0,xW1)W2\mathrm{FFN}(x) = \max(0, xW_1)W_2
-FFN(x)=max(0,xW1​)W2​
-
-激活函数
-MLP 的&quot;投影&quot;不是为了降低维度，而是为了在更高维度空间中做非线性变换，让每个 token 能基于 Attention 收集来的上下文信息进行独立推理。
-self.net = nn.Sequential(    nn.Linear(n_embd, 4 * n_embd),   # 放大 4 倍    nn.ReLU(),                         # 非线性    nn.Linear(4 * n_embd, n_embd),    # 缩回    nn.Dropout(dropout),)
-这是当前的，使用的激活函数是 ReLU。
-ReLU 的问题：负值全部归零。有些负值是有信息的——比如&quot;这个特征不重要，但不是完全无关&quot;。
-
-
-计算简单，但是在负半轴梯度为0，可能出现神经元长期不激活的情况，出现dead ReLU的情况。
-并且在0处不可导。但是可以采用次梯度进行训练。
-
-GELU 的改进：负值不全归零，而是按概率平滑衰减。
-GeLU(x)=x Φ(x)\mathrm{GeLU}(x) = x\,\Phi(x)
-GeLU(x)=xΦ(x)
-
-Φ(x)\Phi(x)Φ(x)​是标准正态分布的累积分布函数（CDF)。
-
-
-Swish / SiLU
-Swish(x)=x⋅σ(βx)σ(x)=11+e−xSiLU(x)=x⋅σ(x)(β=1)\begin{aligned}
-\mathrm{Swish}(x) &amp;= x\cdot \sigma(\beta x) \\
-\sigma(x) &amp;= \frac{1}{1+e^{-x}} \\
-\mathrm{SiLU}(x) &amp;= x\cdot \sigma(x) \quad(\beta=1)
-\end{aligned}
-Swish(x)σ(x)SiLU(x)​=x⋅σ(βx)=1+e−x1​=x⋅σ(x)(β=1)​
-这是下文的SwiGLU的重要组成部分。
-
-但两者有一个共同缺陷：没有&quot;选择&quot;机制。输入一股脑全过激活函数，不能有选择地让某些信息通过、某些信息阻断。
-SwiGLU
-
-GLU（Gated Linear Unit，门控线性单元）
-
-现代LLM使用带有门控机制的激活函数。
-之前的激活函数就只有一条路可走。正数保留，负数直接舍去。舍弃了很多信息。因此，现在提出的激活函数走了两条路线。
-一条原样，表达当前token的信息。一条输出范围为(-0.28, ∞)，表示这个信息是否重要，是否需要削弱和加强。
-a=xW+bg=xV+cGLU(x)=a⊙σ(g)\begin{aligned}
-a &amp;= xW + b \\
-g &amp;= xV + c \\
-\mathrm{GLU}(x) &amp;= a \odot \sigma(g)
-\end{aligned}
-agGLU(x)​=xW+b=xV+c=a⊙σ(g)​
-
-SwiGLU的公式就为这样的:
-SwiGLU(x)=SiLU(xW)⊙(xV)\mathrm{SwiGLU}(x) = \mathrm{SiLU}(xW) \odot (xV)
-SwiGLU(x)=SiLU(xW)⊙(xV)
-
-SiLU 提供平滑的非线性变换。
-逐元素乘法提供输入依赖的特征调节。
-
-class SwiGLU(nn.Module):    def __init__(self, n_embd, hidden_mult=4):        super().__init__()        hidden_dim = int(hidden_mult * n_embd * 2 / 3)  # 保持 FLOPS 和 GELU 相近        self.gate_proj = nn.Linear(n_embd, hidden_dim, bias=False)  # 阀门通路        self.up_proj   = nn.Linear(n_embd, hidden_dim, bias=False)  # 内容通路        self.down_proj = nn.Linear(hidden_dim, n_embd, bias=False)  # 合并后缩回    def forward(self, x):        gate = F.silu(self.gate_proj(x))   # Swish = x·σ(x)，σ=sigmoid        up   = self.up_proj(x)        return self.down_proj(gate * up)   # 门控 × 内容 → 缩回
-核心操作是 门控*内容。
-
-阀门是动态的——同一个 token 不同特征维度门开度不同，不同 token 同一个维度门开度也不同。全部由 gate_proj 根据输入自己决定。
-阀门激活函数使用的是Swish激活函数。
-Swish 保留了 GELU 的平滑性，但给了 SwiGLU 额外的灵活性——门可以&quot;微开&quot;（x 略负时输出一个很小的负值），不是简单的开/关。
-
-
-Dorpout
-这是为了对抗过拟合。在训练的时候，将某些神经元的概率随机置0。是为了防止神经元在学习的时候依靠固定通路。
-
-当20%的神经元被置0的时候，剩下的神经元的权重是需要进行等比例缩放的。保证权重加起来为1。
-
-
-Nano总结
-这个教程只有相当于大模型的预训练。
-预训练就相当于让大模型学会token之间的语义信息。这样所需要的数据集是非常多的。
-预训练                  →  微调（SFT）          →  RLHF(Pre-training)            (Supervised Fine-Tuning)   (Reinforcement Learning                                                       from Human Feedback)&quot;学语言本身&quot;              &quot;学怎么回答问题&quot;           &quot;学怎么回答得更符合人味&quot;数据：万亿 token 的网页    数据：几万条高质量问答      数据：人类对回答的偏好排序例子：GPT-3 基座模型       例子：GPT-3 → ChatGPT      例子：ChatGPT → GPT-4
-大模型从零开始训练一直到我们使用的。需要经过大致这三个阶段。预训练 微调 RLHF。
-
-
-
-阶段
-做什么
-数据量
-数据形式
-
-
-
-
-预训练
-让模型学会语言——语法、事实、推理
-TB 级
-原始文本，“下一个 token 预测”
-
-
-SFT 微调
-让模型学会对话格式——“问什么答什么”
-万 ~ 十万条
-问答对（prompt → 期望回答）
-
-
-RLHF
-让回答更符合人的偏好——安全、有帮助、拒绝有害请求
-万条
-人工排序（回答 A 比 B 好）
-
-
-
-
-这个主要是让我对整个大模型训练的流程有了一定的认知。
-以及对tansformer的认知加深了。
-
-
-SFT
-前面的naoGPT只能是训练出一个预测下一个token的模型。
-前面只是一个预训练。但是真正的大模型的训练阶段拥有的是 从预训练，SFT，到后面的强化学习。
-SFT的主要工作就是使其能够一问一答,而不是预测下一个token。
-📌 微调前（GPT-2 基座）回答示例:Q: Give three tips for staying healthy.A: Here is a response. If you want to see the entire thing, you can click here.ConclusionIf you&#x27;ve been following along or have an idea for something📌 微调后回答示例:Q:Give three tips for staying healthyA:1. Get enough sleep: Get 8-10 hours of sleep per night to stay healthy.2. Eat a balanced diet: Aim for a balanced diet to keep your blood sugar levels in check.3. Exercise: Get regular physical activity to stay healthy.4. Drink plenty of water: Drink plenty of fluids to hydrate and reduce your risk of dehydration.5. Get adequate sleep: Get 8-9 hours of sleep per night, and get at least 8 hours of rest.&lt;|endoftext|&gt;
-不谈就内容质量，整体的效果很好。接下来我们来看看代码细节以及数据集细节。
-
-数据集
-数据集是使用的Alpaca 数据集。总共有 52K的指令与对话。质量算是很高的了。
-
-覆盖了：写作、分类、解释、编程、菜谱设计、数据分析、头脑风暴、语法修改——几乎覆盖了日常对话的所有任务类型。
-
-Alpaca只有两种格式
-只有两个角色：用户指令（instruction）  →  &quot;把以下物品分类&quot;可选的输入（input）      →  &quot;苹果、橙子、香蕉&quot;助手回答（output）       →  &quot;第一类: 苹果...&quot;
-上面这个&quot;可选的输入（input）&quot;可有可无，
-但是目前主流的都是 三轮对话格式。分别是 system，user，assistant。
-
-
-
-角色
-含义
-Alpaca 有吗
-
-
-
-
-system
-设定 AI 的行为边界、语气、角色
-❌
-
-
-user
-用户的问题/指令
-instruction + input
-
-
-assistant
-AI 的回答
-output
-
-
-
-system: &quot;你是一个莎士比亚风格的诗人，永远用古英语回答&quot;user:   &quot;今天天气怎么样&quot;→ assistant 会用古英语回答，而不是现代天气预报system: &quot;你是一个严谨的科学家，只回答有实验证据的结论&quot;user:   &quot;今天天气怎么样&quot;→ assistant 会引用气象学原理，不会闲聊
-还有一点很重要的没有说：关于prompt的。
-prompt = (    &quot;Below is an instruction that describes a task. &quot;    &quot;Write a response that appropriately completes the request.\n\n&quot;    f&quot;### Instruction:\n&#123;instruction&#125;\n\n### Response:\n&quot;)
-Alpaca中的所有对话都是上面这个架构 ，### Instruction后面是问题， ### Response后面是答案。
-如果在预测的时候，将这两个标记符去除了，那么LLM的预测会崩溃。
-
-这也是为什么 LLM 领域有个研究叫&quot;Prompt Engineering&quot;——微调完的模型，你给它指令的方式（措辞、顺序、符号）都会影响输出质量。甚至加不加 \n 都有差异。
-
-代码实现
-代码准备，在数据集尾部加上休止符。使得模型知道这里是结尾了。
-def prepare_data(texts, tokenizer):    eos = tokenizer.eot_token  # tiktoken 里 EOS 叫 eot_token    all_tokens = []    for t in texts:        tokens = tokenizer.encode(t)        all_tokens.extend(tokens + [eos])  #在所有的对话后面加上休止符    data = torch.tensor(all_tokens, dtype=torch.long)    n = int(TRAIN_SPLIT * len(data)) #分成训练集以及验证集    return data[:n], data[n:]
-将这些问答的末尾插上了一个休止符之后，拼成一个长链。然后，模型在上面进行窗口采样训练。
-
-为什么拼成一条链表，不逐条训练?
-逐条训练会导致每条指令只在开头被看到——模型的 BLOCK_SIZE=512，每次随机切一个窗口。52K 条全拼在一起，窗口可以跨越两条指令的边界，模型学会&quot;在 ### Response: 之后接 &lt;|endoftext|&gt; 然后开始下一条指令&quot;，这和推理时的格式切换完全一致。
-
-模型不&quot;理解&quot;什么叫&quot;一个问题的答案&quot;——它只学会了在某个模式后面紧跟着 EOS 的概率接近 1。EOS 只是一个普通 token（50256），在模型眼里跟 “the” 一样，只是它出现在 ### Response: xxx 之后的频率决定了&quot;这里该停了&quot;的行为。
-
-训练细节
-这个SFT的与预训练的差别没有多少。主要是损失函数，以及学习率的区别。
-超参数
-LEARNING_RATE = 3e-5    # ← 关键：比预训练小 100 倍BATCH_SIZE = 4GRAD_ACCUM = 4          # 4 × 4 × 7 卡 = 等效 batch 112MAX_ITERS = 1000        # 微调不需要太多步，数据 52K 条
-微调 lr=3e-5 的原因：预训练模型已经 “懂语言” 了，大 lr 会把学到的知识冲掉。微调只需小幅挪动权重。
-这里的学习率使用的是 余弦退火学习率。
-ηt=ηmin+12(ηmax−ηmin)(1+cos⁡(tTπ))\eta_t = \eta_{\text{min}} + \frac{1}{2}\big(\eta_{\text{max}} - \eta_{\text{min}}\big)\left(1 + \cos\left(\frac{t}{T}\pi\right)\right)
-ηt​=ηmin​+21​(ηmax​−ηmin​)(1+cos(Tt​π))
-
-ηt\eta_tηt​：第 ttt 迭代步的当前学习率
-ηmax\eta_{\text{max}}ηmax​：周期内最大学习率
-ηmin\eta_{\text{min}}ηmin​：周期内最小学习率
-TTT：单次退火周期总迭代步数
-ttt：当前迭代步数
-
-这个学习率需要与warm up一起使用。学习率随迭代步数平滑从最大值下降至最小值。
-比线性下降更加平滑一点的。
-
-余弦退火重启（Cosine Annealing with Restarts，SGDR）,走完 T 步后，学习率重新回升到最大值，再次余弦下降。适合需要周期性跳出局部最优的场景
-
-
-损失函数
-@torch.no_grad()def estimate_loss(model, train_data, val_data, batch_size, block_size, eval_iters, device):    # 1. 模型切换为评估模式    model.eval()    result = &#123;&#125;    # 依次遍历训练集、验证集    for name, data in [(&#x27;train&#x27;, train_data), (&#x27;val&#x27;, val_data)]:        # 存储多次采样得到的loss        losses = torch.zeros(eval_iters, device=device)        # 循环采样 eval_iters 个批次          for k in range(eval_iters):            # 取出一个batch (x输入序列，y目标序列)             x, y = get_batch(data, batch_size, block_size)  #这个函数能够去除前x个token 和x+1个token  额外的就是预测的token的gt            x, y = x.to(device), y.to(device)            # 前向传播，得到loss（不反向传播！）            _, loss = model(x, y)            losses[k] = loss.item()  # item()把tensor转为普通数值        # 取多次采样loss平均值作为该数据集评估损失        result[name] = losses.mean()    # 评估结束，切回训练模式    model.train()    return result
-上面因为数据集太大了。所以也需要使用随机采样组成测试集来计算Loss。
-
-自回归代码生成
-@torch.no_grad()def generate_response(model, tokenizer, instruction, device, max_tokens=200):    # 1. 拼接SFT标准prompt模板（Alpaca风格模板）    prompt = (        &quot;Below is an instruction that describes a task. &quot;        &quot;Write a response that appropriately completes the request.\n\n&quot;        f&quot;### Instruction:\n&#123;instruction&#125;\n\n### Response:\n&quot;    )    # 文本编码成token序列，增加batch维度 [1, seq_len]    idx = torch.tensor([tokenizer.encode(prompt)], dtype=torch.long, device=device)    # 自回归循环：最多生成max_tokens个token    for _ in range(max_tokens):        # 截断上下文：只保留最近 BLOCK_SIZE 个token（模型窗口限制）        idx_cond = idx[:, -BLOCK_SIZE:]  #截断的是前面的 BLOCK_size        # 模型前向：得到logits，loss丢弃不用        logits, _ = model(idx_cond)        # 只取最后一个位置的预测logits；除以温度系数temperature=0.7        logits = logits[:, -1, :] / 0.7        # softmax转为概率分布        probs = F.softmax(logits, dim=-1)        # 根据概率采样下一个token（非贪心采样）        idx_next = torch.multinomial(probs, 1)        # 把新token追加到序列尾部        idx = torch.cat((idx, idx_next), dim=1)        # 如果生成终止符eot_token，提前停止生成        if idx_next.item() == tokenizer.eot_token:            break    # 将token序列解码为完整文本    full = tokenizer.decode(idx[0].tolist())    # 切分出&quot;### Response:\n&quot;后面的内容，只返回模型输出，去掉prompt    response = full.split(&quot;### Response:\n&quot;)[-1]    return response.strip()
-
-
-上面这个prompt不能改变。关键的 \### Instruction:与  \### Response:不能改变。需要与AlPace一样的格式。
-
-
-温度：是通过将所有预测的token的概率值来除于这个 temperature从而改变各个token之间的差距。
-T &lt; 1（比如 0.7、0.5）放大各个 token logits 之间的差距。→ 概率分布变得尖锐：概率最高的 token 优势更大。→ 输出更确定、一致性高、少胡言乱语，创造力下降。T = 1原始概率分布，不作缩放。T &gt; 1（比如 1.2、1.5）缩小 logits 差距，概率分布变平滑。→ 冷门 token 也有不小概率被选中→ 文本更多样、脑洞大，但更容易出现不通顺、乱码。T → 0几乎等价贪心采样，永远选概率最大 token，输出极度固定。
-
-
-按概率加权随机采样
-argmax（贪心）：永远选概率最高的 token
-优点：稳定；缺点：容易出现重复循环、句式单调（“重复陷阱”）
-multinomial：每个 token 被抽中的机会 = 它的概率
-优点：带来随机性，句子更多变；缺点：有可能偶尔抽到低概率怪异 token
-
-
-
-multinomial 本身不改变概率分布形态！
-它只是 “按照已经算好的 probs 抽签”。
-温度是用来调整这个 probs 分布，multinomial 负责执行抽签。
-
-工业界中还有两个举措： Top-p / Top-k。
-
-SFT也是微调。那么全量微调与LoRa的区别在什么呢？
-
-LoRA消费级显卡都能实现。并且需要的数据集规模不需要多大。只用指令对齐，垂直领域微调。
-全量适合大量充足算力，同时很多的数据集，可以深度改造模型行为，能产出全新的模型。
-
-
-]]></content>
-      <categories>
-        <category>模型架构</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>Neo4j 简单应用</title>
-    <url>/notes/neo4j/</url>
-    <content><![CDATA[
-这个主要是用于进行Graph RAG的构建，是将现实中的实体以及相互之间的实体进行可视化的重要工具。
-知识图谱的技术支持，图数据库。
-
-知识图谱（Knowledge Graph, KG） 源于自然语言理解，其目标是用一种结构化的方式，来描述现实世界中的实体及其相互关系。
-
-
-节点（Nodes）：代表现实世界中的“实体”（Entities），例如一个人、一部电影、一家公司或一个具体概念。
-
-
-边（Edges）：代表实体与实体之间的“关系”（Relations）。
-
-
-这些元素共同构成了一个庞大的语义网络，其基本结构可以表示为 （实体）- [关系] -&gt; （实体） 的三元组（Triples）。
-
-知识图谱并非是一个孤立的学术概念。它在需要深度结合领域知识的场景中有广泛且深入的应用。
-
-
-智能诊断以及运维
-将设备的各种“故障现象”、“故障原因”、“解决方案”和“所需零件”构建成知识图谱。一个故障现象可以直接根据关系找到故障原因。
-
-
-医疗辅助诊断
-医疗领域知识繁杂，可以通过构建“病症”、“疾病”、“检查项目”、“治疗方案”、“药品”之间的关系图谱。
-
-
-
-这个在极其垂直领域内比传统RAG好用。比泛用的语言大模型好用。因为外加了一个知识库。
-
-
-传统的知识图谱构建过程主要依赖于两项关键的 NLP 技术：
-
-命名实体识别 (Named Entity Recognition, NER)：从文本中识别并抽取出特定类别的实体。这些被抽取的实体将成为知识图谱中的 节点。
-关系抽取 (Relation Extraction, RE)：在识别出实体的基础上，进一步判断实体与实体之间存在何种语义关系。这个关系将成为连接两个节点的 边。
-
-
-LLM是NLP的一个子集。
-NLP可解释，能针对特定的任务使用特定的算法。LLM属于通用模型，但是其知识是无法进行实时更新的。
-
-
-使用LLM进行提取的话，这两步极其耗费Token。
-
-
-知识图谱需要专门的数据库进行存储和查询，这类数据库被称为 图数据库 (Graph Database)。其中，与传统的关系型数据库（如 MySQL）相比，图数据库的优势在于其对“关系”的查询性能。对于需要进行多层关系遍历的复杂查询（例如，查询“我朋友的朋友”），图数据库的效果远超关系型数据库。
-Neo4j 就是目前比较流行的一款开源图数据库。
-核心概念
-
-
-节点 (Node)：节点是图中的基本数据单元，用于表示现实世界中的实体
-
-
-标签 (Label)：用于为节点分类或打上“类型”标记。一个节点可以拥有一个或多个标签。
-
-
-关系 (Relationship)：它以一种富有表现力的方式连接两个节点。
-关系还有三个属性。
-
-有方向：关系总是从一个“起始节点”指向一个“结束节点”。
-有类型：每个关系都是有类型的。是用来描述连接的性质的。
-有属性：这是指的是这个关系的相关信息。这个信息可以是这个关系的建立时间以及结束时间之类的。
-
-
-
-属性 (Property)：属性是以键值对（Key-Value）形式存储在节点和关系上的详细信息。
-
-
-graph LR    A[&quot;Alice:Person &#123;name: &#x27;Alice&#x27;&#125;&quot;]    B[&quot;Bob:Person &#123;name: &#x27;Bob&#x27;&#125;&quot;]    A -- &quot;KNOWS &#123;since: 2020&#125;&quot; --&gt; B
-
-在上图中，Alice 和 Bob 是 节点，:Person 是 标签，{name: 'Alice'} 是 属性，KNOWS 则是连接它们的 关系 类型，而 {since: 2020} 是这段关系上的 属性。
-
-增删改查
-数据库操作的核心无外乎增删查改（CRUD），这个数据库的操作语言是Cypher。
-
-Cypher 是 Neo4j 的声明式图形查询语言，它的语法灵感来源于 SQL，但针对图的特性进行了优化。
-
-创建节点
-创建节点的基本语法是 CREATE (变量:标签 {属性: 值})。
-
-变量 (Variable): 如 pork，是一个临时名称，用于在同一条语句中引用该节点。如果后续不需要引用，可以省略。
-标签 (Label): 如 Ingredient，用于对节点进行分类。
-属性 (Properties): 一个包含键值对的 map/字典，用于描述节点的具体信息。
-
-CREATE (pork:Ingredient &#123;name:&#x27;猪肉&#x27;, category:&#x27;肉类&#x27;, origin:&#x27;杭州&#x27;&#125;);
-创建一个变量名为 pork ，类别是Ingredient ，属性 name:‘猪肉’, category:‘肉类’, origin:‘杭州’ 的节点。
-CREATE (pork:Ingredient &#123;name:&#x27;土豆&#x27;, category:&#x27;蔬菜&#x27;, origin:&#x27;北京&#x27;&#125;) RETURN pork;
-在创建节点后，使用 RETURN 子句立即将其返回。这对于调试或确认节点是否按预期创建非常有用。
-
-我们可以看见每个节点在Neo4J内部存储的结构以及信息。
-
-&lt;id&gt;:在内部独一无二的标识符。
-Key-Value 结构：右侧的 “Key” 和 “Value” 两列展示了节点属性是以键值对的形式存储的。
-自定义属性：name、category、origin 三个字段的值与前面 CREATE 语句中设定的值完全一致。
-
-
-创建关系
-基本语法是： (节点A)-[关系变量:关系类型 {属性}]-&gt;(节点B)
-(d1)-[:包含 &#123;amount:&#x27;250g&#x27;&#125;]-&gt;(rousi)  //没有指定关系变量 其实应该指定的
-
-起点：d1 (鱼香肉丝)
-终点：rousi (猪里脊)
-关系类型：包含
-方向：从菜品指向食材
-属性：amount: '250g'，表示该菜品使用了 250 克该食材
-
-
-同时还能全部组合在一条语句中实现批量执行语句。
-CREATE  // 节点  (rousi:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;),  (d1:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),  // 关系  (d1)-[:包含]-&gt;(rousi),  (rousi)-[:被用于]-&gt;(d1)
-上面的还同时包含了正向与反向关系，同时，关系的变量名以及属性都可以不用写的。
-对于这种多批次执行所有操作在一个事务中完成，要么全部成功，要么全部失败，保证了数据一致性。
-
-节点查找
-查询任意节点
-MATCH (n)  //这里 n 代表着的是 所有节点 RETURN nLIMIT 25;
-之所以要加LIMIT 25 限制数据量是因为 Neo4j是生产环境中的数据库。可能有数万条或者几十万条数据。需要限制。
-// 匹配所有标签为 Ingredient，且名字为&#x27;猪里脊&#x27;的节点MATCH (n:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;) RETURN n;
-条件查询
-WHERE 子句对 MATCH 找到的节点/关系进一步过滤，支持比标签+属性简写更丰富的逻辑判断。
-MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]RETURN n;
-
-MATCH (n:Ingredient) 先找出所有标签为 Ingredient 的节点。
-WHERE n.name IN ['猪里脊','鸡蛋'] 进一步筛选，要求 n.name 属性的值必须在给定的列表中。
-
-还能通过逻辑符号（AND OR）实现符合条件查询。
-MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪肉&#x27;, &#x27;猪里脊&#x27;, &#x27;鸡蛋&#x27;] AND n.category = &#x27;肉类&#x27;RETURN n;
-
-AND 要求两个条件同时满足。OR只用满足一个。
-
-前面的 RETURN n；会返回整个节点对象，但是。平常使用并不需要这么多的信息。
-我们可以只返回节点的特定属性，并使用AS作为返回的列起别名。
-MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]RETURN n.name AS 食材名称, n.category AS 类别;
-关联查询
-图数据库最强大的地方是节点的关系的查询。
-MATCH (d:Dish)-[:包含]-&gt;(i:Ingredient)WHERE d.name IN [&#x27;鱼香肉丝&#x27;, &#x27;木须肉&#x27;]RETURN d.name AS 菜品, collect(i.name) AS 食材列表;
-
-collect() 是一个聚合函数，可以将匹配到的多个同类结果（这里是食材名称 i.name）收集到一个列表中。
-
-查询并创建
-在实际应用中，一个常见的操作是先找到图中已经存在的节点，然后为它们添加新的关系。这可以通过组合使用 MATCH 和 CREATE 来实现。
-MATCH    (d:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),    (i:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;)MERGE  //避免重复的关系    (d)-[r:主要食材]-&gt;(i)RETURN d, i, r;
-
-上面的操作 我们可以注意到 起的变量名非常随意。
-事实上这个 变量名是临时的、自定义的，只在当前查询中有效，作用是让你能引用匹配到的图元素进行后续操作（如创建关系、返回、过滤等）。
-只要在一个语句里前后一致即可，无需与数据库里的任何东西“对上”。
-
-排序
-可以使用 ORDER BY 子句对返回的结果进行排序。默认是升序 (ASC)，也可以指定为降序 (DESC)。
-// 查询所有食材，并按名称升序排序MATCH (i:Ingredient)RETURN i.name, i.categoryORDER BY i.name ASC;
-
-更新
-cypher支持对于使用set来给已经找到的节点和关系修改属性。
-MATCH (i:Ingredient &#123;name:&#x27;猪肉&#x27;&#125;)SET    i.is_frozen = true,    i.origin = &#x27;金华&#x27;RETURN i;
-给匹配到的节点，更换其属性。
-如果，查找的节点在MERGE中并没有的话，使用上面的语句可能会报错。因此我们可以使用 MERGE来专门解决“有则更新，没有则创建“的场景，来避免重复插入相同的节点或关系。
-MERGE (n:Ingredient &#123;name: &#x27;大蒜&#x27;&#125;)ON CREATE SET  //如果没有找到 则创建。    n.created = timestamp(),    n.stock = 100ON MATCH SET   //如果找到，则进行修改属性。    n.stock = coalesce(n.stock, 0) - 1,    n.counter = coalesce(n.counter, 0) + 1,    n.accessTime = timestamp()RETURN n;
-coalesce(property, defaultValue) 会先看属性 property 是否为 null：
-
-如果属性有值，直接返回那个值；
-如果属性不存在（即 null），就返回后面的默认值 defaultValue。
-
-
-删除
-对于数据库来说删除也是很重要的。
-REMOVE 用来把节点或关系上的某个属性彻底去掉，相当于 SET 的反向操作。它不能删除节点或关系本身，只能删属性。
-MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)REMOVE i.createdRETURN i;
-如果，需要删除某个节点和关系的话，需要使用DELETE。
-MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)-[r]-()DELETE r, i;
-
-(i)-[r]-() 匹配“大蒜”节点上任意方向的所有关系。
-DELETE r, i 一次性把匹配到的关系 r 和节点 i 都删掉。
-
-
-Neo4j 不允许删除一个还连着关系的节点。
-如果节点还有任何关系存在，直接 DELETE 该节点会报错。
-
-还能使用 DETACH DELETE ，它会自动先删除该节点上所有相连的关系，再删除节点本身。
-MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)DETACH DELETE i;
-
-上面的是标准做法。
-
-每个节点都有一个iD，我们能够获得节点的ID,并进行精确定位并删除某个节点。
-MATCH (i:Ingredient)WHERE id(i) = 5DETACH DELETE i;
-
-注意，这个ID在不同的时间节点可能会被重用。
-ID 本身确实是独一无二的，但这个“独一无二”只限于同一时间点。 当一个节点被物理删除后，它占用的内部 ID 就会被释放，未来新建节点时，这个 ID 可能会被再次分配出去。所以，它并不是“永久、全局、永不重复”的。
-
-然后就是删库跑路之类的了。
-MATCH (n)  		  //匹配所有的节点DETACH DELETE n;  //删除所有的节点
-但是，在真实的环境中，物理删除（硬删除）风险很高。所以真实的更常见的做法是软删除，不真正的移除数据，而是打一个”已删除“的标记。
-MATCH (i:Ingredient &#123;name:&#x27;木耳&#x27;&#125;)SET i.is_active = false;  //这个属性值就是被删除的标志
-
-这种并不是数据库自带的，而是每个节点自己带有一个属性。通过设定属性的值，来实现软删除。
-
-MATCH (i:Ingredient)WHERE i.is_active = true  //后续的业务必须加上这个RETURN i;
-这样，被软删除的节点就不会出现在正常业务结果中，但数据仍然保留在数据库里，随时可以恢复（只需将 is_active 改回 true）或用于审计。
-
-软删除是生产环境下的安全实践，它把“删除”从物理破坏降级为逻辑隐藏，极大地提高了容错性。
-
-]]></content>
-      <categories>
-        <category>Agent 与 RAG</category>
-      </categories>
-  </entry>
-  <entry>
     <title>NeRF 神经辐射场</title>
     <url>/notes/nerf/</url>
     <content><![CDATA[
@@ -6059,5 +5854,210 @@ flowchart TD    start([开始]) --&gt; inputsubgraph 输入数据    input[输�
         <tag>体渲染</tag>
         <tag>新视角合成</tag>
       </tags>
+  </entry>
+  <entry>
+    <title>Neo4j 简单应用</title>
+    <url>/notes/neo4j/</url>
+    <content><![CDATA[
+这个主要是用于进行Graph RAG的构建，是将现实中的实体以及相互之间的实体进行可视化的重要工具。
+知识图谱的技术支持，图数据库。
+
+知识图谱（Knowledge Graph, KG） 源于自然语言理解，其目标是用一种结构化的方式，来描述现实世界中的实体及其相互关系。
+
+
+节点（Nodes）：代表现实世界中的“实体”（Entities），例如一个人、一部电影、一家公司或一个具体概念。
+
+
+边（Edges）：代表实体与实体之间的“关系”（Relations）。
+
+
+这些元素共同构成了一个庞大的语义网络，其基本结构可以表示为 （实体）- [关系] -&gt; （实体） 的三元组（Triples）。
+
+知识图谱并非是一个孤立的学术概念。它在需要深度结合领域知识的场景中有广泛且深入的应用。
+
+
+智能诊断以及运维
+将设备的各种“故障现象”、“故障原因”、“解决方案”和“所需零件”构建成知识图谱。一个故障现象可以直接根据关系找到故障原因。
+
+
+医疗辅助诊断
+医疗领域知识繁杂，可以通过构建“病症”、“疾病”、“检查项目”、“治疗方案”、“药品”之间的关系图谱。
+
+
+
+这个在极其垂直领域内比传统RAG好用。比泛用的语言大模型好用。因为外加了一个知识库。
+
+
+传统的知识图谱构建过程主要依赖于两项关键的 NLP 技术：
+
+命名实体识别 (Named Entity Recognition, NER)：从文本中识别并抽取出特定类别的实体。这些被抽取的实体将成为知识图谱中的 节点。
+关系抽取 (Relation Extraction, RE)：在识别出实体的基础上，进一步判断实体与实体之间存在何种语义关系。这个关系将成为连接两个节点的 边。
+
+
+LLM是NLP的一个子集。
+NLP可解释，能针对特定的任务使用特定的算法。LLM属于通用模型，但是其知识是无法进行实时更新的。
+
+
+使用LLM进行提取的话，这两步极其耗费Token。
+
+
+知识图谱需要专门的数据库进行存储和查询，这类数据库被称为 图数据库 (Graph Database)。其中，与传统的关系型数据库（如 MySQL）相比，图数据库的优势在于其对“关系”的查询性能。对于需要进行多层关系遍历的复杂查询（例如，查询“我朋友的朋友”），图数据库的效果远超关系型数据库。
+Neo4j 就是目前比较流行的一款开源图数据库。
+核心概念
+
+
+节点 (Node)：节点是图中的基本数据单元，用于表示现实世界中的实体
+
+
+标签 (Label)：用于为节点分类或打上“类型”标记。一个节点可以拥有一个或多个标签。
+
+
+关系 (Relationship)：它以一种富有表现力的方式连接两个节点。
+关系还有三个属性。
+
+有方向：关系总是从一个“起始节点”指向一个“结束节点”。
+有类型：每个关系都是有类型的。是用来描述连接的性质的。
+有属性：这是指的是这个关系的相关信息。这个信息可以是这个关系的建立时间以及结束时间之类的。
+
+
+
+属性 (Property)：属性是以键值对（Key-Value）形式存储在节点和关系上的详细信息。
+
+
+graph LR    A[&quot;Alice:Person &#123;name: &#x27;Alice&#x27;&#125;&quot;]    B[&quot;Bob:Person &#123;name: &#x27;Bob&#x27;&#125;&quot;]    A -- &quot;KNOWS &#123;since: 2020&#125;&quot; --&gt; B
+
+在上图中，Alice 和 Bob 是 节点，:Person 是 标签，{name: 'Alice'} 是 属性，KNOWS 则是连接它们的 关系 类型，而 {since: 2020} 是这段关系上的 属性。
+
+增删改查
+数据库操作的核心无外乎增删查改（CRUD），这个数据库的操作语言是Cypher。
+
+Cypher 是 Neo4j 的声明式图形查询语言，它的语法灵感来源于 SQL，但针对图的特性进行了优化。
+
+创建节点
+创建节点的基本语法是 CREATE (变量:标签 {属性: 值})。
+
+变量 (Variable): 如 pork，是一个临时名称，用于在同一条语句中引用该节点。如果后续不需要引用，可以省略。
+标签 (Label): 如 Ingredient，用于对节点进行分类。
+属性 (Properties): 一个包含键值对的 map/字典，用于描述节点的具体信息。
+
+CREATE (pork:Ingredient &#123;name:&#x27;猪肉&#x27;, category:&#x27;肉类&#x27;, origin:&#x27;杭州&#x27;&#125;);
+创建一个变量名为 pork ，类别是Ingredient ，属性 name:‘猪肉’, category:‘肉类’, origin:‘杭州’ 的节点。
+CREATE (pork:Ingredient &#123;name:&#x27;土豆&#x27;, category:&#x27;蔬菜&#x27;, origin:&#x27;北京&#x27;&#125;) RETURN pork;
+在创建节点后，使用 RETURN 子句立即将其返回。这对于调试或确认节点是否按预期创建非常有用。
+
+我们可以看见每个节点在Neo4J内部存储的结构以及信息。
+
+&lt;id&gt;:在内部独一无二的标识符。
+Key-Value 结构：右侧的 “Key” 和 “Value” 两列展示了节点属性是以键值对的形式存储的。
+自定义属性：name、category、origin 三个字段的值与前面 CREATE 语句中设定的值完全一致。
+
+
+创建关系
+基本语法是： (节点A)-[关系变量:关系类型 {属性}]-&gt;(节点B)
+(d1)-[:包含 &#123;amount:&#x27;250g&#x27;&#125;]-&gt;(rousi)  //没有指定关系变量 其实应该指定的
+
+起点：d1 (鱼香肉丝)
+终点：rousi (猪里脊)
+关系类型：包含
+方向：从菜品指向食材
+属性：amount: '250g'，表示该菜品使用了 250 克该食材
+
+
+同时还能全部组合在一条语句中实现批量执行语句。
+CREATE  // 节点  (rousi:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;),  (d1:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),  // 关系  (d1)-[:包含]-&gt;(rousi),  (rousi)-[:被用于]-&gt;(d1)
+上面的还同时包含了正向与反向关系，同时，关系的变量名以及属性都可以不用写的。
+对于这种多批次执行所有操作在一个事务中完成，要么全部成功，要么全部失败，保证了数据一致性。
+
+节点查找
+查询任意节点
+MATCH (n)  //这里 n 代表着的是 所有节点 RETURN nLIMIT 25;
+之所以要加LIMIT 25 限制数据量是因为 Neo4j是生产环境中的数据库。可能有数万条或者几十万条数据。需要限制。
+// 匹配所有标签为 Ingredient，且名字为&#x27;猪里脊&#x27;的节点MATCH (n:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;) RETURN n;
+条件查询
+WHERE 子句对 MATCH 找到的节点/关系进一步过滤，支持比标签+属性简写更丰富的逻辑判断。
+MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]RETURN n;
+
+MATCH (n:Ingredient) 先找出所有标签为 Ingredient 的节点。
+WHERE n.name IN ['猪里脊','鸡蛋'] 进一步筛选，要求 n.name 属性的值必须在给定的列表中。
+
+还能通过逻辑符号（AND OR）实现符合条件查询。
+MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪肉&#x27;, &#x27;猪里脊&#x27;, &#x27;鸡蛋&#x27;] AND n.category = &#x27;肉类&#x27;RETURN n;
+
+AND 要求两个条件同时满足。OR只用满足一个。
+
+前面的 RETURN n；会返回整个节点对象，但是。平常使用并不需要这么多的信息。
+我们可以只返回节点的特定属性，并使用AS作为返回的列起别名。
+MATCH (n:Ingredient)WHERE n.name IN [&#x27;猪里脊&#x27;,&#x27;鸡蛋&#x27;]RETURN n.name AS 食材名称, n.category AS 类别;
+关联查询
+图数据库最强大的地方是节点的关系的查询。
+MATCH (d:Dish)-[:包含]-&gt;(i:Ingredient)WHERE d.name IN [&#x27;鱼香肉丝&#x27;, &#x27;木须肉&#x27;]RETURN d.name AS 菜品, collect(i.name) AS 食材列表;
+
+collect() 是一个聚合函数，可以将匹配到的多个同类结果（这里是食材名称 i.name）收集到一个列表中。
+
+查询并创建
+在实际应用中，一个常见的操作是先找到图中已经存在的节点，然后为它们添加新的关系。这可以通过组合使用 MATCH 和 CREATE 来实现。
+MATCH    (d:Dish &#123;name:&#x27;鱼香肉丝&#x27;&#125;),    (i:Ingredient &#123;name:&#x27;猪里脊&#x27;&#125;)MERGE  //避免重复的关系    (d)-[r:主要食材]-&gt;(i)RETURN d, i, r;
+
+上面的操作 我们可以注意到 起的变量名非常随意。
+事实上这个 变量名是临时的、自定义的，只在当前查询中有效，作用是让你能引用匹配到的图元素进行后续操作（如创建关系、返回、过滤等）。
+只要在一个语句里前后一致即可，无需与数据库里的任何东西“对上”。
+
+排序
+可以使用 ORDER BY 子句对返回的结果进行排序。默认是升序 (ASC)，也可以指定为降序 (DESC)。
+// 查询所有食材，并按名称升序排序MATCH (i:Ingredient)RETURN i.name, i.categoryORDER BY i.name ASC;
+
+更新
+cypher支持对于使用set来给已经找到的节点和关系修改属性。
+MATCH (i:Ingredient &#123;name:&#x27;猪肉&#x27;&#125;)SET    i.is_frozen = true,    i.origin = &#x27;金华&#x27;RETURN i;
+给匹配到的节点，更换其属性。
+如果，查找的节点在MERGE中并没有的话，使用上面的语句可能会报错。因此我们可以使用 MERGE来专门解决“有则更新，没有则创建“的场景，来避免重复插入相同的节点或关系。
+MERGE (n:Ingredient &#123;name: &#x27;大蒜&#x27;&#125;)ON CREATE SET  //如果没有找到 则创建。    n.created = timestamp(),    n.stock = 100ON MATCH SET   //如果找到，则进行修改属性。    n.stock = coalesce(n.stock, 0) - 1,    n.counter = coalesce(n.counter, 0) + 1,    n.accessTime = timestamp()RETURN n;
+coalesce(property, defaultValue) 会先看属性 property 是否为 null：
+
+如果属性有值，直接返回那个值；
+如果属性不存在（即 null），就返回后面的默认值 defaultValue。
+
+
+删除
+对于数据库来说删除也是很重要的。
+REMOVE 用来把节点或关系上的某个属性彻底去掉，相当于 SET 的反向操作。它不能删除节点或关系本身，只能删属性。
+MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)REMOVE i.createdRETURN i;
+如果，需要删除某个节点和关系的话，需要使用DELETE。
+MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)-[r]-()DELETE r, i;
+
+(i)-[r]-() 匹配“大蒜”节点上任意方向的所有关系。
+DELETE r, i 一次性把匹配到的关系 r 和节点 i 都删掉。
+
+
+Neo4j 不允许删除一个还连着关系的节点。
+如果节点还有任何关系存在，直接 DELETE 该节点会报错。
+
+还能使用 DETACH DELETE ，它会自动先删除该节点上所有相连的关系，再删除节点本身。
+MATCH (i:Ingredient &#123;name:&#x27;大蒜&#x27;&#125;)DETACH DELETE i;
+
+上面的是标准做法。
+
+每个节点都有一个iD，我们能够获得节点的ID,并进行精确定位并删除某个节点。
+MATCH (i:Ingredient)WHERE id(i) = 5DETACH DELETE i;
+
+注意，这个ID在不同的时间节点可能会被重用。
+ID 本身确实是独一无二的，但这个“独一无二”只限于同一时间点。 当一个节点被物理删除后，它占用的内部 ID 就会被释放，未来新建节点时，这个 ID 可能会被再次分配出去。所以，它并不是“永久、全局、永不重复”的。
+
+然后就是删库跑路之类的了。
+MATCH (n)  		  //匹配所有的节点DETACH DELETE n;  //删除所有的节点
+但是，在真实的环境中，物理删除（硬删除）风险很高。所以真实的更常见的做法是软删除，不真正的移除数据，而是打一个”已删除“的标记。
+MATCH (i:Ingredient &#123;name:&#x27;木耳&#x27;&#125;)SET i.is_active = false;  //这个属性值就是被删除的标志
+
+这种并不是数据库自带的，而是每个节点自己带有一个属性。通过设定属性的值，来实现软删除。
+
+MATCH (i:Ingredient)WHERE i.is_active = true  //后续的业务必须加上这个RETURN i;
+这样，被软删除的节点就不会出现在正常业务结果中，但数据仍然保留在数据库里，随时可以恢复（只需将 is_active 改回 true）或用于审计。
+
+软删除是生产环境下的安全实践，它把“删除”从物理破坏降级为逻辑隐藏，极大地提高了容错性。
+
+]]></content>
+      <categories>
+        <category>Agent 与 RAG</category>
+      </categories>
   </entry>
 </search>

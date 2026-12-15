@@ -1,17 +1,35 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/echojepa/">
+  <meta name="keywords" content="医学影像, EchoJEPA, 心脏超声, 自监督学习">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="EchoJEPA 论文详解：心脏超声视频中的潜空间预测与多视角融合">
+  <meta property="og:description" content="心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。">
+  <meta property="og:url" content="https://uphome.github.io/notes/echojepa/">
   
-    <link rel="canonical" href="https://uphome.github.io/notes/echojepa/">
-    <meta property="og:type" content="article">
-    <meta property="og:title" content="EchoJEPA 论文详解：心脏超声视频中的潜空间预测与多视角融合">
-    <meta property="og:description" content="心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。">
-    <meta property="og:url" content="https://uphome.github.io/notes/echojepa/">
+    <meta property="article:published_time" content="2026-08-03T13:05:41.000Z">
+    <meta property="article:section" content="医学影像">
+    
+    <meta property="article:tag" content="EchoJEPA">
+    <meta property="article:tag" content="心脏超声">
+    <meta property="article:tag" content="自监督学习">
+    
   
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="EchoJEPA 论文详解：心脏超声视频中的潜空间预测与多视角融合">
+  <meta name="twitter:description" content="心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。">
   <title>EchoJEPA 论文详解：心脏超声视频中的潜空间预测与多视角融合</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"EchoJEPA 论文详解：心脏超声视频中的潜空间预测与多视角融合","description":"心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。","datePublished":"2026-08-03T13:05:41.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/echojepa/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/echojepa/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["医学影像"],"keywords":"医学影像, EchoJEPA, 心脏超声, 自监督学习"}</script>
+  
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
   
@@ -22,6 +40,7 @@
   
   <link rel="stylesheet" href="/css/journal.css">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <script defer src="/js/journal.js"></script>
   <link rel="stylesheet" href="/css/stats.css">
   <script defer src="/js/stats.js"></script>
@@ -133,7 +152,7 @@
       <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
     <header class="post-header">
       <div class="post-meta"><time datetime="2026-08-03">2026-08-03</time>
-        医学影像 · EchoJEPA · 心脏超声 · 自监督学习
+        医学影像
         
       </div>
       <h1>EchoJEPA 心脏超声基础模型</h1>
@@ -290,7 +309,8 @@
   </article>
   <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
 </div>
-<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog></main>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
   
   <footer class="site-foot shell">
     <div><a href="/stats/">19 篇笔记 · 75,956 字</a>

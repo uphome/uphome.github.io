@@ -1,17 +1,35 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="同一个物体在不同时间出现在不同位置，NeRF 如何表示它？沿一条相机射线，解读形变网络如何将采样点映射到规范空间，再由规范网络与体渲染生成图像。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/d-nerf/">
+  <meta name="keywords" content="三维视觉, D-NeRF, 动态场景重建, 神经辐射场">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="D-NeRF 论文详解：动态场景重建与新视角合成">
+  <meta property="og:description" content="同一个物体在不同时间出现在不同位置，NeRF 如何表示它？沿一条相机射线，解读形变网络如何将采样点映射到规范空间，再由规范网络与体渲染生成图像。">
+  <meta property="og:url" content="https://uphome.github.io/notes/d-nerf/">
   
-    <link rel="canonical" href="https://uphome.github.io/notes/d-nerf/">
-    <meta property="og:type" content="article">
-    <meta property="og:title" content="D-NeRF 论文详解：动态场景重建与新视角合成">
-    <meta property="og:description" content="同一个物体在不同时间出现在不同位置，NeRF 如何表示它？沿一条相机射线，解读形变网络如何将采样点映射到规范空间，再由规范网络与体渲染生成图像。">
-    <meta property="og:url" content="https://uphome.github.io/notes/d-nerf/">
+    <meta property="article:published_time" content="2026-03-31T12:39:12.000Z">
+    <meta property="article:section" content="三维视觉">
+    
+    <meta property="article:tag" content="D-NeRF">
+    <meta property="article:tag" content="动态场景重建">
+    <meta property="article:tag" content="神经辐射场">
+    
   
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="D-NeRF 论文详解：动态场景重建与新视角合成">
+  <meta name="twitter:description" content="同一个物体在不同时间出现在不同位置，NeRF 如何表示它？沿一条相机射线，解读形变网络如何将采样点映射到规范空间，再由规范网络与体渲染生成图像。">
   <title>D-NeRF 论文详解：动态场景重建与新视角合成</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"D-NeRF 论文详解：动态场景重建与新视角合成","description":"同一个物体在不同时间出现在不同位置，NeRF 如何表示它？沿一条相机射线，解读形变网络如何将采样点映射到规范空间，再由规范网络与体渲染生成图像。","datePublished":"2026-03-31T12:39:12.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/d-nerf/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/d-nerf/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["三维视觉"],"keywords":"三维视觉, D-NeRF, 动态场景重建, 神经辐射场"}</script>
+  
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
   
@@ -22,6 +40,7 @@
   
   <link rel="stylesheet" href="/css/journal.css">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <script defer src="/js/journal.js"></script>
   <link rel="stylesheet" href="/css/stats.css">
   <script defer src="/js/stats.js"></script>
@@ -133,7 +152,7 @@
       <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
     <header class="post-header">
       <div class="post-meta"><time datetime="2026-03-31">2026-03-31</time>
-        三维视觉 · D-NeRF · 动态场景重建 · 神经辐射场
+        三维视觉
         
       </div>
       <h1>D-NeRF 动态神经辐射场</h1>
@@ -253,7 +272,8 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
   </article>
   <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
 </div>
-<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog></main>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
   
   <footer class="site-foot shell">
     <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
