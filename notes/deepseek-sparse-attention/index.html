@@ -4,15 +4,15 @@
   
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="编程、算法与机器学习的公开笔记">
+  <meta name="description" content="DeepSeek DSA 如何加速长序列注意力？拆解其用 FP8 Lightning Indexer 为历史 token 打分、经 Top-K 筛选后再计算注意力的流程，并理解 Hadamard 量化如何降低误差。">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://uphome.github.io/notes/deepseek-sparse-attention/">
   <meta name="keywords" content="模型架构">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="uphome · 学习笔记">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="DeepSeek Sparse Attention（DSA） · 学习笔记">
-  <meta property="og:description" content="编程、算法与机器学习的公开笔记">
+  <meta property="og:title" content="DeepSeek 稀疏注意力 DSA 详解：FP8 索引器与 Top-K 筛选">
+  <meta property="og:description" content="DeepSeek DSA 如何加速长序列注意力？拆解其用 FP8 Lightning Indexer 为历史 token 打分、经 Top-K 筛选后再计算注意力的流程，并理解 Hadamard 量化如何降低误差。">
   <meta property="og:url" content="https://uphome.github.io/notes/deepseek-sparse-attention/">
   
     <meta property="article:published_time" content="2026-08-13T10:31:46.000Z">
@@ -21,11 +21,11 @@
     
   
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="DeepSeek Sparse Attention（DSA） · 学习笔记">
-  <meta name="twitter:description" content="编程、算法与机器学习的公开笔记">
-  <title>DeepSeek Sparse Attention（DSA） · 学习笔记</title>
+  <meta name="twitter:title" content="DeepSeek 稀疏注意力 DSA 详解：FP8 索引器与 Top-K 筛选">
+  <meta name="twitter:description" content="DeepSeek DSA 如何加速长序列注意力？拆解其用 FP8 Lightning Indexer 为历史 token 打分、经 Top-K 筛选后再计算注意力的流程，并理解 Hadamard 量化如何降低误差。">
+  <title>DeepSeek 稀疏注意力 DSA 详解：FP8 索引器与 Top-K 筛选</title>
   
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DeepSeek Sparse Attention（DSA）","description":"编程、算法与机器学习的公开笔记","datePublished":"2026-08-13T10:31:46.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/deepseek-sparse-attention/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/deepseek-sparse-attention/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DeepSeek 稀疏注意力 DSA 详解：FP8 索引器与 Top-K 筛选","description":"DeepSeek DSA 如何加速长序列注意力？拆解其用 FP8 Lightning Indexer 为历史 token 打分、经 Top-K 筛选后再计算注意力的流程，并理解 Hadamard 量化如何降低误差。","datePublished":"2026-08-13T10:31:46.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/deepseek-sparse-attention/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/deepseek-sparse-attention/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
   
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -155,7 +155,7 @@
       <h1>DeepSeek Sparse Attention（DSA）</h1>
       
       <div class="note-info">1,382 字 · 阅读约 5 分钟 · 浏览 <span id="busuanzi_value_page_pv">—</span></div>
-      
+      <p>DeepSeek DSA 如何加速长序列注意力？拆解其用 FP8 Lightning Indexer 为历史 token 打分、经 Top-K 筛选后再计算注意力的流程，并理解 Hadamard 量化如何降低误差。</p>
     </header>
     <details class="inline-nav" hidden><summary>本文目录</summary></details>
     <div class="markdown-body"><h1>稀疏注意力</h1>

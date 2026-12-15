@@ -4,15 +4,15 @@
   
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="编程、算法与机器学习的公开笔记">
+  <meta name="description" content="现代 LLM 的 Transformer 有哪些关键设计？从 NanoGPT 的 Bigram 基线出发，逐步实现 RoPE、因果自注意力、GQA、RMSNorm 与 SwiGLU，并了解 QK-Norm 和 SFT 微调。">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://uphome.github.io/notes/modern-llm-architecture/">
   <meta name="keywords" content="模型架构">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="uphome · 学习笔记">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="现代 LLM 架构 · 学习笔记">
-  <meta property="og:description" content="编程、算法与机器学习的公开笔记">
+  <meta property="og:title" content="现代 LLM 架构学习笔记：RoPE、GQA、RMSNorm 与 SwiGLU">
+  <meta property="og:description" content="现代 LLM 的 Transformer 有哪些关键设计？从 NanoGPT 的 Bigram 基线出发，逐步实现 RoPE、因果自注意力、GQA、RMSNorm 与 SwiGLU，并了解 QK-Norm 和 SFT 微调。">
   <meta property="og:url" content="https://uphome.github.io/notes/modern-llm-architecture/">
   
     <meta property="article:published_time" content="2026-07-08T11:15:11.000Z">
@@ -21,11 +21,11 @@
     
   
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="现代 LLM 架构 · 学习笔记">
-  <meta name="twitter:description" content="编程、算法与机器学习的公开笔记">
-  <title>现代 LLM 架构 · 学习笔记</title>
+  <meta name="twitter:title" content="现代 LLM 架构学习笔记：RoPE、GQA、RMSNorm 与 SwiGLU">
+  <meta name="twitter:description" content="现代 LLM 的 Transformer 有哪些关键设计？从 NanoGPT 的 Bigram 基线出发，逐步实现 RoPE、因果自注意力、GQA、RMSNorm 与 SwiGLU，并了解 QK-Norm 和 SFT 微调。">
+  <title>现代 LLM 架构学习笔记：RoPE、GQA、RMSNorm 与 SwiGLU</title>
   
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"现代 LLM 架构","description":"编程、算法与机器学习的公开笔记","datePublished":"2026-07-08T11:15:11.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/modern-llm-architecture/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/modern-llm-architecture/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"现代 LLM 架构学习笔记：RoPE、GQA、RMSNorm 与 SwiGLU","description":"现代 LLM 的 Transformer 有哪些关键设计？从 NanoGPT 的 Bigram 基线出发，逐步实现 RoPE、因果自注意力、GQA、RMSNorm 与 SwiGLU，并了解 QK-Norm 和 SFT 微调。","datePublished":"2026-07-08T11:15:11.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/modern-llm-architecture/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/modern-llm-architecture/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
   
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -155,7 +155,7 @@
       <h1>现代 LLM 架构</h1>
       
       <div class="note-info">8,491 字 · 阅读约 29 分钟 · 浏览 <span id="busuanzi_value_page_pv">—</span></div>
-      
+      <p>现代 LLM 的 Transformer 有哪些关键设计？从 NanoGPT 的 Bigram 基线出发，逐步实现 RoPE、因果自注意力、GQA、RMSNorm 与 SwiGLU，并了解 QK-Norm 和 SFT 微调。</p>
     </header>
     <details class="inline-nav" hidden><summary>本文目录</summary></details>
     <div class="markdown-body"><h1>NanoGPT</h1>

@@ -4,15 +4,15 @@
   
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="编程、算法与机器学习的公开笔记">
+  <meta name="description" content="多流残差连接为何难以稳定扩展？从传统残差网络的恒等映射出发，理解 Hyper-Connections 如何拓宽残差流，以及 mHC 如何用双随机矩阵保持恒等性并应对系统级开销。">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://uphome.github.io/notes/mhc/">
   <meta name="keywords" content="模型架构">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="uphome · 学习笔记">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="mHC · 学习笔记">
-  <meta property="og:description" content="编程、算法与机器学习的公开笔记">
+  <meta property="og:title" content="DeepSeek mHC 详解：从 Hyper-Connections 到流形约束残差">
+  <meta property="og:description" content="多流残差连接为何难以稳定扩展？从传统残差网络的恒等映射出发，理解 Hyper-Connections 如何拓宽残差流，以及 mHC 如何用双随机矩阵保持恒等性并应对系统级开销。">
   <meta property="og:url" content="https://uphome.github.io/notes/mhc/">
   
     <meta property="article:published_time" content="2026-11-30T13:52:24.000Z">
@@ -21,11 +21,11 @@
     
   
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="mHC · 学习笔记">
-  <meta name="twitter:description" content="编程、算法与机器学习的公开笔记">
-  <title>mHC · 学习笔记</title>
+  <meta name="twitter:title" content="DeepSeek mHC 详解：从 Hyper-Connections 到流形约束残差">
+  <meta name="twitter:description" content="多流残差连接为何难以稳定扩展？从传统残差网络的恒等映射出发，理解 Hyper-Connections 如何拓宽残差流，以及 mHC 如何用双随机矩阵保持恒等性并应对系统级开销。">
+  <title>DeepSeek mHC 详解：从 Hyper-Connections 到流形约束残差</title>
   
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"mHC","description":"编程、算法与机器学习的公开笔记","datePublished":"2026-11-30T13:52:24.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/mhc/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/mhc/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DeepSeek mHC 详解：从 Hyper-Connections 到流形约束残差","description":"多流残差连接为何难以稳定扩展？从传统残差网络的恒等映射出发，理解 Hyper-Connections 如何拓宽残差流，以及 mHC 如何用双随机矩阵保持恒等性并应对系统级开销。","datePublished":"2026-11-30T13:52:24.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/mhc/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/mhc/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
   
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -155,7 +155,7 @@
       <h1>mHC</h1>
       
       <div class="note-info">557 字 · 阅读约 2 分钟 · 浏览 <span id="busuanzi_value_page_pv">—</span></div>
-      
+      <p>多流残差连接为何难以稳定扩展？从传统残差网络的恒等映射出发，理解 Hyper-Connections 如何拓宽残差流，以及 mHC 如何用双随机矩阵保持恒等性并应对系统级开销。</p>
     </header>
     <details class="inline-nav" hidden><summary>本文目录</summary></details>
     <div class="markdown-body"><blockquote>

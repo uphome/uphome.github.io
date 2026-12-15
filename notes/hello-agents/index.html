@@ -4,15 +4,15 @@
   
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="编程、算法与机器学习的公开笔记">
+  <meta name="description" content="如何从零搭建 LLM 智能体？梳理 ReAct、Plan-and-Solve 与 Reflection 的工作循环，实践工具调用、记忆与上下文工程，并了解 AutoGen、LangGraph 和 MCP。">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://uphome.github.io/notes/hello-agents/">
   <meta name="keywords" content="Agent 与 RAG">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="uphome · 学习笔记">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="Hello-Agents 学习笔记 · 学习笔记">
-  <meta property="og:description" content="编程、算法与机器学习的公开笔记">
+  <meta property="og:title" content="Hello-Agents 学习笔记：从 ReAct、工具调用到 MCP">
+  <meta property="og:description" content="如何从零搭建 LLM 智能体？梳理 ReAct、Plan-and-Solve 与 Reflection 的工作循环，实践工具调用、记忆与上下文工程，并了解 AutoGen、LangGraph 和 MCP。">
   <meta property="og:url" content="https://uphome.github.io/notes/hello-agents/">
   
     <meta property="article:published_time" content="2026-04-16T12:56:15.000Z">
@@ -21,11 +21,11 @@
     
   
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Hello-Agents 学习笔记 · 学习笔记">
-  <meta name="twitter:description" content="编程、算法与机器学习的公开笔记">
-  <title>Hello-Agents 学习笔记 · 学习笔记</title>
+  <meta name="twitter:title" content="Hello-Agents 学习笔记：从 ReAct、工具调用到 MCP">
+  <meta name="twitter:description" content="如何从零搭建 LLM 智能体？梳理 ReAct、Plan-and-Solve 与 Reflection 的工作循环，实践工具调用、记忆与上下文工程，并了解 AutoGen、LangGraph 和 MCP。">
+  <title>Hello-Agents 学习笔记：从 ReAct、工具调用到 MCP</title>
   
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Hello-Agents 学习笔记","description":"编程、算法与机器学习的公开笔记","datePublished":"2026-04-16T12:56:15.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/hello-agents/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/hello-agents/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Hello-Agents 学习笔记：从 ReAct、工具调用到 MCP","description":"如何从零搭建 LLM 智能体？梳理 ReAct、Plan-and-Solve 与 Reflection 的工作循环，实践工具调用、记忆与上下文工程，并了解 AutoGen、LangGraph 和 MCP。","datePublished":"2026-04-16T12:56:15.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/hello-agents/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/hello-agents/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
   
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -155,7 +155,7 @@
       <h1>Hello-Agents 学习笔记</h1>
       
       <div class="note-info">10,538 字 · 阅读约 36 分钟 · 浏览 <span id="busuanzi_value_page_pv">—</span></div>
-      
+      <p>如何从零搭建 LLM 智能体？梳理 ReAct、Plan-and-Solve 与 Reflection 的工作循环，实践工具调用、记忆与上下文工程，并了解 AutoGen、LangGraph 和 MCP。</p>
     </header>
     <details class="inline-nav" hidden><summary>本文目录</summary></details>
     <div class="markdown-body"><h1>Agents</h1>

@@ -4,15 +4,15 @@
   
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="编程、算法与机器学习的公开笔记">
+  <meta name="description" content="一个可用的 RAG 系统由哪些环节组成？从文档加载、文本分块、向量嵌入与索引构建开始，逐步深入查询改写、混合检索、重排序与上下文压缩，并梳理 RAG 的评估方法。">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://uphome.github.io/notes/hello-rag/">
   <meta name="keywords" content="Agent 与 RAG">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="uphome · 学习笔记">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="Hello RAG · 学习笔记">
-  <meta property="og:description" content="编程、算法与机器学习的公开笔记">
+  <meta property="og:title" content="Hello RAG 学习笔记：从文档切分、混合检索到效果评估">
+  <meta property="og:description" content="一个可用的 RAG 系统由哪些环节组成？从文档加载、文本分块、向量嵌入与索引构建开始，逐步深入查询改写、混合检索、重排序与上下文压缩，并梳理 RAG 的评估方法。">
   <meta property="og:url" content="https://uphome.github.io/notes/hello-rag/">
   
     <meta property="article:published_time" content="2026-05-28T08:56:07.000Z">
@@ -21,11 +21,11 @@
     
   
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Hello RAG · 学习笔记">
-  <meta name="twitter:description" content="编程、算法与机器学习的公开笔记">
-  <title>Hello RAG · 学习笔记</title>
+  <meta name="twitter:title" content="Hello RAG 学习笔记：从文档切分、混合检索到效果评估">
+  <meta name="twitter:description" content="一个可用的 RAG 系统由哪些环节组成？从文档加载、文本分块、向量嵌入与索引构建开始，逐步深入查询改写、混合检索、重排序与上下文压缩，并梳理 RAG 的评估方法。">
+  <title>Hello RAG 学习笔记：从文档切分、混合检索到效果评估</title>
   
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Hello RAG","description":"编程、算法与机器学习的公开笔记","datePublished":"2026-05-28T08:56:07.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/hello-rag/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/hello-rag/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Hello RAG 学习笔记：从文档切分、混合检索到效果评估","description":"一个可用的 RAG 系统由哪些环节组成？从文档加载、文本分块、向量嵌入与索引构建开始，逐步深入查询改写、混合检索、重排序与上下文压缩，并梳理 RAG 的评估方法。","datePublished":"2026-05-28T08:56:07.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/hello-rag/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/hello-rag/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
   
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -155,7 +155,7 @@
       <h1>Hello RAG</h1>
       
       <div class="note-info">14,376 字 · 阅读约 48 分钟 · 浏览 <span id="busuanzi_value_page_pv">—</span></div>
-      
+      <p>一个可用的 RAG 系统由哪些环节组成？从文档加载、文本分块、向量嵌入与索引构建开始，逐步深入查询改写、混合检索、重排序与上下文压缩，并梳理 RAG 的评估方法。</p>
     </header>
     <details class="inline-nav" hidden><summary>本文目录</summary></details>
     <div class="markdown-body"><blockquote>

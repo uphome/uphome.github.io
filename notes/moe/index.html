@@ -4,15 +4,15 @@
   
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="编程、算法与机器学习的公开笔记">
+  <meta name="description" content="混合专家模型如何在不显著增加计算量的情况下扩展容量？从稀疏激活与路由器出发，理解 Top-K 专家选择、哈希路由、辅助负载均衡损失、专家容量以及 DeepSeekMoE 的设计。">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://uphome.github.io/notes/moe/">
   <meta name="keywords" content="模型架构">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="uphome · 学习笔记">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="MoE（混合专家） · 学习笔记">
-  <meta property="og:description" content="编程、算法与机器学习的公开笔记">
+  <meta property="og:title" content="MoE 混合专家模型详解：路由器、负载均衡与 DeepSeekMoE">
+  <meta property="og:description" content="混合专家模型如何在不显著增加计算量的情况下扩展容量？从稀疏激活与路由器出发，理解 Top-K 专家选择、哈希路由、辅助负载均衡损失、专家容量以及 DeepSeekMoE 的设计。">
   <meta property="og:url" content="https://uphome.github.io/notes/moe/">
   
     <meta property="article:published_time" content="2026-12-01T13:57:14.000Z">
@@ -21,11 +21,11 @@
     
   
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="MoE（混合专家） · 学习笔记">
-  <meta name="twitter:description" content="编程、算法与机器学习的公开笔记">
-  <title>MoE（混合专家） · 学习笔记</title>
+  <meta name="twitter:title" content="MoE 混合专家模型详解：路由器、负载均衡与 DeepSeekMoE">
+  <meta name="twitter:description" content="混合专家模型如何在不显著增加计算量的情况下扩展容量？从稀疏激活与路由器出发，理解 Top-K 专家选择、哈希路由、辅助负载均衡损失、专家容量以及 DeepSeekMoE 的设计。">
+  <title>MoE 混合专家模型详解：路由器、负载均衡与 DeepSeekMoE</title>
   
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"MoE（混合专家）","description":"编程、算法与机器学习的公开笔记","datePublished":"2026-12-01T13:57:14.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/moe/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/moe/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"MoE 混合专家模型详解：路由器、负载均衡与 DeepSeekMoE","description":"混合专家模型如何在不显著增加计算量的情况下扩展容量？从稀疏激活与路由器出发，理解 Top-K 专家选择、哈希路由、辅助负载均衡损失、专家容量以及 DeepSeekMoE 的设计。","datePublished":"2026-12-01T13:57:14.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/moe/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/moe/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
   
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -155,7 +155,7 @@
       <h1>MoE（混合专家）</h1>
       
       <div class="note-info">1,966 字 · 阅读约 7 分钟 · 浏览 <span id="busuanzi_value_page_pv">—</span></div>
-      
+      <p>混合专家模型如何在不显著增加计算量的情况下扩展容量？从稀疏激活与路由器出发，理解 Top-K 专家选择、哈希路由、辅助负载均衡损失、专家容量以及 DeepSeekMoE 的设计。</p>
     </header>
     <details class="inline-nav" hidden><summary>本文目录</summary></details>
     <div class="markdown-body"><p>MoE是一种稀疏激活架构，其基本思想是将 Transformer 中<strong>原本的单一FFN 替换为多个并行的专家网络（Experts）</strong>，并引入<strong>一个路由器</strong>来决定每个输入 token 应该由哪些专家进行处理。</p>

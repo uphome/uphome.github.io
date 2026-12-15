@@ -4,15 +4,15 @@
   
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="编程、算法与机器学习的公开笔记">
+  <meta name="description" content="DeepSeek-V2 如何降低推理时的 KV Cache 占用？从 KV 低维压缩、Q/K/V 映射与矩阵吸收讲起，推导 MLA 的注意力计算，并梳理旋转位置编码与压缩效果。">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://uphome.github.io/notes/mla/">
   <meta name="keywords" content="模型架构">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="uphome · 学习笔记">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="MLA（多头潜在注意力机制） · 学习笔记">
-  <meta property="og:description" content="编程、算法与机器学习的公开笔记">
+  <meta property="og:title" content="DeepSeek MLA 详解：多头潜在注意力与 KV Cache 压缩">
+  <meta property="og:description" content="DeepSeek-V2 如何降低推理时的 KV Cache 占用？从 KV 低维压缩、Q/K/V 映射与矩阵吸收讲起，推导 MLA 的注意力计算，并梳理旋转位置编码与压缩效果。">
   <meta property="og:url" content="https://uphome.github.io/notes/mla/">
   
     <meta property="article:published_time" content="2026-08-12T10:57:03.000Z">
@@ -21,11 +21,11 @@
     
   
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="MLA（多头潜在注意力机制） · 学习笔记">
-  <meta name="twitter:description" content="编程、算法与机器学习的公开笔记">
-  <title>MLA（多头潜在注意力机制） · 学习笔记</title>
+  <meta name="twitter:title" content="DeepSeek MLA 详解：多头潜在注意力与 KV Cache 压缩">
+  <meta name="twitter:description" content="DeepSeek-V2 如何降低推理时的 KV Cache 占用？从 KV 低维压缩、Q/K/V 映射与矩阵吸收讲起，推导 MLA 的注意力计算，并梳理旋转位置编码与压缩效果。">
+  <title>DeepSeek MLA 详解：多头潜在注意力与 KV Cache 压缩</title>
   
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"MLA（多头潜在注意力机制）","description":"编程、算法与机器学习的公开笔记","datePublished":"2026-08-12T10:57:03.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/mla/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/mla/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DeepSeek MLA 详解：多头潜在注意力与 KV Cache 压缩","description":"DeepSeek-V2 如何降低推理时的 KV Cache 占用？从 KV 低维压缩、Q/K/V 映射与矩阵吸收讲起，推导 MLA 的注意力计算，并梳理旋转位置编码与压缩效果。","datePublished":"2026-08-12T10:57:03.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/mla/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/mla/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["模型架构"],"keywords":"模型架构"}</script>
   
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -155,7 +155,7 @@
       <h1>MLA（多头潜在注意力机制）</h1>
       
       <div class="note-info">1,566 字 · 阅读约 6 分钟 · 浏览 <span id="busuanzi_value_page_pv">—</span></div>
-      
+      <p>DeepSeek-V2 如何降低推理时的 KV Cache 占用？从 KV 低维压缩、Q/K/V 映射与矩阵吸收讲起，推导 MLA 的注意力计算，并梳理旋转位置编码与压缩效果。</p>
     </header>
     <details class="inline-nav" hidden><summary>本文目录</summary></details>
     <div class="markdown-body"><blockquote>
