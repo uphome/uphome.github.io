@@ -25,6 +25,7 @@
   const valid=values=>Array.isArray(values) && values.length===2 && values.every(v=>/^\d+$/.test(v))
   function show(values,stamp){
     if(!state) return
+    state.parentElement.hidden=false
     values.forEach((value,i)=>{
       const cell=metrics[i+2]
       cell.textContent=Number(value).toLocaleString('en-US')
@@ -38,7 +39,6 @@
     let received=false
     if(state) setTimeout(()=>{
       if(received) return
-      state.textContent='暂时无法获取访问数据，请稍后刷新。'
       try{
         const {values,stamp}=JSON.parse(localStorage.getItem(cacheKey))
         const age=Date.now()-stamp
@@ -56,7 +56,7 @@
       try{localStorage.setItem(cacheKey,JSON.stringify({values,stamp:Date.now()}))}catch{}
     })
     counters.filter(Boolean).forEach(el=>observer.observe(el,{childList:true,subtree:true,characterData:true}))
-  }else if(state) state.textContent='访问统计仅在正式站点启用。'
+  }
   if(stats){
     const entries=JSON.parse(stats.dataset.notes)
     const year=$('#calendar-year')
