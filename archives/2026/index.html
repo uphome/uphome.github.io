@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="编程、算法与机器学习的公开笔记">
+  
   <title>学习笔记</title>
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -46,7 +47,7 @@
     <label class="visually-hidden" for="topic">主题</label>
     <select id="topic">
       <option value="">全部主题</option>
-      <option>模型架构</option><option>模型训练</option><option>Agent 与 RAG</option>
+      <option>持续学习</option><option>类增量语义分割</option><option>模型架构</option><option>模型训练</option><option>心脏超声</option><option>医学影像</option><option>知识蒸馏</option><option>自监督学习</option><option>Agent 与 RAG</option><option>CLoRA</option><option>EchoJEPA</option>
     </select>
   </div>
   <p class="empty" id="no-results" role="status" hidden>没有找到匹配的笔记。</p>
@@ -54,6 +55,15 @@
     <section class="year" aria-labelledby="year-2026">
       <h2 id="year-2026">2026</h2>
       <ul class="notes">
+      
+        <li class="note" data-topics="[&#34;持续学习&#34;,&#34;CLoRA&#34;,&#34;类增量语义分割&#34;,&#34;知识蒸馏&#34;]">
+          <time datetime="2026-12-15">12-15</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/clora/">CLoRA 与持续学习</a>
+            <p>分割模型学会新类别时，如何保留对旧类别的识别能力？解析 CLoRA 为什么让任务共享低秩适配器，如何结合知识蒸馏，并用 NetScore 权衡分割精度与资源开销。</p>
+            <span class="topics">持续学习 · CLoRA · 类增量语义分割 · 知识蒸馏</span>
+          </div>
+        </li>
       
         <li class="note" data-topics="[&#34;模型架构&#34;]">
           <time datetime="2026-12-01">12-01</time>
@@ -100,6 +110,15 @@
           </div>
         </li>
       
+        <li class="note" data-topics="[&#34;医学影像&#34;,&#34;EchoJEPA&#34;,&#34;心脏超声&#34;,&#34;自监督学习&#34;]">
+          <time datetime="2026-08-03">08-03</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/echojepa/">EchoJEPA 心脏超声基础模型</a>
+            <p>心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。</p>
+            <span class="topics">医学影像 · EchoJEPA · 心脏超声 · 自监督学习</span>
+          </div>
+        </li>
+      
         <li class="note" data-topics="[&#34;模型训练&#34;]">
           <time datetime="2026-07-27">07-27</time>
           <div class="note-content">
@@ -127,24 +146,6 @@
           </div>
         </li>
       
-        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
-          <time datetime="2026-06-11">06-11</time>
-          <div class="note-content">
-            <a class="note-title" href="/notes/neo4j/">Neo4j 简单应用</a>
-            
-            <span class="topics">Agent 与 RAG</span>
-          </div>
-        </li>
-      
-        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
-          <time datetime="2026-05-28">05-28</time>
-          <div class="note-content">
-            <a class="note-title" href="/notes/hello-rag/">Hello RAG</a>
-            
-            <span class="topics">Agent 与 RAG</span>
-          </div>
-        </li>
-      
       </ul>
     </section>
   
@@ -154,7 +155,7 @@
 </main>
   
   <footer class="site-foot shell">
-    <div><a href="/stats/">13 篇笔记 · 62,576 字</a>
+    <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
     <span>浏览 <b id="busuanzi_value_site_pv">—</b> · 访客 <b id="busuanzi_value_site_uv">—</b></span></div>
     <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
     <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>

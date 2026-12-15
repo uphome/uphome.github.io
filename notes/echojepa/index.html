@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。">
+  
+    <link rel="canonical" href="https://uphome.github.io/notes/echojepa/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="EchoJEPA 论文详解：心脏超声视频中的潜空间预测与多视角融合">
+    <meta property="og:description" content="心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。">
+    <meta property="og:url" content="https://uphome.github.io/notes/echojepa/">
+  
+  <title>EchoJEPA 论文详解：心脏超声视频中的潜空间预测与多视角融合</title>
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details >
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" >CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details open>
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" aria-current="page">EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details >
+        <summary>Agent 与 RAG <small>4</small></summary>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-08-03">2026-08-03</time>
+        医学影像 · EchoJEPA · 心脏超声 · 自监督学习
+        
+      </div>
+      <h1>EchoJEPA 心脏超声基础模型</h1>
+      
+      <div class="note-info">1,586 字 · 阅读约 6 分钟 · 浏览 <span id="busuanzi_value_page_pv">—</span></div>
+      <p>心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><p><img src="/images/notes/echojepa/1-8eaebabe7b1b.webp" alt="插图"></p>
+<p><strong>现有超声基础模型分不清&quot;解剖信号&quot;和&quot;斑点噪声 + 采集伪影&quot;。</strong></p>
+<blockquote>
+<p>JEPA 动机</p>
+</blockquote>
+<p>JEPA 的路子很取巧：<strong>不要求在像素层面分辨</strong>——EMA 目标编码器本身就把随机噪声平滑掉了，模型的损失里根本没有噪声什么事，它<strong>自然只学时空连贯的结构。</strong></p>
+<hr>
+<h3 id="核心动机">核心动机</h3>
+<p>超声心动图的噪声类型很多。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">噪声类型</th>
+<th style="text-align:left">是什么</th>
+<th style="text-align:left">后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">斑点噪声（speckle）</td>
+<td style="text-align:left">声波与微组织干涉产生的颗粒状花纹</td>
+<td style="text-align:left">占满像素，帧间随机跳动</td>
+</tr>
+<tr>
+<td style="text-align:left">深度衰减</td>
+<td style="text-align:left">声波越深越弱，图像越往下越暗</td>
+<td style="text-align:left">肥胖患者尤其严重</td>
+</tr>
+<tr>
+<td style="text-align:left">声影</td>
+<td style="text-align:left">肋骨/钙化挡住声波，后面一片黑</td>
+<td style="text-align:left">心腔被遮住</td>
+</tr>
+</tbody>
+</table>
+<p>关键：<strong>这些伪影跟心脏解剖毫无关系</strong>，却和真实结构在像素层完全混合。</p>
+<p>现有的方法，有<strong>监督式，对比式，重建式</strong>，这现存的方式都没有对噪声进行过多的处理，导致效果不太好。</p>
+<blockquote>
+<ul>
+<li><strong>监督式</strong>（PanEcho）：直接学人工标注 → 标注本身带噪声，一并学进去</li>
+<li><strong>对比式</strong>（EchoPrime）：对齐的是<strong>报告文字</strong>，不是解剖结构 → 报告写&quot;轻度反流&quot;时图像可能模糊，文字成了主导</li>
+<li><strong>重建式</strong>（EchoFM）：为了压低像素损失，<strong>被迫把斑点噪声也一笔一画地&quot;抄&quot;出来</strong> → 模型一半功力浪费在背噪声上</li>
+</ul>
+</blockquote>
+<hr>
+<h3 id="方法框架">方法框架</h3>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mi mathvariant="normal">∣</mi><mi mathvariant="normal">∣</mi><msub><mi>P</mi><mi>φ</mi></msub><mo stretchy="false">(</mo><msub><mi mathvariant="normal">Δ</mi><mi>y</mi></msub><mo separator="true">,</mo><msub><mi>E</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>−</mo><mi>s</mi><mi>g</mi><mo stretchy="false">(</mo><msub><mi>E</mi><mover accent="true"><mi>θ</mi><mo>ˉ</mo></mover></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mi mathvariant="normal">∣</mi><msub><mi mathvariant="normal">∣</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">L = || P_φ(Δ_y, E_θ(x)) − sg(E_θ̄(y)) ||₁
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord">∣∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">φ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord">Δ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.4629em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord accent mtight"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8312em;"><span style="top:-2.7em;"><span class="pstrut" style="height:2.7em;"></span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span><span style="top:-2.9634em;"><span class="pstrut" style="height:2.7em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord mtight">ˉ</span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2371em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">))</span><span class="mord">∣</span><span class="mord"><span class="mord">∣</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">符号</th>
+<th style="text-align:left">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">E_θ(x)</td>
+<td style="text-align:left">在线编码器对<strong>可见块</strong>提取的特征</td>
+</tr>
+<tr>
+<td style="text-align:left">E_θ̄(y)</td>
+<td style="text-align:left">目标编码器（EMA 影子）对被挖块提取的特征 = <strong>标准答案</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">Δ_y</td>
+<td style="text-align:left">可学习的掩码记号，告诉预测器&quot;哪些位置被挖了&quot;</td>
+</tr>
+<tr>
+<td style="text-align:left">P_φ(...)</td>
+<td style="text-align:left">预测器<strong>根据上文 + 位置记号，猜被挖区域的特征</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">sg(·)</td>
+<td style="text-align:left">stop-gradient：梯度不流进目标编码器，防止表征坍缩</td>
+</tr>
+</tbody>
+</table>
+<p>简单地来说：</p>
+<p>将连续帧的超声视频切成很多小块，然后随机挖去几块。分成两组 <strong>可见块 和 被挖块。</strong></p>
+<p>可见块（在线编码块）和被挖块（影子编码器）分别被两个编码器进行读取，<strong>两者分别生成两个隐向量。</strong></p>
+<p>然后，<strong>可见块的编码器输出的向量再经过一个 预测器</strong>（输入还需要一个位置信息） 生成一个向量，再于 被挖块的向量计算L1。</p>
+<ul>
+<li><strong>梯度更新</strong>：在线编码器 E_θ 和预测器 P_φ</li>
+<li><strong>EMA 更新</strong>：影子编码器 E_θ̄ = τ×旧影子 + (1−τ)×新在线编码器（τ≈0.999，慢半拍跟随）</li>
+</ul>
+<p>影子编码器<strong>不接收梯度</strong>，只通过 EMA 间接、缓慢地跟随在线编码器。</p>
+<hr>
+<h3 id="领域迁移">领域迁移</h3>
+<p><strong>这是从自然图像领域的工作出发的，所以还需要针对 超声的特性进行调整。</strong></p>
+<p><strong>改动 1：帧率 4fps → 24fps</strong></p>
+<p><strong>问题</strong>：V-JEPA2 默认 4fps，对自然视频够用（物体运动慢）。但心脏搏动周期约 0.8 秒，<strong>二尖瓣开合、室壁收缩都在 50–100ms 内完成</strong>——4fps 下每帧间隔 250ms，一个心动周期只有 3 帧，根本拍不到&quot;瓣膜打开&quot;这个瞬态动作。</p>
+<p><strong>24fps</strong>：一个周期约 19 帧，能捕捉到完整的收缩-舒张过程。这是 JEPA 学&quot;时空连贯结构&quot;的素材——运动都拍不全，再好的目标函数也没用。</p>
+<p><strong>改动 2：长宽比增强 (0.75,1.35) → (0.9,1.1)</strong></p>
+<p><strong>问题</strong>：自然视频里物体随便拉长压扁没关系。但超声有<strong>标准采集协议</strong>——心尖四腔切面该是什么比例，是固定规范。暴力的随机拉伸（±35%）会把心室拉变形，临床几何失真。</p>
+<p><strong>收窄到 ±10%</strong>：保留少量增强（防过拟合），但不再扭曲解剖比例。</p>
+<p><strong>改动 3：裁剪比例 (0.3,1.0) → (0.5,1.0)</strong></p>
+<p><strong>问题</strong>：超声图像是<strong>扇形扫描区</strong>——心脏只在扇区里，周围大片黑。V-JEPA2 默认允许裁掉 70% 的面积，对自然视频没问题（物体在哪都可能），但对超声：<strong>裁到 50% 以下，扇区本身都可能被裁掉，心脏整个消失</strong>，模型学到的是&quot;黑屏&quot;。</p>
+<p><strong>收紧到 50%</strong>：保证裁剪后心脏主体始终在画面里。</p>
+<hr>
+<h3 id="多视角融合">多视角融合</h3>
+<p>以前各模型做多视角任务各用各的融合方法——有的后处理平均、有的专用视角编码器。结果指标差距里混着&quot;融合方式差异&quot;，<strong>说不清是表征好还是融合巧</strong>。</p>
+<p>本文统一探测头、统一融合流程、统一超参搜索，让唯一变量 = 表征质量。</p>
+<p>同时，很多任务的完成必须依靠多视角的信息。<strong>多视角信息的融合也是一个关键的难题。</strong></p>
+<p><img src="/images/notes/echojepa/2-6105450671f4.webp" alt="插图"></p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">一次检查（study）= N 段视频，带视角标签</span><br><span class="line">        │</span><br><span class="line">任务需要 V 个视角 × 每视角采 C 个片段 → L = V×C 条流</span><br><span class="line">        │</span><br><span class="line">每条流 ──► 冻结编码器 E ──► 每条流输出 N_E 个 token（D 维） </span><br><span class="line">        │</span><br><span class="line">所有 token 拼接成 X</span><br><span class="line">        │</span><br><span class="line">给每个 token 加「视角嵌入 + 片段嵌入」（分解式，标注出处）</span><br><span class="line">        │</span><br><span class="line">R−1 层自注意力（缺失视角用 mask 挡掉）→ 跨视角信息交流</span><br><span class="line">        │</span><br><span class="line">可学习 query 交叉注意力 → 汇成一个检查级向量 h</span><br><span class="line">        │</span><br><span class="line">线性头 → 任务预测（LVEF / RVSP / 视图分类）</span><br><span class="line">        │</span><br><span class="line">（训练时额外：视角随机丢弃 p=0.1，模拟真实缺视角）</span><br></pre></td></tr></table></figure></p>
+<p>同时对比的话，只用更换上面的 <strong>视频编码器</strong>  就好了。</p>
+<p>这样排除了很多其他额外的因素干扰。</p>
+<hr>
+<h3 id="图片退化">图片退化</h3>
+<p>在测试图像的鲁棒性的时候，这个加噪的方式<strong>必须依赖于真实的成像条件</strong>，而不是随便加加的。</p>
+<p>在超声心脏中，有两种退化方式： <strong>深度衰减</strong> 和 <strong>声影</strong>。</p>
+<ul>
+<li>
+<p><strong>深度衰减</strong></p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>I</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>I</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mo separator="true">⋅</mo><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo separator="true">⋅</mo><mi>y</mi><mi mathvariant="normal">/</mi><mi>H</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">I&#x27;(x,y) = I(x,y) · max(0, 1 − α·y/H)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0519em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mpunct">⋅</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ma</span><span class="mord mathnormal">x</span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mpunct">⋅</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mclose">)</span></span></span></span></span></p>
+<ul>
+<li><strong>y 是垂直位置（深度）</strong>，<strong>H 是图像高度</strong></li>
+<li>系数 (1 − α·y/H)：越深（y 越大）乘数越小 → <strong>越暗</strong></li>
+<li>α ∈ {0.3, 0.5, 0.7} 控制严重程度；max(0,·) 防止乘成负数</li>
+</ul>
+<p><strong>物理机制</strong>：声波越往深部走，被组织吸收散射得越厉害 → 图像从浅到深逐渐变暗。</p>
+</li>
+<li>
+<p><strong>声影</strong></p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>I</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>I</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mo separator="true">⋅</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>e</mi><mi>x</mi><mi>p</mi><mo stretchy="false">(</mo><mo>−</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">I&#x27;(x,y) = I(x,y) · (1 − exp(−(x−x₀)²/2σ²))
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0519em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mpunct">⋅</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">e</span><span class="mord mathnormal">x</span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord">−</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span><span class="mord">/2</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span><span class="mclose">))</span></span></span></span></span></p>
+<ul>
+<li>x₀：暗斑中心位置，随机采样</li>
+<li>σ ∈ {0.1W, 0.2W, 0.3W}（W 为图像宽）控制暗斑宽度</li>
+<li>中心处乘数 ≈ 0（全黑），两侧高斯衰减恢复</li>
+</ul>
+<p><strong>物理机制</strong>：肋骨、胸骨、钙化瓣膜等强反射结构挡住声波 → 结构后方的组织收不到声波，形成楔形/椭圆暗区。</p>
+</li>
+</ul>
+<p>两种扰动都<strong>逐帧一致应用</strong>——<strong>衰减图和暗斑位置在整段视频里固定不动。</strong></p>
+<p>为什么？因为真实情况下衰减和声影在心动周期里是静止的（探头不动、肋骨不动），如果每帧乱变反而制造了物理上不存在的&quot;闪烁伪影&quot;，测试就不真实了。</p>
+<blockquote>
+<p>这篇论文的加噪方式是 训练集不加，只在测试集上面加。</p>
+</blockquote>
+<p>代码在  <a target="_blank" rel="noopener" href="https://github.com/bowang-lab/EchoJEPA"><code>https://github.com/bowang-lab/EchoJEPA</code></a></p>
+<hr>
+</div>
+    
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog></main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
+    <span>浏览 <b id="busuanzi_value_site_pv">—</b> · 访客 <b id="busuanzi_value_site_uv">—</b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="编程、算法与机器学习的公开笔记">
+  
   <title>学习笔记</title>
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -46,7 +47,7 @@
     <label class="visually-hidden" for="topic">主题</label>
     <select id="topic">
       <option value="">全部主题</option>
-      <option>模型架构</option>
+      <option>模型架构</option><option>位置编码</option><option>自注意力</option><option>Transformer</option>
     </select>
   </div>
   <p class="empty" id="no-results" role="status" hidden>没有找到匹配的笔记。</p>
@@ -103,13 +104,29 @@
       </ul>
     </section>
   
+    <section class="year" aria-labelledby="year-2025">
+      <h2 id="year-2025">2025</h2>
+      <ul class="notes">
+      
+        <li class="note" data-topics="[&#34;模型架构&#34;,&#34;Transformer&#34;,&#34;自注意力&#34;,&#34;位置编码&#34;]">
+          <time datetime="2025-11-03">11-03</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/attention-is-all-you-need/">Attention Is All You Need</a>
+            <p>没有循环结构，Transformer 如何保留词序并利用上下文？从词嵌入与位置编码讲起，沿编码器和解码器追踪信息流，解释自注意力为何便于并行计算。</p>
+            <span class="topics">模型架构 · Transformer · 自注意力 · 位置编码</span>
+          </div>
+        </li>
+      
+      </ul>
+    </section>
+  
   <script src="/js/filter.js" defer></script>
 
 </div>
 </main>
   
   <footer class="site-foot shell">
-    <div><a href="/stats/">13 篇笔记 · 62,576 字</a>
+    <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
     <span>浏览 <b id="busuanzi_value_site_pv">—</b> · 访客 <b id="busuanzi_value_site_uv">—</b></span></div>
     <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
     <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>

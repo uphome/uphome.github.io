@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="分割模型学会新类别时，如何保留对旧类别的识别能力？解析 CLoRA 为什么让任务共享低秩适配器，如何结合知识蒸馏，并用 NetScore 权衡分割精度与资源开销。">
+  
+    <link rel="canonical" href="https://uphome.github.io/notes/clora/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="CLoRA 论文详解：共享 LoRA 如何缓解类增量语义分割中的遗忘">
+    <meta property="og:description" content="分割模型学会新类别时，如何保留对旧类别的识别能力？解析 CLoRA 为什么让任务共享低秩适配器，如何结合知识蒸馏，并用 NetScore 权衡分割精度与资源开销。">
+    <meta property="og:url" content="https://uphome.github.io/notes/clora/">
+  
+  <title>CLoRA 论文详解：共享 LoRA 如何缓解类增量语义分割中的遗忘</title>
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details open>
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" aria-current="page">CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details >
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" >EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details >
+        <summary>Agent 与 RAG <small>4</small></summary>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-12-15">2026-12-15</time>
+        持续学习 · CLoRA · 类增量语义分割 · 知识蒸馏
+        
+      </div>
+      <h1>CLoRA 与持续学习</h1>
+      
+      <div class="note-info">1,117 字 · 阅读约 4 分钟 · 浏览 <span id="busuanzi_value_page_pv">—</span></div>
+      <p>分割模型学会新类别时，如何保留对旧类别的识别能力？解析 CLoRA 为什么让任务共享低秩适配器，如何结合知识蒸馏，并用 NetScore 权衡分割精度与资源开销。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
+<p>这是关于持续学习，或者说增量学习的内容。</p>
+</blockquote>
+<p>尽管神经网络在各个领域的深度学习中展现出了卓越的性能,<strong>但其僵化的结构使其难以适应新任务。</strong>难以适应现实世界的非平稳性；<strong>数据漂移、目标变化和新类别/新任务</strong>会使固定训练模型性能下降。</p>
+<p>在新数据上微调/迁移学习会导致<strong>灾难性遗忘，根源是稳定性—可塑性困境</strong>；用全部历史数据重训虽可直接防遗忘，但计算、存储成本高，且旧数据可能不可得。</p>
+<blockquote>
+<p><strong>稳定性-可塑性困境</strong></p>
+<p>稳定性较高的网络 在学习新任务时受到限制,而可塑性较高的网络往往会覆盖先前学习的信息。</p>
+</blockquote>
+<p>持续学习(CL)是一种动态学习范式,更准确地反映了现实世界的非平稳特性。持续学习涉及增 量学习一系列任务,同时在受限或无法访问先前遇到的数据的情况下,最大限度地减 少对先前任务的灾难性遗忘。</p>
+<hr>
+<p>LoRA是属于 <strong>PEFT（Parameter-Efficient Fine-Tuning，参数高效微调）</strong>的一种，与 全量微调（Full Fine-Tuning，常称 FPFT 或 FFT）不同的是，LoRA只更新一部分的参数。</p>
+<p><img src="/images/notes/clora/1-5a32d973b774.webp" alt="插图"></p>
+<p><strong>PEFT与CL结合(PECL)</strong>最小化了 适应过程中更新的可训练参数数量,从而允许更高效地利用计算资源,这在资源有限的情景中至关重要。</p>
+<hr>
+<p><img src="/images/notes/clora/2-b6aa90da5c43.webp" alt="插图"></p>
+<blockquote>
+<p>这个与LoRA有什么不一样嘛？</p>
+</blockquote>
+<p><strong>这篇文章在“算法组件”上确实没有特别新</strong>——LoRA 是现成的，知识蒸馏是现成的，<strong>MiB 的背景偏移蒸馏</strong>也是现成的。它的新意主要在<strong>组合方式、任务适配和资源约束下的系统设计</strong>：把 LoRA 用到<strong>类增量语义分割</strong>，并且不是“每个任务一个 LoRA 专家”，而是<strong>所有任务共享同一个 LoRA 模块</strong>，靠蒸馏防遗忘。</p>
+<blockquote>
+<p><strong>常见 PECL 方法在分类任务里可以给每个任务训练一个独立 LoRA 模块</strong>，推理时用 task-ID 选对应专家。这样几乎不遗忘，但问题在语义分割里很难用：</p>
+<ul>
+<li>分割图像通常有多个类，一个像素的预测可能涉及不同任务学到的类；</li>
+<li>task-ID 在类增量分割里不好推断，因为任务不是互斥的；</li>
+<li>每个任务一个 LoRA，推理时要跑多个模块再合并，<strong>推理时间随任务数线性增长</strong>。</li>
+</ul>
+<p><img src="/images/notes/clora/3-2727205854da.webp" alt="插图"></p>
+<p>如果每个任务训练一个独立 LoRA/专家模块，Task 1 模块只学过任务 1 的类，没学过牛；牛和羊视觉相似，它就把牛误判成羊。而且分割里一张图有多个类、背景定义随任务变化，不同任务模块会对同一像素给出冲突预测。</p>
+</blockquote>
+<hr>
+<p><strong>它的贡献</strong>更像是：</p>
+<ol>
+<li><strong>第一个把 LoRA 用于类增量语义分割的 PECL 方法</strong>；</li>
+<li><strong>不是每任务一个 LoRA，而是单 LoRA 跨任务共享</strong>；</li>
+<li><strong>解决分割中 task-ID 难推断、多模块预测冲突、背景偏移合并困难的问题</strong>；</li>
+<li><strong>证明单 LoRA + 蒸馏可以在资源受限下达到与全量微调基线相当甚至更好的结果</strong>；</li>
+</ol>
+<hr>
+<p>这里提及一下这个 <strong>MiB蒸馏</strong>。</p>
+<p>这里使用蒸馏来防止LoRA矩阵学习的时候不同任务之间的遗忘问题。</p>
+<p>并且是<strong>链式蒸馏</strong>。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>0</mn></msub><mo>→</mo><msub><mi>f</mi><mn>1</mn></msub><mo>→</mo><msub><mi>f</mi><mn>2</mn></msub><mo>→</mo></mrow><annotation encoding="application/x-tex">f_0→f_1→f_2→</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span></span></span></span></p>
+<p><img src="/images/notes/clora/4-6e7cd97344cb.webp" alt="插图"></p>
+<p>这样既保留了<strong>旧类知识（猫、狗对齐），又不阻止新类学习（牛不被强行压成 bg）</strong>。</p>
+<blockquote>
+<p>这是在稳住旧知识的情况下，不发生遗忘的情况下，进行持续学习。</p>
+</blockquote>
+<p>这就是“MiB 式背景偏移对齐”的意思。</p>
+<hr>
+<p><img src="/images/notes/clora/5-b9f4b00b9c62.webp" alt="插图"></p>
+<p><strong>保留每个基线自己的持续学习策略（蒸馏、伪标签、双分支、注意力蒸馏等），只把“全量微调”换成 CLoRA 的参数高效训练方式：冻结 encoder、加共享 LoRA、微调 decoder、最后合并。</strong></p>
+<blockquote>
+<p>CLoRA 对正则策略是 agnostic 的，可以套到不同网络和不同 CL 方法上，<strong>普遍提升 NetScore。</strong></p>
+</blockquote>
+<blockquote>
+<p>NetScore 是综合指标，不只看 mIoU，还把训练/推理的计算、参数、内存等资源开销纳入惩罚。CLoRA 大幅减少可训练参数和显存，所以即使 mIoU 只是持平或略升，NetScore 也会显著上升。</p>
+</blockquote>
+<hr>
+</div>
+    
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog></main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
+    <span>浏览 <b id="busuanzi_value_site_pv">—</b> · 访客 <b id="busuanzi_value_site_uv">—</b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>

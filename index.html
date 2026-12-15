@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="编程、算法与机器学习的公开笔记">
+  
   <title>学习笔记</title>
   <script src="/js/reading-mode.js"></script>
   <link rel="stylesheet" href="/css/site.css?v=journal1">
@@ -43,7 +44,7 @@
 <div id="notes">
 
   <nav class="subjects" aria-label="按主题浏览" hidden>
-    <button aria-pressed="false">编程</button><button aria-pressed="false">构建工具</button><button aria-pressed="false">模型架构</button><button aria-pressed="false">模型训练</button><button aria-pressed="false">Agent 与 RAG</button><button aria-pressed="false">C++ 与网络编程</button>
+    <button aria-pressed="false">3DGS</button><button aria-pressed="false">编程</button><button aria-pressed="false">持续学习</button><button aria-pressed="false">动态场景重建</button><button aria-pressed="false">高斯泼溅</button><button aria-pressed="false">构建工具</button><button aria-pressed="false">类增量语义分割</button><button aria-pressed="false">模型架构</button><button aria-pressed="false">模型训练</button><button aria-pressed="false">三维视觉</button><button aria-pressed="false">神经辐射场</button><button aria-pressed="false">实时渲染</button><button aria-pressed="false">体渲染</button><button aria-pressed="false">位置编码</button><button aria-pressed="false">心脏超声</button><button aria-pressed="false">新视角合成</button><button aria-pressed="false">医学影像</button><button aria-pressed="false">知识蒸馏</button><button aria-pressed="false">自监督学习</button><button aria-pressed="false">自注意力</button><button aria-pressed="false">Agent 与 RAG</button><button aria-pressed="false">C++ 与网络编程</button><button aria-pressed="false">CLoRA</button><button aria-pressed="false">D-NeRF</button><button aria-pressed="false">EchoJEPA</button><button aria-pressed="false">NeRF</button><button aria-pressed="false">Transformer</button>
   </nav>
   <div class="filters" id="filters" hidden>
     <label for="query">搜索笔记</label>
@@ -51,7 +52,7 @@
     <label class="visually-hidden" for="topic">主题</label>
     <select id="topic">
       <option value="">全部主题</option>
-      <option>编程</option><option>构建工具</option><option>模型架构</option><option>模型训练</option><option>Agent 与 RAG</option><option>C++ 与网络编程</option>
+      <option>3DGS</option><option>编程</option><option>持续学习</option><option>动态场景重建</option><option>高斯泼溅</option><option>构建工具</option><option>类增量语义分割</option><option>模型架构</option><option>模型训练</option><option>三维视觉</option><option>神经辐射场</option><option>实时渲染</option><option>体渲染</option><option>位置编码</option><option>心脏超声</option><option>新视角合成</option><option>医学影像</option><option>知识蒸馏</option><option>自监督学习</option><option>自注意力</option><option>Agent 与 RAG</option><option>C++ 与网络编程</option><option>CLoRA</option><option>D-NeRF</option><option>EchoJEPA</option><option>NeRF</option><option>Transformer</option>
     </select>
   </div>
   <p class="empty" id="no-results" role="status" hidden>没有找到匹配的笔记。</p>
@@ -59,6 +60,15 @@
     <section class="year" aria-labelledby="year-2026">
       <h2 id="year-2026">2026</h2>
       <ul class="notes">
+      
+        <li class="note" data-topics="[&#34;持续学习&#34;,&#34;CLoRA&#34;,&#34;类增量语义分割&#34;,&#34;知识蒸馏&#34;]">
+          <time datetime="2026-12-15">12-15</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/clora/">CLoRA 与持续学习</a>
+            <p>分割模型学会新类别时，如何保留对旧类别的识别能力？解析 CLoRA 为什么让任务共享低秩适配器，如何结合知识蒸馏，并用 NetScore 权衡分割精度与资源开销。</p>
+            <span class="topics">持续学习 · CLoRA · 类增量语义分割 · 知识蒸馏</span>
+          </div>
+        </li>
       
         <li class="note" data-topics="[&#34;模型架构&#34;]">
           <time datetime="2026-12-01">12-01</time>
@@ -102,6 +112,15 @@
             <a class="note-title" href="/notes/mla/">MLA（多头潜在注意力机制）</a>
             
             <span class="topics">模型架构</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;医学影像&#34;,&#34;EchoJEPA&#34;,&#34;心脏超声&#34;,&#34;自监督学习&#34;]">
+          <time datetime="2026-08-03">08-03</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/echojepa/">EchoJEPA 心脏超声基础模型</a>
+            <p>心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。</p>
+            <span class="topics">医学影像 · EchoJEPA · 心脏超声 · 自监督学习</span>
           </div>
         </li>
       
@@ -159,6 +178,15 @@
           </div>
         </li>
       
+        <li class="note" data-topics="[&#34;三维视觉&#34;,&#34;D-NeRF&#34;,&#34;动态场景重建&#34;,&#34;神经辐射场&#34;]">
+          <time datetime="2026-03-31">03-31</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/d-nerf/">D-NeRF 动态神经辐射场</a>
+            <p>同一个物体在不同时间出现在不同位置，NeRF 如何表示它？沿一条相机射线，解读形变网络如何将采样点映射到规范空间，再由规范网络与体渲染生成图像。</p>
+            <span class="topics">三维视觉 · D-NeRF · 动态场景重建 · 神经辐射场</span>
+          </div>
+        </li>
+      
       </ul>
     </section>
   
@@ -166,12 +194,39 @@
       <h2 id="year-2025">2025</h2>
       <ul class="notes">
       
+        <li class="note" data-topics="[&#34;模型架构&#34;,&#34;Transformer&#34;,&#34;自注意力&#34;,&#34;位置编码&#34;]">
+          <time datetime="2025-11-03">11-03</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/attention-is-all-you-need/">Attention Is All You Need</a>
+            <p>没有循环结构，Transformer 如何保留词序并利用上下文？从词嵌入与位置编码讲起，沿编码器和解码器追踪信息流，解释自注意力为何便于并行计算。</p>
+            <span class="topics">模型架构 · Transformer · 自注意力 · 位置编码</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;三维视觉&#34;,&#34;3DGS&#34;,&#34;高斯泼溅&#34;,&#34;实时渲染&#34;]">
+          <time datetime="2025-08-22">08-22</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/3d-gaussian-splatting/">3D Gaussian Splatting（3DGS）</a>
+            <p>一个三维高斯如何变成屏幕上的一片颜色？从稀疏点云初始化出发，图解高斯椭球的形状、相机投影，以及训练中如何调整位置、颜色与不透明度。</p>
+            <span class="topics">三维视觉 · 3DGS · 高斯泼溅 · 实时渲染</span>
+          </div>
+        </li>
+      
         <li class="note" data-topics="[&#34;构建工具&#34;,&#34;编程&#34;]">
           <time datetime="2025-08-11">08-11</time>
           <div class="note-content">
             <a class="note-title" href="/notes/cmake/">CMake学习笔记</a>
             <p>学习CMake的基本概念和使用方法，包括静态与动态库的区别、头文件搜索路径的区别以及子模块的使用。</p>
             <span class="topics">构建工具 · 编程</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;三维视觉&#34;,&#34;NeRF&#34;,&#34;体渲染&#34;,&#34;新视角合成&#34;]">
+          <time datetime="2025-07-31">07-31</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/nerf/">NeRF 神经辐射场</a>
+            <p>NeRF 如何从多视角照片合成一个新视角？沿着一个像素对应的射线，逐步理解位置编码、颜色和体密度预测，以及粗细两个网络如何通过分层采样分配计算量。</p>
+            <span class="topics">三维视觉 · NeRF · 体渲染 · 新视角合成</span>
           </div>
         </li>
       
@@ -193,7 +248,7 @@
 </main>
   
   <footer class="site-foot shell">
-    <div><a href="/stats/">13 篇笔记 · 62,576 字</a>
+    <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
     <span>浏览 <b id="busuanzi_value_site_pv">—</b> · 访客 <b id="busuanzi_value_site_uv">—</b></span></div>
     <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
     <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
