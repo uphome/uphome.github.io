@@ -19,25 +19,23 @@
   }
   const stats=$('.stats')
   const enabled=live && settings.counter==='true'
-  const state=$('#traffic-state')
   const metrics=document.querySelectorAll('.metrics strong')
   const cacheKey='traffic-v1'
   const valid=values=>Array.isArray(values) && values.length===2 && values.every(v=>/^\d+$/.test(v))
   function show(values,stamp){
-    if(!state) return
-    state.parentElement.hidden=false
+    if(!stats) return
     values.forEach((value,i)=>{
       const cell=metrics[i+2]
       cell.textContent=Number(value).toLocaleString('en-US')
       cell.parentElement.hidden=false
+      cell.parentElement.title=stamp?'上次更新于 '+new Date(stamp).toLocaleString('zh-CN'):''
       cell.previousElementSibling.textContent=['浏览次数','访客人数'][i]+(stamp?'（缓存）':'')
     })
-    state.textContent=stamp?'上次更新于 '+new Date(stamp).toLocaleString('zh-CN')+'，当前显示此浏览器保存的数据。':'浏览和访客数自计数服务接入后累计。'
   }
   if(enabled){
     const counters=['site_pv','site_uv','page_pv'].map(key=>$('#busuanzi_value_'+key))
     let received=false
-    if(state) setTimeout(()=>{
+    if(stats) setTimeout(()=>{
       if(received) return
       try{
         const {values,stamp}=JSON.parse(localStorage.getItem(cacheKey))
