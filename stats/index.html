@@ -29,7 +29,7 @@
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <script defer src="/js/journal.js"></script>
   <link rel="stylesheet" href="/css/stats.css">
-  <script defer src="/js/stats.js"></script>
+  <script defer src="/js/stats.js?v=2"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 <body>
   <a class="skip" href="#main-content">跳到正文</a>
@@ -53,13 +53,13 @@
   <h1>站点统计</h1>
   <div class="metrics">
     
-      <div><span>公开笔记</span><strong>19</strong></div>
+      <div ><span>公开笔记</span><strong>19</strong></div>
     
-      <div><span>正文字数</span><strong>75,956</strong></div>
+      <div ><span>正文字数</span><strong>75,956</strong></div>
     
-      <div><span>浏览次数</span><strong>—</strong></div>
+      <div hidden><span>浏览次数</span><strong>—</strong></div>
     
-      <div><span>访客人数</span><strong>—</strong></div>
+      <div hidden><span>访客人数</span><strong>—</strong></div>
     
   </div>
   <section>
@@ -93,15 +93,16 @@
   </section>
   <section>
     <h2>访问统计</h2>
-    <p id="traffic-state">暂无访问记录</p>
+    <p id="traffic-state" aria-live="polite">访问计数加载中…</p>
     <p>公开计数由不蒜子提供。本站也使用 Umami 分析访问趋势，详细数据仅站点管理者可见。</p>
   </section>
   <small>字数按中文单字、英文单词和数字串估算，排除代码块与公式。阅读时间按每分钟 300 字计算。</small>
-</div></main>
+</div>
+</main>
   
   <footer class="site-foot shell">
     <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
-    <span>浏览 <b id="busuanzi_value_site_pv">—</b> · 访客 <b id="busuanzi_value_site_uv">—</b></span></div>
+    <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
     <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
     <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
   </footer>

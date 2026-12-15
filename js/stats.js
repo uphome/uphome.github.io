@@ -18,20 +18,46 @@
     document.head.append(script)
   }
   const stats=$('.stats')
-  if(stats){
-    const enabled=live && settings.counter==='true'
-    $('#traffic-state').textContent=enabled?'访问计数加载中…':'访问统计尚未启用，浏览和访客数据暂以「—」显示。'
-    const metrics=document.querySelectorAll('.metrics strong')
-    for(const [i,key] of ['pv','uv'].entries()){
-      const counter=$('#busuanzi_value_site_'+key)
-      new MutationObserver(()=>{
-        metrics[i+2].textContent=counter.textContent
-        $('#traffic-state').textContent='浏览和访客数自计数服务接入后累计。'
-      }).observe(counter,{childList:true,subtree:true,characterData:true})
-    }
-    if(enabled) setTimeout(()=>{
-      if(metrics[2].textContent==='—') $('#traffic-state').textContent='访问计数暂不可用。'
+  const enabled=live && settings.counter==='true'
+  const state=$('#traffic-state')
+  const metrics=document.querySelectorAll('.metrics strong')
+  const cacheKey='traffic-v1'
+  const valid=values=>Array.isArray(values) && values.length===2 && values.every(v=>/^\d+$/.test(v))
+  function show(values,stamp){
+    if(!state) return
+    values.forEach((value,i)=>{
+      const cell=metrics[i+2]
+      cell.textContent=Number(value).toLocaleString('en-US')
+      cell.parentElement.hidden=false
+      cell.previousElementSibling.textContent=['浏览次数','访客人数'][i]+(stamp?'（缓存）':'')
+    })
+    state.textContent=stamp?'上次更新于 '+new Date(stamp).toLocaleString('zh-CN')+'，当前显示此浏览器保存的数据。':'浏览和访客数自计数服务接入后累计。'
+  }
+  if(enabled){
+    const counters=['site_pv','site_uv','page_pv'].map(key=>$('#busuanzi_value_'+key))
+    let received=false
+    if(state) setTimeout(()=>{
+      if(received) return
+      state.textContent='暂时无法获取访问数据，请稍后刷新。'
+      try{
+        const {values,stamp}=JSON.parse(localStorage.getItem(cacheKey))
+        const age=Date.now()-stamp
+        if(valid(values) && age>=0 && age<86400000) show(values,stamp)
+      }catch{}
     },8000)
+    const observer=new MutationObserver(()=>{
+      const page=counters[2]
+      if(page && /^\d+$/.test(page.textContent)) page.parentElement.hidden=false
+      const values=counters.slice(0,2).map(el=>el.textContent)
+      if(!valid(values)) return
+      received=true
+      counters[0].parentElement.hidden=false
+      show(values)
+      try{localStorage.setItem(cacheKey,JSON.stringify({values,stamp:Date.now()}))}catch{}
+    })
+    counters.filter(Boolean).forEach(el=>observer.observe(el,{childList:true,subtree:true,characterData:true}))
+  }else if(state) state.textContent='访问统计仅在正式站点启用。'
+  if(stats){
     const entries=JSON.parse(stats.dataset.notes)
     const year=$('#calendar-year')
     function draw(){
@@ -78,6 +104,6 @@
         <text x="350" y="163" text-anchor="end">${entries.at(-1).date.slice(0,7)}</text></svg>`
     }
   }
-  if(live && settings.counter==='true') load('https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js')
+  if(enabled) load('https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js')
   if(live && settings.id && settings.src.startsWith('https://')) load(settings.src,settings.id)
 })()
