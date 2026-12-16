@@ -61,7 +61,7 @@
 <div id="notes">
 
   <nav class="subjects" aria-label="按主题浏览" hidden>
-    <button aria-pressed="false">持续学习</button><button aria-pressed="false">构建工具</button><button aria-pressed="false">模型架构</button><button aria-pressed="false">模型训练</button><button aria-pressed="false">三维视觉</button><button aria-pressed="false">医学影像</button><button aria-pressed="false">Agent 与 RAG</button><button aria-pressed="false">C++ 与网络编程</button>
+    <button aria-pressed="false">持续学习</button><button aria-pressed="false">构建工具</button><button aria-pressed="false">模型架构</button><button aria-pressed="false">模型训练</button><button aria-pressed="false">三维视觉</button><button aria-pressed="false">医学影像</button><button aria-pressed="false">Agent 与 RAG</button><button aria-pressed="false">C++ 与网络编程</button><button aria-pressed="false">CUDA 与 GPU 编程</button>
   </nav>
   <div class="filters" id="filters" hidden>
     <label for="query">搜索笔记</label>
@@ -69,7 +69,7 @@
     <label class="visually-hidden" for="topic">主题</label>
     <select id="topic">
       <option value="">全部主题</option>
-      <option>持续学习</option><option>构建工具</option><option>模型架构</option><option>模型训练</option><option>三维视觉</option><option>医学影像</option><option>Agent 与 RAG</option><option>C++ 与网络编程</option>
+      <option>持续学习</option><option>构建工具</option><option>模型架构</option><option>模型训练</option><option>三维视觉</option><option>医学影像</option><option>Agent 与 RAG</option><option>C++ 与网络编程</option><option>CUDA 与 GPU 编程</option>
     </select>
   </div>
   <p class="empty" id="no-results" role="status" hidden>没有找到匹配的笔记。</p>
@@ -105,12 +105,66 @@
           </div>
         </li>
       
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-11-03">11-03</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/super-agent/">Super-Agent 架构</a>
+            <p>结合 DeepSeek 的 Super-Agent 原型，梳理 Router 如何接收用户请求、分发任务，以及 Worker 如何通过事件反馈进展并与人协作。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-09-28">09-28</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-evaluation/">Agent 评测</a>
+            <p>智能体偶尔成功和稳定完成任务有多大差别？用数值示例比较 Pass@k 与 Pass^k，并说明如何通过对比和消融实验判断组件贡献。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-09-22">09-22</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-interaction/">Agent 交互空间拓展</a>
+            <p>除了等待用户发消息，智能体还能在什么时候行动？以 OpenClaw 为例，梳理事件触发、异步处理、虚拟身份与隔离执行环境。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-09-16">09-16</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/coding-agent/">Coding Agent 与通用 Agent</a>
+            <p>沿着编程任务的执行流程，分析 Harness 如何支持代码修改、结果验证与错误恢复，再讨论这些经验如何用于通用智能体。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
         <li class="note" data-topics="[&#34;模型训练&#34;]">
           <time datetime="2026-09-15">09-15</time>
           <div class="note-content">
             <a class="note-title" href="/notes/minimind/">MiniMind 学习记录</a>
             <p>从零训练一个 64M 参数语言模型要经历哪些步骤？沿着 MiniMind 的代码梳理 MoE 预训练、SFT 数据增强、知识蒸馏与 LoRA，并理解 PPO、DPO 和 GRPO 等对齐算法。</p>
             <span class="topics">模型训练</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-20">08-20</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-context/">Agent 上下文工程</a>
+            <p>工具结果和系统提示如何进入模型上下文？从 Chat Template 与注意力分配出发，分析静态前缀、KV Cache 和 Prompt Cache 的作用。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-20">08-20</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-memory/">Agent 记忆系统</a>
+            <p>如何让智能体在多次对话中记住用户偏好？比较四种记忆存储格式，结合 Mem0 和 Memobase 分析事实更新、用户画像、事件检索与记忆压缩。</p>
+            <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
       
@@ -132,6 +186,24 @@
           </div>
         </li>
       
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-07">08-07</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/mcp-server/">MCP 服务端与客户端实战</a>
+            <p>用 Python 实现一对 MCP 服务端与客户端，追踪工具定义如何转换为 JSON Schema、进入模型上下文，并将调用结果传回对话。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-06">08-06</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-architecture/">Agent 架构设计</a>
+            <p>从智能体的一轮决策出发，拆解模型如何观察环境、选择动作并接收反馈，讨论观察空间和动作空间的设计如何影响任务执行。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
         <li class="note" data-topics="[&#34;医学影像&#34;]">
           <time datetime="2026-08-03">08-03</time>
           <div class="note-content">
@@ -141,12 +213,30 @@
           </div>
         </li>
       
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-07-31">07-31</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-tools/">Agent 工具设计</a>
+            <p>怎样让模型选对工具并正确传参？从工具描述和参数表达入手，讨论 MCP 的局限，以及感知、执行和协作工具各自承担的任务。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
         <li class="note" data-topics="[&#34;模型训练&#34;]">
           <time datetime="2026-07-27">07-27</time>
           <div class="note-content">
             <a class="note-title" href="/notes/lora/">LoRA</a>
             <p>Thinking Machines Lab 的 LoRA Without Regret 研究文章入口与学习记录，关注 LoRA 低秩微调及其在模型训练中的应用。</p>
             <span class="topics">模型训练</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-07-17">07-17</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-skills/">Agent Skills</a>
+            <p>一个 Skill 由哪些文件组成？结合技能目录和 SKILL.md，解释智能体如何按需读取说明、脚本与参考资料，控制上下文占用。</p>
+            <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
       
@@ -177,12 +267,30 @@
           </div>
         </li>
       
+        <li class="note" data-topics="[&#34;CUDA 与 GPU 编程&#34;]">
+          <time datetime="2026-06-02">06-02</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/leetcuda/">LeetCUDA 算子优化</a>
+            <p>从逐元素运算、并行归约到矩阵乘法，跟随 CUDA 代码比较不同实现，理解向量化访存、共享内存和减少线程束分歧的作用。</p>
+            <span class="topics">CUDA 与 GPU 编程</span>
+          </div>
+        </li>
+      
         <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
           <time datetime="2026-05-28">05-28</time>
           <div class="note-content">
             <a class="note-title" href="/notes/hello-rag/">Hello RAG</a>
             <p>一个可用的 RAG 系统由哪些环节组成？从文档加载、文本分块、向量嵌入与索引构建开始，逐步深入查询改写、混合检索、重排序与上下文压缩，并梳理 RAG 的评估方法。</p>
             <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;CUDA 与 GPU 编程&#34;]">
+          <time datetime="2026-04-30">04-30</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/cuda-basics/">CUDA 入门</a>
+            <p>从 CPU 与 GPU 的分工开始，学习 CUDA 核函数与线程组织，结合代码理解内存管理、线程束洗牌指令，以及用流和事件协调计算与传输。</p>
+            <span class="topics">CUDA 与 GPU 编程</span>
           </div>
         </li>
       
@@ -265,7 +373,7 @@
 </main>
   
   <footer class="site-foot shell">
-    <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
     <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
     <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
     <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>

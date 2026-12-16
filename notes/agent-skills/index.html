@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="一个 Skill 由哪些文件组成？结合技能目录和 SKILL.md，解释智能体如何按需读取说明、脚本与参考资料，控制上下文占用。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/agent-skills/">
+  <meta name="keywords" content="Agent 与 RAG">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Agent Skills 工作原理：技能目录与渐进式披露">
+  <meta property="og:description" content="一个 Skill 由哪些文件组成？结合技能目录和 SKILL.md，解释智能体如何按需读取说明、脚本与参考资料，控制上下文占用。">
+  <meta property="og:url" content="https://uphome.github.io/notes/agent-skills/">
+  
+    <meta property="article:published_time" content="2026-07-17T14:06:49.000Z">
+    <meta property="article:section" content="Agent 与 RAG">
+    
+    
+  
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Agent Skills 工作原理：技能目录与渐进式披露">
+  <meta name="twitter:description" content="一个 Skill 由哪些文件组成？结合技能目录和 SKILL.md，解释智能体如何按需读取说明、脚本与参考资料，控制上下文占用。">
+  <title>Agent Skills 工作原理：技能目录与渐进式披露</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agent Skills 工作原理：技能目录与渐进式披露","description":"一个 Skill 由哪些文件组成？结合技能目录和 SKILL.md，解释智能体如何按需读取说明、脚本与参考资料，控制上下文占用。","datePublished":"2026-07-17T14:06:49.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/agent-skills/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/agent-skills/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js?v=2"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details >
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" >CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details >
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" >EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details open>
+        <summary>Agent 与 RAG <small>14</small></summary>
+        
+          <a href="/notes/super-agent/" >Super-Agent 架构</a>
+        
+          <a href="/notes/agent-evaluation/" >Agent 评测</a>
+        
+          <a href="/notes/agent-interaction/" >Agent 交互空间拓展</a>
+        
+          <a href="/notes/coding-agent/" >Coding Agent 与通用 Agent</a>
+        
+          <a href="/notes/agent-context/" >Agent 上下文工程</a>
+        
+          <a href="/notes/agent-memory/" >Agent 记忆系统</a>
+        
+          <a href="/notes/mcp-server/" >MCP 服务端与客户端实战</a>
+        
+          <a href="/notes/agent-architecture/" >Agent 架构设计</a>
+        
+          <a href="/notes/agent-tools/" >Agent 工具设计</a>
+        
+          <a href="/notes/agent-skills/" aria-current="page">Agent Skills</a>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+      <details >
+        <summary>CUDA 与 GPU 编程 <small>2</small></summary>
+        
+          <a href="/notes/leetcuda/" >LeetCUDA 算子优化</a>
+        
+          <a href="/notes/cuda-basics/" >CUDA 入门</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-07-17">2026-07-17</time>
+        Agent 与 RAG
+        
+      </div>
+      <h1>Agent Skills</h1>
+      
+      <div class="note-info">902 字 · 阅读约 4 分钟<span hidden> · 浏览 <span id="busuanzi_value_page_pv"></span></span></div>
+      <p>一个 Skill 由哪些文件组成？结合技能目录和 SKILL.md，解释智能体如何按需读取说明、脚本与参考资料，控制上下文占用。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
+<p>参考教程：</p>
+<ol>
+<li>https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf?hsLang=en</li>
+<li><a target="_blank" rel="noopener" href="https://cloud.tencent.cn/developer/article/2637141?policyId=1004">Skill设计白皮书：Anthropic官方推荐的构建方法与避坑指南-腾讯云开发者社区-腾讯云</a></li>
+</ol>
+<p>为什么来学这个呢，是因为我经常用到这个，但是对这个也不是太了解具体的技术细节。来看看怎么回事儿吧。</p>
+</blockquote>
+<h4 id="核心定义">核心定义</h4>
+<p>‌<strong>本质‌</strong>：<strong>一个 Skill 是一个‌结构化的文件夹‌</strong>，其中包含完成特定任务所需的<strong>所有信息</strong>，相当于给 AI 的“工作手册”或“SOP（标准作业程序）”。</p>
+<p>‌<strong>核心文件‌</strong>：每个 Skill 必须包含一个 SKILL.md 文件，这是<strong>其核心指令和元数据的载体。</strong></p>
+<hr>
+<h4 id="组成结构‌">组成结构‌</h4>
+<p>‌<strong>指令（Instructions）</strong>‌：告诉 AI 如何执行任务的步骤和逻辑。</p>
+<p><strong>‌代码（Code）‌</strong>：可选的脚本文件，用于执行<strong>确定性、重复性</strong>的操作（如文件处理、API 调用）。</p>
+<p><strong>‌资源（Resources）</strong>‌：包含<strong>模板、参考文档、数据格式</strong>等辅助材料。</p>
+<p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">your-skill-name/</span><br><span class="line">├── SKILL.md          <span class="comment"># 必需  这个包含了 YAML Frontmatter 和正文 </span></span><br><span class="line">├── scripts/          <span class="comment"># 可选：代码脚本</span></span><br><span class="line">├── references/       <span class="comment"># 可选：文档</span></span><br><span class="line">└── assets/           <span class="comment"># 可选：模板/图标</span></span><br></pre></td></tr></table></figure></p>
+<hr>
+<h4 id="关键特性">关键特性</h4>
+<p><strong>‌1、按需加载（渐进式披露）</strong>‌：这是 Skill 最核心的设计哲学。<strong>AI 在启动时只加载 Skill 的元数据（名称、描述）</strong>，只有在判断当前任务需要时，才会<strong>动态加载详细的执行指南和资源。</strong>这极大节省了上下文（Token）消耗，提升了效率和稳定性。‌</p>
+<p><strong>‌2、可复用与可组合</strong>‌：一个 Skill 创建后，可以在不同对话、不同任务中<strong>反复调用</strong>。多个 Skill 还可以组合起来，<strong>构建更复杂的工作流</strong>。‌</p>
+<p><strong>‌3、标准化与开放</strong>‌：Anthropic 将 Skill 定义为<strong>跨平台</strong>的开放标准，打破了此前不同框架（如 LangChain、AutoGen）各自为政的混乱局面，<strong>让 Skill 可以在不同系统间移植和共享。‌</strong></p>
+<p><strong>4、解耦智能与专业</strong>‌：它将 AI 的<strong>“通用推理能力”（模型核心）与“领域专业知识”（Skill）分离</strong>。业务规则更新时，只需修改 Skill 文件，无需重训模型，降低了维护成本。‌</p>
+<blockquote>
+<p>Skill 与 ‌MCP（Model Context Protocol）为<strong>互补关系</strong>：MCP 是让 AI ‌连接‌外部工具和数据源（如<a target="_blank" rel="noopener" href="https://cloud.tencent.cn/developer/techpedia/1471?from_column=20065&amp;from=20065">数据库</a>、API）的“钥匙”；Skill 是告诉 AI ‌如何使用‌这些钥匙的“操作手册”。‌</p>
+</blockquote>
+<p><strong>‌Skill 的价值在于复用</strong>：你只需要教 Claude（大模型）一次（通过 Skill），它就能在每次对话中自动遵循这些指令，而不需要你每次都重新解释流程。</p>
+<hr>
+<h4 id="渐进式披露（Progressive-Disclosure）"><strong>渐进式披露（Progressive Disclosure）</strong></h4>
+<p>Skill 并不是一次性加载所有内容，而是采用了<strong>渐进式披露（Progressive Disclosure）</strong>‍的设计，这样既保证了效率，也保证了专业性：</p>
+<ol>
+<li>第一层（YAML Frontmatter）
+<ul>
+<li>位于 <code>SKILL.md</code>文件的最上方，用 <code>---</code>包裹。</li>
+<li><strong>作用：这是唯一总是加载到 Claude 系统提示中的内容。它只包含最简信息（技能名称、何时使用），用于决定何时“召唤”这个 Skill。</strong></li>
+<li><strong>关键点：必须使用 kebab-case 命名（如my-skill），且描述字段必须明确包含“何时使用”（Trigger Phrases）。</strong></li>
+</ul>
+</li>
+<li>第二层（SKILL.md 正文）
+<ul>
+<li>位于 Frontmatter 之后。</li>
+<li><strong>作用：当 Claude 认为这个 Skill 相关时，会加载这个层级的内容。这里写具体的步骤、示例、模板等。</strong></li>
+</ul>
+</li>
+<li>第三层（关联文件）
+<ul>
+<li>例如 <code>references/</code>, <code>assets/</code>目录中的文件。</li>
+<li><strong>作用：Claude 只会在需要时才去查看这些文件。这样可以保持对话的 token 效率。</strong></li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p>当Agent进行对话的时候，会加载所有skill的 YAML Frontmatter，知道这些skill是干嘛的。 当需要用到其中某个skill的时候，再去读取SKILL.md正文。</p>
+</blockquote>
+<hr>
+</div>
+    <footer><strong>同类笔记</strong>
+      <a href="/notes/super-agent/">Super-Agent 架构</a><a href="/notes/agent-evaluation/">Agent 评测</a><a href="/notes/agent-interaction/">Agent 交互空间拓展</a>
+    </footer>
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
+    <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>

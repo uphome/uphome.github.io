@@ -62,7 +62,7 @@
     <label class="visually-hidden" for="topic">主题</label>
     <select id="topic">
       <option value="">全部主题</option>
-      <option>三维视觉</option><option>Agent 与 RAG</option>
+      <option>模型架构</option><option>模型训练</option><option>医学影像</option><option>Agent 与 RAG</option>
     </select>
   </div>
   <p class="empty" id="no-results" role="status" hidden>没有找到匹配的笔记。</p>
@@ -71,39 +71,93 @@
       <h2 id="year-2026">2026</h2>
       <ul class="notes">
       
-        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
-          <time datetime="2026-06-11">06-11</time>
+        <li class="note" data-topics="[&#34;模型架构&#34;]">
+          <time datetime="2026-08-13">08-13</time>
           <div class="note-content">
-            <a class="note-title" href="/notes/neo4j/">Neo4j 简单应用</a>
-            <p>为何 Graph RAG 需要图数据库？从知识图谱的节点、关系与属性讲起，结合实例练习 Neo4j 的 Cypher 增删改查、条件过滤、关联查询与排序更新，为构建 Graph RAG 打下基础。</p>
+            <a class="note-title" href="/notes/deepseek-sparse-attention/">DeepSeek Sparse Attention（DSA）</a>
+            <p>DeepSeek DSA 如何加速长序列注意力？拆解其用 FP8 Lightning Indexer 为历史 token 打分、经 Top-K 筛选后再计算注意力的流程，并理解 Hadamard 量化如何降低误差。</p>
+            <span class="topics">模型架构</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;模型架构&#34;]">
+          <time datetime="2026-08-12">08-12</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/mla/">MLA（多头潜在注意力机制）</a>
+            <p>DeepSeek-V2 如何降低推理时的 KV Cache 占用？从 KV 低维压缩、Q/K/V 映射与矩阵吸收讲起，推导 MLA 的注意力计算，并梳理旋转位置编码与压缩效果。</p>
+            <span class="topics">模型架构</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-07">08-07</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/mcp-server/">MCP 服务端与客户端实战</a>
+            <p>用 Python 实现一对 MCP 服务端与客户端，追踪工具定义如何转换为 JSON Schema、进入模型上下文，并将调用结果传回对话。</p>
             <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
       
         <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
-          <time datetime="2026-05-28">05-28</time>
+          <time datetime="2026-08-06">08-06</time>
           <div class="note-content">
-            <a class="note-title" href="/notes/hello-rag/">Hello RAG</a>
-            <p>一个可用的 RAG 系统由哪些环节组成？从文档加载、文本分块、向量嵌入与索引构建开始，逐步深入查询改写、混合检索、重排序与上下文压缩，并梳理 RAG 的评估方法。</p>
+            <a class="note-title" href="/notes/agent-architecture/">Agent 架构设计</a>
+            <p>从智能体的一轮决策出发，拆解模型如何观察环境、选择动作并接收反馈，讨论观察空间和动作空间的设计如何影响任务执行。</p>
             <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;医学影像&#34;]">
+          <time datetime="2026-08-03">08-03</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/echojepa/">EchoJEPA 心脏超声基础模型</a>
+            <p>心脏超声中的斑点噪声会怎样影响表征学习？拆解 EchoJEPA 如何根据可见视频块预测遮挡区域的特征，以及论文如何通过多视角融合与图像退化测试评估模型。</p>
+            <span class="topics">医学影像</span>
           </div>
         </li>
       
         <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
-          <time datetime="2026-04-16">04-16</time>
+          <time datetime="2026-07-31">07-31</time>
           <div class="note-content">
-            <a class="note-title" href="/notes/hello-agents/">Hello-Agents 学习笔记</a>
-            <p>如何从零搭建 LLM 智能体？梳理 ReAct、Plan-and-Solve 与 Reflection 的工作循环，实践工具调用、记忆与上下文工程，并了解 AutoGen、LangGraph 和 MCP。</p>
+            <a class="note-title" href="/notes/agent-tools/">Agent 工具设计</a>
+            <p>怎样让模型选对工具并正确传参？从工具描述和参数表达入手，讨论 MCP 的局限，以及感知、执行和协作工具各自承担的任务。</p>
             <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
       
-        <li class="note" data-topics="[&#34;三维视觉&#34;]">
-          <time datetime="2026-03-31">03-31</time>
+        <li class="note" data-topics="[&#34;模型训练&#34;]">
+          <time datetime="2026-07-27">07-27</time>
           <div class="note-content">
-            <a class="note-title" href="/notes/d-nerf/">D-NeRF 动态神经辐射场</a>
-            <p>同一个物体在不同时间出现在不同位置，NeRF 如何表示它？沿一条相机射线，解读形变网络如何将采样点映射到规范空间，再由规范网络与体渲染生成图像。</p>
-            <span class="topics">三维视觉</span>
+            <a class="note-title" href="/notes/lora/">LoRA</a>
+            <p>Thinking Machines Lab 的 LoRA Without Regret 研究文章入口与学习记录，关注 LoRA 低秩微调及其在模型训练中的应用。</p>
+            <span class="topics">模型训练</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-07-17">07-17</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-skills/">Agent Skills</a>
+            <p>一个 Skill 由哪些文件组成？结合技能目录和 SKILL.md，解释智能体如何按需读取说明、脚本与参考资料，控制上下文占用。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;模型架构&#34;]">
+          <time datetime="2026-07-08">07-08</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/modern-llm-architecture/">现代 LLM 架构</a>
+            <p>现代 LLM 的 Transformer 有哪些关键设计？从 NanoGPT 的 Bigram 基线出发，逐步实现 RoPE、因果自注意力、GQA、RMSNorm 与 SwiGLU，并了解 QK-Norm 和 SFT 微调。</p>
+            <span class="topics">模型架构</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-07-07">07-07</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/hello-langchain-graph/">Hello LangChain / LangGraph</a>
+            <p>如何把大模型调用组织成可靠应用？从 LangChain 的模型接口、提示词模板、解析器与 LCEL 讲起，再深入 LangGraph 的状态图、条件分支、多智能体协作和人工介入。</p>
+            <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
       
@@ -116,7 +170,7 @@
 </main>
   
   <footer class="site-foot shell">
-    <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
     <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
     <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
     <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>

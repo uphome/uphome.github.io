@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="结合 DeepSeek 的 Super-Agent 原型，梳理 Router 如何接收用户请求、分发任务，以及 Worker 如何通过事件反馈进展并与人协作。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/super-agent/">
+  <meta name="keywords" content="Agent 与 RAG">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="DeepSeek Super-Agent 架构：Router、Worker 与事件处理">
+  <meta property="og:description" content="结合 DeepSeek 的 Super-Agent 原型，梳理 Router 如何接收用户请求、分发任务，以及 Worker 如何通过事件反馈进展并与人协作。">
+  <meta property="og:url" content="https://uphome.github.io/notes/super-agent/">
+  
+    <meta property="article:published_time" content="2026-11-03T12:56:24.000Z">
+    <meta property="article:section" content="Agent 与 RAG">
+    
+    
+  
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="DeepSeek Super-Agent 架构：Router、Worker 与事件处理">
+  <meta name="twitter:description" content="结合 DeepSeek 的 Super-Agent 原型，梳理 Router 如何接收用户请求、分发任务，以及 Worker 如何通过事件反馈进展并与人协作。">
+  <title>DeepSeek Super-Agent 架构：Router、Worker 与事件处理</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DeepSeek Super-Agent 架构：Router、Worker 与事件处理","description":"结合 DeepSeek 的 Super-Agent 原型，梳理 Router 如何接收用户请求、分发任务，以及 Worker 如何通过事件反馈进展并与人协作。","datePublished":"2026-11-03T12:56:24.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/super-agent/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/super-agent/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js?v=2"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details >
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" >CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details >
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" >EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details open>
+        <summary>Agent 与 RAG <small>14</small></summary>
+        
+          <a href="/notes/super-agent/" aria-current="page">Super-Agent 架构</a>
+        
+          <a href="/notes/agent-evaluation/" >Agent 评测</a>
+        
+          <a href="/notes/agent-interaction/" >Agent 交互空间拓展</a>
+        
+          <a href="/notes/coding-agent/" >Coding Agent 与通用 Agent</a>
+        
+          <a href="/notes/agent-context/" >Agent 上下文工程</a>
+        
+          <a href="/notes/agent-memory/" >Agent 记忆系统</a>
+        
+          <a href="/notes/mcp-server/" >MCP 服务端与客户端实战</a>
+        
+          <a href="/notes/agent-architecture/" >Agent 架构设计</a>
+        
+          <a href="/notes/agent-tools/" >Agent 工具设计</a>
+        
+          <a href="/notes/agent-skills/" >Agent Skills</a>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+      <details >
+        <summary>CUDA 与 GPU 编程 <small>2</small></summary>
+        
+          <a href="/notes/leetcuda/" >LeetCUDA 算子优化</a>
+        
+          <a href="/notes/cuda-basics/" >CUDA 入门</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-11-03">2026-11-03</time>
+        Agent 与 RAG
+        
+      </div>
+      <h1>Super-Agent 架构</h1>
+      
+      <div class="note-info">1,100 字 · 阅读约 4 分钟<span hidden> · 浏览 <span id="busuanzi_value_page_pv"></span></span></div>
+      <p>结合 DeepSeek 的 Super-Agent 原型，梳理 Router 如何接收用户请求、分发任务，以及 Worker 如何通过事件反馈进展并与人协作。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
+<p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/2099987320443237060">Super-agent 设计探索：迈向更自主的 Agent 系统 - 知乎</a></p>
+<p><a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/dsh-superagent-prototype">deepseek-ai/dsh-superagent-prototype: Towards a More Autonomous Agent System</a></p>
+</blockquote>
+<p><img src="/images/notes/super-agent/1-25a04b6e0c40.webp" alt="插图"></p>
+<p>这里最主要的框架是一个 Router层。<strong>这个层对外是与用户进行交流，对内是对workers 分发具体任务的。</strong>用户从头到尾交互的就是 Router层。</p>
+<blockquote>
+<p>当用户并行推进多项工作时，必须手动切换并记住各个 Session 的上下文，而据我们观察，一个人通常只能同时跟进 3 到 5 个活跃 Session。在这种设计下，<strong>单任务的上限取决于模型能力，多任务的上限取决于人的注意力。</strong></p>
+</blockquote>
+<blockquote>
+<p>这个在我科研的时候，深有同感，有时候两个任务，每个任务有不同的实验，多开对话后很难记得每个对话的上下文。</p>
+</blockquote>
+<p>这里的话，就是靠<strong>Router层来进行分发和管理共有上下文。</strong></p>
+<blockquote>
+<p>虚拟陪伴项目的架构与这个类似喔~ 是不过那个是 一个agent 路由对应不同的渠道。 好吧，只是有路由的这么一个过程。</p>
+</blockquote>
+<hr>
+<h4 id="Worker层">Worker层</h4>
+<p>这个就像团队中<strong>员工。</strong>是具体完成任务的地方，并且<strong>彼此之间是隔离的，并且彼此也不会通信。</strong></p>
+<p>并且Worker是对Router汇报，并且接受其发布的消息。</p>
+<blockquote>
+<p>我上级的上级不是我的上级。</p>
+</blockquote>
+<p>但是，其还是有额外的通道能够接受来自外部事件的触发。</p>
+<hr>
+<h4 id="事件相关信息">事件相关信息</h4>
+<p>普通的agent都是扮演着一个工作窗口。是被动的。必须用户去向其发消息，其才能进行有回应。但是理想的情况是，agent能够自己主动的进行工作。</p>
+<blockquote>
+<p><strong>无需等待用户逐条下达指令，能持续观察环境事件并主动推进值得处理的事项，不需要介入时则保持安静</strong>。</p>
+</blockquote>
+<p>这就需要<strong>触发器</strong>。所有的外部事件都先到达触发器，这个触发器按照相应规则或者按批次给LLM判断，触发器去主动触发Agent工作。这种思路来实现Agent的主动工作。</p>
+<p><img src="/images/notes/super-agent/2-d58efc3fd68d.webp" alt="插图"></p>
+<ul>
+<li>
+<p><strong>全局 Router 层仅负责新任务的冷启动与跨任务协调</strong>，而已确定归属关系的<strong>后续事件由程序直接发往对应的 Worker 会话</strong>，无需经由 Router 层转发。</p>
+</li>
+<li>
+<p>worker与thread的关系并不是1对1，可以是多对多。</p>
+<blockquote>
+<p>意思是一个信息可以唤起多个worker（agent），同时一个agent也能被多个信息源唤起。</p>
+</blockquote>
+</li>
+<li>
+<p>上下文组织，这里使用了<strong>计算机中的局部性</strong>，使用<strong>Inline&amp;Spill</strong>模式。</p>
+<p>每个对象，比如seesion，thread，Trigger 都有一个自己的ID。<strong>这是后续的链式召回的基础。</strong></p>
+<p>Worker 上下文初始组装时，<strong>从当前 Trigger 的 ID 和摘要开始</strong>；然后按<strong>局部性</strong>，把<strong>紧密关联对象（如所在 Thread）的 ID</strong> 以及时空相邻的<strong>近邻内容</strong>逐步 Inline 进来；</p>
+<p>对于无法全部 Inline 的长内容，才设定长度上限、<strong>截断并 Spill 到窗口外，保留续读入口</strong>，模型需要完整内容时再调用工具读取。不是“只放 ID、其余全 Spill”，而是“先内联热数据，超预算的才 Spill”。</p>
+</li>
+<li>
+<p><strong>提前行动在个人助手的概念下很有用的。</strong></p>
+<blockquote>
+<p>当收到一封会议邀约邮件或待办消息时，Agent 可以先在后台核对日程冲突、搜集相关背景资料并备好回复草稿，<strong>待用户过目后即可直接确认发出。</strong></p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h4 id="与人的交互">与人的交互</h4>
+<p><strong>经典ReactLoop范式</strong>。模型发起一次同步的 <code>run()</code> 工具调用后，<strong>循环会阻塞</strong>，直到工具执行完毕并返回最终结果，<strong>在此期间会话无法响应任何新的用户输入。</strong></p>
+<blockquote>
+<p>这种体验不是太好的。尤其是其中有些活动太长了，在窗口等待着太痛苦了。</p>
+</blockquote>
+<p><img src="/images/notes/super-agent/3-20341e1d9aad.webp" alt="插图"></p>
+<p><strong>异步ReActLoop</strong> 是<strong>全双工交互</strong>的。</p>
+<p>实现就是如上图所示，调用这个工具之后，马上会有一个Started通知填在工具调用结果，然后开始下一回合。然后等待工具结果结束了会将结果再次返回到上下文中。</p>
+<p>这个 <strong>是否使用异步的ReActLoop可由LLM自行决定。</strong></p>
+<blockquote>
+<p>opencode目前是有这个特性的。</p>
+</blockquote>
+<hr>
+</div>
+    <footer><strong>同类笔记</strong>
+      <a href="/notes/agent-evaluation/">Agent 评测</a><a href="/notes/agent-interaction/">Agent 交互空间拓展</a><a href="/notes/coding-agent/">Coding Agent 与通用 Agent</a>
+    </footer>
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
+    <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>

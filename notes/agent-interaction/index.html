@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="除了等待用户发消息，智能体还能在什么时候行动？以 OpenClaw 为例，梳理事件触发、异步处理、虚拟身份与隔离执行环境。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/agent-interaction/">
+  <meta name="keywords" content="Agent 与 RAG">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="事件驱动的 Agent：OpenClaw 的异步触发与环境隔离">
+  <meta property="og:description" content="除了等待用户发消息，智能体还能在什么时候行动？以 OpenClaw 为例，梳理事件触发、异步处理、虚拟身份与隔离执行环境。">
+  <meta property="og:url" content="https://uphome.github.io/notes/agent-interaction/">
+  
+    <meta property="article:published_time" content="2026-09-22T12:40:34.000Z">
+    <meta property="article:section" content="Agent 与 RAG">
+    
+    
+  
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="事件驱动的 Agent：OpenClaw 的异步触发与环境隔离">
+  <meta name="twitter:description" content="除了等待用户发消息，智能体还能在什么时候行动？以 OpenClaw 为例，梳理事件触发、异步处理、虚拟身份与隔离执行环境。">
+  <title>事件驱动的 Agent：OpenClaw 的异步触发与环境隔离</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"事件驱动的 Agent：OpenClaw 的异步触发与环境隔离","description":"除了等待用户发消息，智能体还能在什么时候行动？以 OpenClaw 为例，梳理事件触发、异步处理、虚拟身份与隔离执行环境。","datePublished":"2026-09-22T12:40:34.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/agent-interaction/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/agent-interaction/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js?v=2"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details >
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" >CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details >
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" >EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details open>
+        <summary>Agent 与 RAG <small>14</small></summary>
+        
+          <a href="/notes/super-agent/" >Super-Agent 架构</a>
+        
+          <a href="/notes/agent-evaluation/" >Agent 评测</a>
+        
+          <a href="/notes/agent-interaction/" aria-current="page">Agent 交互空间拓展</a>
+        
+          <a href="/notes/coding-agent/" >Coding Agent 与通用 Agent</a>
+        
+          <a href="/notes/agent-context/" >Agent 上下文工程</a>
+        
+          <a href="/notes/agent-memory/" >Agent 记忆系统</a>
+        
+          <a href="/notes/mcp-server/" >MCP 服务端与客户端实战</a>
+        
+          <a href="/notes/agent-architecture/" >Agent 架构设计</a>
+        
+          <a href="/notes/agent-tools/" >Agent 工具设计</a>
+        
+          <a href="/notes/agent-skills/" >Agent Skills</a>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+      <details >
+        <summary>CUDA 与 GPU 编程 <small>2</small></summary>
+        
+          <a href="/notes/leetcuda/" >LeetCUDA 算子优化</a>
+        
+          <a href="/notes/cuda-basics/" >CUDA 入门</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-09-22">2026-09-22</time>
+        Agent 与 RAG
+        
+      </div>
+      <h1>Agent 交互空间拓展</h1>
+      
+      <div class="note-info">3,023 字 · 阅读约 11 分钟<span hidden> · 浏览 <span id="busuanzi_value_page_pv"></span></span></div>
+      <p>除了等待用户发消息，智能体还能在什么时候行动？以 OpenClaw 为例，梳理事件触发、异步处理、虚拟身份与隔离执行环境。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/bojieli/ai-agent-book/blob/main/book/chapter6.md">ai-agent-book/book/chapter6.md at main · bojieli/ai-agent-book</a></p>
+</blockquote>
+<p>在<strong>底层模型固定</strong>时，提升 Agent 任务表现<strong>最主要的系统工程手段</strong>，往往是重新定义或扩展<strong>观察空间</strong>与<strong>动作空间</strong>。这章主要是拓展其观察和动作方向。</p>
+<p>传统的agent与世界的交互是<strong>轮流</strong>的。</p>
+<blockquote>
+<p>agent假设在其思考的这段时间上，世界是静止的。</p>
+</blockquote>
+<p><strong>回合制是模型与接口的一种交互约定，不是环境的性质。</strong> 早期工具调用接口通常按同步轮次组织消息，<strong>真实环境却不会等模型作出反应</strong>。</p>
+<blockquote>
+<p>GPT-6 Astra 已提供原生异步工具调用和回合中途追加用户指令的能力。</p>
+</blockquote>
+<hr>
+<h3 id="拓展模态和触发时机">拓展模态和触发时机</h3>
+<p>把<strong>观察空间和动作空间</strong>摊开，会发现它们各有两个可以扩展的方向。</p>
+<ul>
+<li>
+<p><strong>模态</strong>决定观察和动作的<strong>形式</strong>：Agent 是只读文本，还是也能<strong>听见声音、看见屏幕、感知力矩</strong>；是只能输出 token，还是也能<strong>发声、点击、驱动关节。</strong></p>
+<blockquote>
+<p>增强了与外界交互的方式。使其能够直接感受环境和改变环境。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>触发时机</strong>决定观察和动作的<strong>节奏</strong>：观察是 Agent 主动去取，还是世界主动推来；动作是必须在一个回合内做完，还是可以<strong>跨越回合、中途被打断、被更紧急的事抢占。</strong></p>
+<blockquote>
+<p>之前的交互都是 agent 与用户一回合一回合的交互。</p>
+<p>DSH的用户插入逻辑，是指在一个LLM与用户的回合结束之后，插入这个用户的消息。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h3 id="异步与事件驱动">异步与事件驱动</h3>
+<p>同步（Synchronous）意味着<strong>“做完一件事才能做下一件”</strong>，<strong>异步（Asynchronous）意味着“多件事可以同时进行”。</strong></p>
+<p>为此我们需要<strong>事件驱动的异步 Agent 架构</strong>。</p>
+<p>技术上，这意味着系统不再主动地反复检查 “有没有新消息”（这叫轮询，效率低），而是<strong>在新消息到达时自动触发处理逻辑。</strong></p>
+<p>所有的输入、输出、思考过程和外部交互都被统一建模为<strong>事件流——一条时间线上依次排列的事件记录。</strong></p>
+<p><img src="/images/notes/agent-interaction/1-c508048495fe.webp" alt="插图"></p>
+<p>这个是事件驱动，<strong>只有事件进入了消息队列</strong>，才会引起后面的一系列执行步骤。</p>
+<blockquote>
+<p>这个是DSH 以及 MyCoder的核心架构。有消息队列，每时每刻都在看消息队列中是否消息。如果没有则休眠，一旦有消息进来之后，则开始行动。</p>
+<p>这个像不像把轮询从agent转移到了基础设施上了？</p>
+</blockquote>
+<hr>
+<h3 id="OpenClaw-的事件驱动机制实现">OpenClaw 的事件驱动机制实现</h3>
+<p>开源框架 OpenClaw 通过 Gateway 控制平面接收多渠道消息并路由到 Agent 运行时。它提供了三种内置的事件驱动机制：</p>
+<ul>
+<li>
+<p><strong>Hooks（事件钩子）</strong>：响应 Agent 生命周期中的事件，如<strong>会话创建、重置</strong>等，类似 GitHub Actions 中的事件触发器。</p>
+<blockquote>
+<p>这个来源是 agent内部的一些操作，并不是外部。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>Cron（定时调度器）</strong>：按 cron 表达式（Unix 系统广泛使用的定时任务语法，如 <code>0 9 * * 5</code> 代表每周五上午 9 点）执行周期性任务。</p>
+<blockquote>
+<p>定时器</p>
+</blockquote>
+</li>
+<li>
+<p><strong>Heartbeat（心跳守护进程）</strong>：每隔 N 分钟唤醒一次 Agent，检查是否有需要关注的事项。</p>
+<blockquote>
+<p>定时问询。</p>
+</blockquote>
+</li>
+</ul>
+<p>openclaw并没有严格意义上的事情驱动机制，因为<strong>其无法对外部到达的突然事件进行回应。</strong></p>
+<blockquote>
+<p>OpenClaw 没有即时接入通道。Agent 只能等下一个 Cron 或 Heartbeat 周期才可能发现。</p>
+</blockquote>
+<hr>
+<h3 id="事件触发工具">事件触发工具</h3>
+<p>事件触发工具是<strong>外部事件驱动 Agent 行动</strong>的入口。</p>
+<p><strong>定时器</strong>（set_timer）处理依赖物理时间的事件。 定时器分为 <strong>一次性计时器</strong>和<strong>循环计时器</strong>，不同的计时器用于处理不同的任务。</p>
+<blockquote>
+<p>一次性计时器用于有明确时间点的任务。类似于 几点提醒我给谁打电话。</p>
+<p>循环定时器用于周期性的任务。类似于每隔多久检查一次服务器状况。</p>
+</blockquote>
+<p><strong>后台任务监控</strong>（monitor_shell）处理来自<strong>异步执行</strong>的工具或命令行任务的事件。一些命令行任务需要长时间在后台执行，Agent 需要监控执行进展。这能使agent在异步执行的时候，能够去干其他的事儿。</p>
+<p><strong>外部事件通道</strong>（connect_channel）把新邮件到达、API 回调、IM 消息等<strong>外部事件实时推送给 Agent</strong>，从而驱动Agent的事件流。</p>
+<hr>
+<h3 id="虚拟身份与隔离执行环境">虚拟身份与隔离执行环境</h3>
+<p>这里说的虚拟身份很有意思哈。</p>
+<p>当agent作为一个助理的时候，可以给予其一个<strong>虚拟身份</strong>，并且其拥有自己的专属的通讯账号、存储空间、计算环境，<strong>使 Agent 能以透明的身份代表用户工作。</strong></p>
+<p>然后，agent有了虚拟身份，需要使其在<strong>一个虚拟电脑</strong>或者<strong>虚拟手机</strong>中全天候运行。</p>
+<p>Agent 与虚拟环境之间的数据交换通过<strong>共享文件系统</strong>完成：以<strong>卷挂载</strong>的方式（如 <code>/workspace/shared</code>）连接 Agent、虚拟电脑和虚拟手机，数据以文件路径引用传递而非内容拷贝，避免占用上下文窗口。</p>
+<hr>
+<h3 id="事件处理机制">事件处理机制</h3>
+<p>事件处理机制分为<strong>同步</strong>和<strong>异步</strong>。</p>
+<blockquote>
+<p>同步：新事件可以进队列，但要等当前调用结束、到达安全点才能被处理。<br>
+异步：新事件能更早被接收，但何时生效由运行时调度决定，不是模型随心所欲。</p>
+</blockquote>
+<h4 id="事件结构化建模">事件结构化建模</h4>
+<p>一个通用agent会有<strong>各种来源的信息源。必须将其统一成同一种结构</strong>才能使得agent在多方通信中保持清晰认知。</p>
+<p><figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;source&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span><span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;email&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;sender&quot;</span><span class="punctuation">:</span> <span class="string">&quot;client@example.com&quot;</span><span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;channel&quot;</span><span class="punctuation">:</span> <span class="string">&quot;gmail_webhook&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;content&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span><span class="attr">&quot;subject&quot;</span><span class="punctuation">:</span> <span class="string">&quot;退款请求&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;body&quot;</span><span class="punctuation">:</span> <span class="string">&quot;订单 #12345 希望退款...&quot;</span><span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;context&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span><span class="attr">&quot;priority&quot;</span><span class="punctuation">:</span> <span class="string">&quot;high&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;customer_tier&quot;</span><span class="punctuation">:</span> <span class="string">&quot;vip&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;related_orders&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;#12345&quot;</span><span class="punctuation">]</span><span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure></p>
+<p>这也是后续的各种策略的基础。</p>
+<h4 id="动态处理策略">动态处理策略</h4>
+<p><img src="/images/notes/agent-interaction/2-21516408c478.webp" alt="插图"></p>
+<ul>
+<li>
+<p><strong>取消式处理（Cancellation-Based）</strong> 用于紧急事件，其本质是为紧急事件<strong>提前制造一个安全点</strong>：主动中断当前步骤，把这一刻变成可以消费新事件的边界。</p>
+<p>当紧急事件到达时（如用户点击 “停止” 或监督系统发来高优先级指令）：(1) <strong>停止当前操作</strong>——如果 LLM 正在推理，立即<strong>取消流式响应</strong>；如果有同步工具在执行，<strong>发送取消信号</strong>；(2) <strong>清空待处理队列</strong>，将所有事件取出；(3) <strong>将队列中的事件和紧急事件一起追加到轨迹末尾</strong>；(4) 立即<strong>重新调用 LLM</strong>，以更新后的完整轨迹为输入来评估局势。</p>
+</li>
+</ul>
+<blockquote>
+<p>这个涉及到了对工具调用格式的补全。</p>
+</blockquote>
+<ul>
+<li>
+<p>队列式处理<strong>（Queued）</strong> 用于常规事件。</p>
+<p>当非紧急事件到达时（如异步工具返回结果或用户发来补充信息）：(1) 将事件放入<strong>队列末尾</strong>，不打断当前操作；(2) <strong>等待当前操作完成</strong>——让 LLM 完成推理，让同步工具执行完毕；(3) 当任何工具调用完成并返回 <code>tool.result</code> 时，检查队列，如果<strong>队列非空则将所有事件一次性追加到轨迹</strong>；(4) LLM 综合处理更新后的轨迹。</p>
+<blockquote>
+<p>DSH 就是这种格式的。不过其是在两个LLM调用回合之间的。不会打断工具的执行。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>并行处理（Parallel）</strong> 用于独立的轻量级查询。</p>
+<p>此类查询具有三个特征：<strong>与主任务无关、需要快速响应、执行成本低。</strong>既不应该用取消式处理（会打断重要的主任务），也不应该用队列式处理（让用户等太久）。系统首先判断查询的独立性和复杂度，然后在一个并行的推理会话中独立执行，调用必要的工具生成响应后立即返回。</p>
+<blockquote>
+<p>相当于agent 并行吧。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<p><strong>实验 6-1 ★★★：事件驱动的邮件处理 Agent</strong></p>
+<p><strong>实验 6-2 ★★★：带并行执行和打断能力的异步 Agent</strong></p>
+<p><strong>实验 6-4 ★：构建传统语音 Agent</strong></p>
+<hr>
+<h3 id="语音">语音</h3>
+<p>语音的价值不只是把文字换成声音。正常说话的速度约为打字的四倍，而且不占用双手与视线，因此它天然适合把 Agent 放进持续工作、随时可能被打断的输入输出回路。</p>
+<table>
+<thead>
+<tr>
+<th>范式</th>
+<th>核心结构</th>
+<th>主要优势</th>
+<th>主要限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>级联</strong></td>
+<td>VAD → ASR → LLM → TTS</td>
+<td>模块清晰、易替换、易调试</td>
+<td>延迟累积，副语言信息在接口处丢失</td>
+</tr>
+<tr>
+<td><strong>端到端 Omni</strong></td>
+<td>原生音频输入输出，按轮次交互</td>
+<td>延迟较低，能保留语气、情绪和环境声</td>
+<td>仍依赖轮次，训练和调试成本较高</td>
+</tr>
+<tr>
+<td><strong>全双工</strong></td>
+<td>原生音频输入输出，持续听、说和决策</td>
+<td>支持重叠说话、自然打断和连续流</td>
+<td>模型训练、控制和评估都更复杂</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="级联流水线">级联流水线</h4>
+<p><strong>串行流水线</strong>：VAD 判断用户何时说完，ASR 把音频转成文字，LLM 理解并生成回复，TTS 再把文字念出来。</p>
+<p>模块化让<strong>每个组件可以独立优化</strong>，但每一级都可能<strong>增加等待时间。</strong></p>
+<blockquote>
+<p>并且会丢失很多的副语言的信息，比如情绪？什么其他之类的。</p>
+</blockquote>
+<p><img src="/images/notes/agent-interaction/3-c3d90032d512.webp" alt="插图"></p>
+<p>串行除了延迟大的缺点还会有 <strong>信息丢失，上下文会被切断的缺点</strong>。</p>
+<blockquote>
+<p>豆包做的就很好欸。</p>
+</blockquote>
+<p><strong>流式传播</strong></p>
+<p>这个不多说，直接看代码实验吧。</p>
+<p><strong>实验 6-5 ★：使用 Qwen2-Audio 模拟流式语音感知</strong>。</p>
+<hr>
+<p><strong>端到端全模态模型（Omni）</strong></p>
+<p>上面的流水线的方式，听、想、说仍通过离散接口交接；情绪、语调和环境声等信息可能在转成纯文本时丢失。</p>
+<p>Omni 方案用<strong>同一个模型直接听音频、生成回复并输出语音</strong>，因而有机会保留这些信息。这样能够识别到情绪，犹豫等状态。</p>
+<blockquote>
+<p>这种训练代价太高了。</p>
+</blockquote>
+<p>在理解方面，Omni 模型可以理解<strong>声音中的停顿</strong>。在生成方面，Omni 模型可以传递更丰富的<strong>副语言信息，例如唱歌、用特殊的语调讲一句话。</strong></p>
+<hr>
+<p><strong>全双工交互模型</strong></p>
+<p>这种也是一个模型来完成语音的输入与输出，但是，Omini还是不能做到那种打电话那种，你我都能说的那种，其有明显的用户说与助手说的界限。</p>
+<p>但是这种模型能够做到 双方都能同时说，模型在说的时候，还能进行思考。</p>
+<p>比较有代表性的就是   <strong>Moshi</strong> 和 OpenAI 的 <strong>GPT-Live</strong>。</p>
+<hr>
+<h3 id="Computer-Use">Computer Use</h3>
+<p>Computer Use 把同一个问题搬上二维的屏幕：<strong>观察变成持续变化的像素，动作变成坐标上的点击与输入。</strong></p>
+<p><img src="/images/notes/agent-interaction/4-1e9aee163f67.webp" alt="插图"></p>
+<ol>
+<li>
+<p><strong>Agent 截取当前屏幕画面</strong></p>
+<blockquote>
+<p>需要多模态输入。能够理解电脑画面。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>多模态模型接收截图和任务指令</strong>，输出一段思考和一个具体动作。</p>
+<blockquote>
+<p>多模态模型通过思考以及推理，输出具体动作，例如移动光标，翻动页面之类的。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>执行层在真实环境中执行该动作</strong>（移动鼠标、点击、输入文字等）</p>
+<blockquote>
+<p>这个需要外部框架带有的工具函数实现以及模型对于按钮的定位。</p>
+</blockquote>
+<p>这里的定位也是一个难题。主要有两种方式。<strong>1. 先把按钮全部编号，然后让模型选择。2. 纯坐标预测。</strong></p>
+<p>选择题，又可以通过事先对于页面的按钮进行标注以及 通过读取界面自带的结构来定位。</p>
+<p>纯坐标预测强依赖 训练的时候屏幕分辨率，如果训练的时候屏幕分辨率与使用的时候不一样，则会导致定位错位。</p>
+</li>
+<li>
+<p><strong>等待界面响应后再次截图，进入下一轮循环</strong></p>
+<blockquote>
+<p>持续的React循环进行下去。</p>
+</blockquote>
+</li>
+</ol>
+<hr>
+<p>涉及到了一些具身智能的知识。</p>
+<h4 id=""></h4>
+</div>
+    <footer><strong>同类笔记</strong>
+      <a href="/notes/super-agent/">Super-Agent 架构</a><a href="/notes/agent-evaluation/">Agent 评测</a><a href="/notes/coding-agent/">Coding Agent 与通用 Agent</a>
+    </footer>
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
+    <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>

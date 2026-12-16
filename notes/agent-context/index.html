@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="工具结果和系统提示如何进入模型上下文？从 Chat Template 与注意力分配出发，分析静态前缀、KV Cache 和 Prompt Cache 的作用。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/agent-context/">
+  <meta name="keywords" content="Agent 与 RAG">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Agent 上下文工程：Chat Template、KV Cache 与提示词设计">
+  <meta property="og:description" content="工具结果和系统提示如何进入模型上下文？从 Chat Template 与注意力分配出发，分析静态前缀、KV Cache 和 Prompt Cache 的作用。">
+  <meta property="og:url" content="https://uphome.github.io/notes/agent-context/">
+  
+    <meta property="article:published_time" content="2026-08-20T09:52:41.000Z">
+    <meta property="article:section" content="Agent 与 RAG">
+    
+    
+  
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Agent 上下文工程：Chat Template、KV Cache 与提示词设计">
+  <meta name="twitter:description" content="工具结果和系统提示如何进入模型上下文？从 Chat Template 与注意力分配出发，分析静态前缀、KV Cache 和 Prompt Cache 的作用。">
+  <title>Agent 上下文工程：Chat Template、KV Cache 与提示词设计</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agent 上下文工程：Chat Template、KV Cache 与提示词设计","description":"工具结果和系统提示如何进入模型上下文？从 Chat Template 与注意力分配出发，分析静态前缀、KV Cache 和 Prompt Cache 的作用。","datePublished":"2026-08-20T09:52:41.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/agent-context/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/agent-context/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js?v=2"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details >
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" >CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details >
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" >EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details open>
+        <summary>Agent 与 RAG <small>14</small></summary>
+        
+          <a href="/notes/super-agent/" >Super-Agent 架构</a>
+        
+          <a href="/notes/agent-evaluation/" >Agent 评测</a>
+        
+          <a href="/notes/agent-interaction/" >Agent 交互空间拓展</a>
+        
+          <a href="/notes/coding-agent/" >Coding Agent 与通用 Agent</a>
+        
+          <a href="/notes/agent-context/" aria-current="page">Agent 上下文工程</a>
+        
+          <a href="/notes/agent-memory/" >Agent 记忆系统</a>
+        
+          <a href="/notes/mcp-server/" >MCP 服务端与客户端实战</a>
+        
+          <a href="/notes/agent-architecture/" >Agent 架构设计</a>
+        
+          <a href="/notes/agent-tools/" >Agent 工具设计</a>
+        
+          <a href="/notes/agent-skills/" >Agent Skills</a>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+      <details >
+        <summary>CUDA 与 GPU 编程 <small>2</small></summary>
+        
+          <a href="/notes/leetcuda/" >LeetCUDA 算子优化</a>
+        
+          <a href="/notes/cuda-basics/" >CUDA 入门</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-08-20">2026-08-20</time>
+        Agent 与 RAG
+        
+      </div>
+      <h1>Agent 上下文工程</h1>
+      
+      <div class="note-info">6,967 字 · 阅读约 24 分钟<span hidden> · 浏览 <span id="busuanzi_value_page_pv"></span></span></div>
+      <p>工具结果和系统提示如何进入模型上下文？从 Chat Template 与注意力分配出发，分析静态前缀、KV Cache 和 Prompt Cache 的作用。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/bojieli/ai-agent-book/blob/main/book/chapter1.md">ai-agent-book/book/chapter1.md at main · bojieli/ai-agent-book</a></p>
+<p><a target="_blank" rel="noopener" href="https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md">ai-agent-book/book/chapter2.md at main · bojieli/ai-agent-book</a></p>
+</blockquote>
+<p>这是 agent的观察空间信息的载体。<strong>上下文是 Agent 在每个决策点能看到的全部信息。</strong></p>
+<p>从API（无记忆）的角度来看，提示词通常包括如下几段：<strong>系统提示词，工具定义，用户消息，模型回复，工具执行结果。</strong></p>
+<ul>
+<li>
+<p><strong>系统提示词</strong></p>
+<p>在整个对话过程中保持不变，相当于 Agent 的“岗位说明书”——<strong>定义它的身份、权限和行为准则。</strong></p>
+<p>系统提示词中还会包含跨会话保存的<strong>用户记忆</strong>（用户偏好、历史行为、背景设定等个性化信息）和<strong>动态注入</strong>的环境状态。</p>
+</li>
+<li>
+<p><strong>工具定义</strong>（Tool Definitions）：声明 Agent 可用工具的名称、功能描述和参数格式。</p>
+<blockquote>
+<p>这个是给LLM看的，使其知道有哪些消息。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>用户消息</strong>（User Messages）：来自用户的输入。用户消息中还可能包含通过 RAG动态检索引入的<strong>外部知识</strong>——覆盖训练数据截止后的信息或私有领域知识。</p>
+</li>
+<li>
+<p><strong>模型回复</strong>（Assistant Messages）：</p>
+<p>包含三个部分——<strong>思考过程</strong>（<code>reasoning</code>，即内部思考链，用于保持思维的连贯性和决策的可解释性）、<strong>文本内容</strong>（<code>content</code>，即对用户的回复）和<strong>工具调用请求</strong>（<code>tool_calls</code>，即 Agent 采取行动的方式）。</p>
+<blockquote>
+<p>Agent 决定调用工具时通常只有 <code>reasoning</code> + <code>tool_calls</code>，给出最终回答时通常只有 <code>reasoning</code> + <code>content</code>。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>工具执行结果</strong>（Tool Results）：</p>
+<p>Agent 框架<strong>执行工具后返回的结果。</strong> 这是下一步LLM执行决策的依据。</p>
+</li>
+</ul>
+<p><img src="/images/notes/agent-context/1-d28b1bd9c266.webp" alt="插图"></p>
+<blockquote>
+<p>上面这个思考过程，DSH 并没有将reasoning 放日志中。思考过程是否太长了呢？</p>
+</blockquote>
+<hr>
+<h3 id="工具调用">工具调用</h3>
+<p>上下文中有很大一部分都是工具调用的。</p>
+<p>带有工具的提示词。</p>
+<p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line">// ═══ Request constructed by the Agent framework (1st call) ═══</span><br><span class="line">&#123;</span><br><span class="line">  <span class="string">&quot;model&quot;</span>: <span class="string">&quot;Qwen3-0.6B&quot;</span>, </span><br><span class="line">  <span class="string">&quot;messages&quot;</span>: [   <span class="comment">#消息</span></span><br><span class="line">    &#123;</span><br><span class="line">      <span class="string">&quot;role&quot;</span>: <span class="string">&quot;system&quot;</span>, <span class="comment">#系统提示词                           // ← Written by developer</span></span><br><span class="line">      <span class="string">&quot;content&quot;</span>: <span class="string">&quot;You are a helpful assistant. Use the provided tools to get real-time information when needed.&quot;</span></span><br><span class="line">    &#125;,</span><br><span class="line">    &#123;</span><br><span class="line">      <span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>,   <span class="comment">#用户                           // ← User input</span></span><br><span class="line">      <span class="string">&quot;content&quot;</span>: <span class="string">&quot;What&#x27;s the current time and weather in Vancouver?&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line">  ],</span><br><span class="line">  <span class="string">&quot;tools&quot;</span>: [  <span class="comment">#agent框架提供的工具                            // ← Tools defined by developer</span></span><br><span class="line">    &#123;</span><br><span class="line">      <span class="string">&quot;type&quot;</span>: <span class="string">&quot;function&quot;</span>,</span><br><span class="line">      <span class="string">&quot;function&quot;</span>: &#123;</span><br><span class="line">        <span class="string">&quot;name&quot;</span>: <span class="string">&quot;get_current_time&quot;</span>,</span><br><span class="line">        <span class="string">&quot;description&quot;</span>: <span class="string">&quot;Get the current date and time in a specific timezone&quot;</span>,</span><br><span class="line">        <span class="string">&quot;parameters&quot;</span>: &#123;</span><br><span class="line">          <span class="string">&quot;type&quot;</span>: <span class="string">&quot;object&quot;</span>,</span><br><span class="line">          <span class="string">&quot;properties&quot;</span>: &#123;</span><br><span class="line">            <span class="string">&quot;timezone&quot;</span>: &#123; <span class="string">&quot;type&quot;</span>: <span class="string">&quot;string&quot;</span>, <span class="string">&quot;description&quot;</span>: <span class="string">&quot;Timezone name, e.g. America/Vancouver&quot;</span> &#125;</span><br><span class="line">          &#125;</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;,</span><br><span class="line">    &#123;</span><br><span class="line">      <span class="string">&quot;type&quot;</span>: <span class="string">&quot;function&quot;</span>,</span><br><span class="line">      <span class="string">&quot;function&quot;</span>: &#123;</span><br><span class="line">        <span class="string">&quot;name&quot;</span>: <span class="string">&quot;get_weather&quot;</span>,</span><br><span class="line">        <span class="string">&quot;description&quot;</span>: <span class="string">&quot;Get the current weather for a specific city&quot;</span>,</span><br><span class="line">        <span class="string">&quot;parameters&quot;</span>: &#123;</span><br><span class="line">          <span class="string">&quot;type&quot;</span>: <span class="string">&quot;object&quot;</span>,</span><br><span class="line">          <span class="string">&quot;properties&quot;</span>: &#123;</span><br><span class="line">            <span class="string">&quot;city&quot;</span>: &#123; <span class="string">&quot;type&quot;</span>: <span class="string">&quot;string&quot;</span>, <span class="string">&quot;description&quot;</span>: <span class="string">&quot;City name&quot;</span> &#125;,</span><br><span class="line">            <span class="string">&quot;unit&quot;</span>: &#123; <span class="string">&quot;type&quot;</span>: <span class="string">&quot;string&quot;</span>, <span class="string">&quot;enum&quot;</span>: [<span class="string">&quot;celsius&quot;</span>, <span class="string">&quot;fahrenheit&quot;</span>] &#125;</span><br><span class="line">          &#125;</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  ]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></p>
+<p>如果，这个agent带有框架，每次都会将工具的描述发送给 API。</p>
+<p>如果，LLM判断当前的请求需要tool 调用，则只会返回工具调用的相关参数。agent框架来执行这个工具调用。</p>
+<p>然后，得到工具结果之后，将<strong>完整的对话历史（包括前一轮的工具参数调用）加上工具执行结果</strong>一起发送给模型。</p>
+<hr>
+<h3 id="静态前缀">静态前缀</h3>
+<p>这是提示词的<strong>组成部分</strong>。由<strong>静态前缀</strong>以及<strong>对话历史/轨迹</strong>组成的。</p>
+<p><img src="/images/notes/agent-context/2-5a8cf9028aab.webp" alt="插图"></p>
+<p>静态前缀 就是 <strong>推理加速KVcache的基础。</strong></p>
+<blockquote>
+<p>KVchache的技术原理 在这里不过多地赘述。</p>
+</blockquote>
+<p><strong>核心结论</strong></p>
+<ul>
+<li>
+<p><strong>系统提示词和工具定义一旦确定就不要改。</strong></p>
+</li>
+<li>
+<p><strong>动态信息永远追加到末尾</strong>。例如 添加时间戳这种东西，必须添加在最后面。</p>
+<blockquote>
+<p>时间戳，因为作为工具来调用 获得。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>使用标准 API 格式，不要自行拼接消息</strong></p>
+</li>
+</ul>
+<hr>
+<h3 id="模型注意力分配">模型注意力分配</h3>
+<p><img src="/images/notes/agent-context/3-675d234bb614.webp" alt="插图"></p>
+<p>注意力热力图揭示了几个关键模式：</p>
+<ol>
+<li>
+<p><strong>注意力储存池</strong>：序列的第一个 token 往往吸收了异常高的注意力权重，有时超过总注意力的 70%。<strong>模型将这个位置用作“注意力储存池”（Attention Sink），存放那些不需要分配到其他具体 token 上的多余注意力权重。</strong>换句话说，模型学会了把那些“无处安放”的剩余权重集中倾倒到第一个 token 上，就像一个公共的回收站——这是一种系统性的现象，并非模型缺陷。</p>
+<p>背后的数学原因是：注意力机制有一个硬性约束——所有注意力权重加起来必须恰好等于 100%（这由一个叫 softmax 的数学函数保证），<strong>模型无法表达“不关注任何东西”。即使当前词与前面所有词都不太相关，这些权重也必须分配到某个地方。于是模型必须为这部分“剩余权重”找一个稳定的容器，序列开头的固定位置便成了最自然的选择。</strong>这是 softmax 在处理大量 token 时所表现出的数学特性的必然结果。</p>
+</li>
+<li>
+<p><strong>思考的三角形模式</strong>：模型思维链（<code>&lt;think&gt;</code> 标签内）展现出<strong>三角形状的自注意力模式——生成新的思考内容时频繁“回看”之前的思考内容和工具定义。</strong></p>
+</li>
+<li>
+<p><strong>输出的三角形模式</strong>：思考结束后的输出过程展现出另一个三角形，<strong>模型用思考过程作为提示来输出回答。</strong></p>
+</li>
+<li>
+<p><strong>位置偏好</strong>（Position Bias）：模型对<strong>上下文开头和结尾的信息分配了更高的注意力</strong>，中间部分则更容易被忽视。因此，在设计上下文时，把最关键的信息放在开头或结尾是一项重要的实践原则。</p>
+</li>
+</ol>
+<p>这个实验说明，<strong>模型的长思维链能力和工具调用能力都高度依赖上下文学习（In-Context Learning）能力</strong>——所谓上下文学习，是指模型不需要重新训练，仅凭输入中给出的指令和示例就能适应新任务的能力。</p>
+<hr>
+<h3 id="Chat-Template">Chat Template</h3>
+<p>我们给API是以 <strong>json格式</strong>的。但是 LLM真正输入的是 <strong>token序列。</strong></p>
+<p>这两者之间的转换就是 <strong>Chat Template</strong>。</p>
+<p><img src="/images/notes/agent-context/4-bbe738328ab1.webp" alt="插图"></p>
+<p>并且， <strong>不同的模型的 Chat Template 的转换规则不一样。</strong></p>
+<blockquote>
+<p>这些都是 LLM在训练的时候使用的格式。</p>
+</blockquote>
+<p>这也说明了<strong>为什么必须使用标准的 API 格式。</strong></p>
+<p><strong>解释了 KV Cache 为什么对前缀如此敏感</strong>。Chat Template 将 system 消息和工具定义转换为固定的 token 序列放在最前面。这些 token 的键值对（Key-Value pairs）<strong>被缓存后可以跨请求复用</strong>。</p>
+<p>但如果前缀中某个 token 发生变化——哪怕只是系统提示词里多了一个空格——首个不同 token 及其后的缓存就无法复用。</p>
+<hr>
+<p><img src="/images/notes/agent-context/5-8bb59bcc0a65.webp" alt="插图"></p>
+<p>那么，对于一个agent来说，一个<strong>合适的上下文管理模式</strong>是怎么样的呢？</p>
+<hr>
+<h3 id="KV-Cache-与-Prompt-Cache">KV Cache 与 Prompt Cache</h3>
+<p><strong>KV Cache</strong> 是模型内部的机制——在一次推理过程中，缓存已计算的 token 的键值对，避免重复计算。<strong>Prompt Cache</strong> 则是推理引擎的优化——<strong>在多次 API 请求之间缓存相同前缀的计算结果。</strong></p>
+<p>Prompt Cache能够跨请求进行<strong>前缀缓存。</strong></p>
+<p>缓存 具有很大的经济效益。因此，缓存机制会来约束 agent的架构。</p>
+<p><strong>提示词的结构由缓存边界决定</strong>。系统提示词在物理上被一个缓存边界标记分为两部分，标记之前的内容可以跨用户、跨会话进行全局缓存，标记之后的内容则包含用户和会话的特定信息。</p>
+<p><strong>子 Agent 必须与父 Agent 字节级对齐</strong>。当主 Agent 派生子 Agent 或进行旁路查询时，如果子 Agent 继承父 Agent 的上下文，子 Agent 的提示词、工具定义、模型配置、消息前缀和思考配置必须与父 Agent 逐字节匹配。</p>
+<blockquote>
+<p>但是 KVchache 未必是一次性的，而是可以组合编辑的。</p>
+<p>可以针对其中的小部分进行调整，然后借助CoT 将这种修改传播下去。</p>
+<p><a target="_blank" rel="noopener" href="https://arxiv.org/pdf/2606.17107">Models Take Notes at Prefill: KV Cache Can Be Editable and Composable</a></p>
+</blockquote>
+<hr>
+<h3 id="Prompt-Engineering">Prompt Engineering</h3>
+<p>提示工程（Prompt Engineering）的核心对象是<strong>系统提示词（System Prompt）</strong>——API 消息列表中那条 <code>role: &quot;system&quot;</code> 的消息。</p>
+<blockquote>
+<p>系统提示词的设计有一个实用的检验标准：<strong>如果一个聪明的新员工读完你的系统提示词还不知道该怎么做，Agent 也一样不知道。</strong></p>
+</blockquote>
+<h5 id="语气与风格">语气与风格</h5>
+<p>这是能<strong>深刻影响用户体验</strong>得部分。</p>
+<blockquote>
+<p>You MUST answer concisely with fewer than 4 lines.</p>
+<p>keep your response to 1-2 sentences</p>
+<p>NEVER do X</p>
+</blockquote>
+<p>上面使用了<strong>大写字母，</strong>这比普通得更能约束模型，但是不能过多使用。</p>
+<h5 id="结构化提示">结构化提示</h5>
+<p>现代大语言模型对<strong>结构化输入</strong>展现出显著的敏感性，这源于<strong>训练数据中包含大量的结构化内容。</strong></p>
+<blockquote>
+<p>这么说的话，tekina和coder之间都没有这种结构化得输入。</p>
+</blockquote>
+<p>常使用得就是 <strong>XML标签和Markdown</strong>。XML 负责机器可解析的精确语义，Markdown 负责人机共读的组织逻辑。</p>
+<p><figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="section"># 工具使用规范</span></span><br><span class="line"></span><br><span class="line"><span class="section">## 文件操作</span></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">file_operation</span>&gt;</span></span></span><br><span class="line"><span class="bullet">-</span> 读取文件前必须先检查路径是否存在</span><br><span class="line"><span class="bullet">-</span> 写入文件前必须先备份</span><br><span class="line"><span class="language-xml"><span class="tag">&lt;/<span class="name">file_operation</span>&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="section">## 网络请求</span></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">network_request</span>&gt;</span></span></span><br><span class="line"><span class="bullet">-</span> 超时时间设置为 30 秒</span><br><span class="line"><span class="bullet">-</span> 失败后最多重试 3 次</span><br><span class="line"><span class="language-xml"><span class="tag">&lt;/<span class="name">network_request</span>&gt;</span></span></span><br></pre></td></tr></table></figure></p>
+<ul>
+<li><strong>Markdown 的作用</strong>：<code>#</code>、<code>##</code> 这些标题让人类一眼看出层次结构，可读性好。</li>
+<li><strong>XML 的作用</strong>：<code>&lt;file_operation&gt;</code>、<code>&lt;network_request&gt;</code> 这些标签<strong>告诉模型“这个块是关于文件操作的”、“这个块是关于网络请求的”，</strong>语义精确，模型处理起来更准确。</li>
+</ul>
+<blockquote>
+<p>但是这些网络请求得相关设置需要写在提示词中呢？</p>
+</blockquote>
+<h5 id="系统提示词的“组织方式”">系统提示词的“组织方式”</h5>
+<p>针对人类降低认知负担的方法，对大语言模型同样有效——因为模型在训练过程中学习了人类的语言和思维模式。就是将提示词写成流程表的形式，类似于 <strong>标准操作流程 SOP</strong>。</p>
+<p>类似于那种第一步做什么，第二部做什么之类的。</p>
+<h5 id="业务规则细化：系统提示词的“内容”">业务规则细化：系统提示词的“内容”</h5>
+<p>这个是针对具体的业务，设计的提示词。</p>
+<p>这个提示词会规定在<strong>真实业务场景中遇到的真实问题</strong>具体怎么处理。</p>
+<p>将具体的业务规则<strong>写死</strong>，变成可执行的规则。</p>
+<blockquote>
+<p><strong>大语言模型的优势在于遵循复杂指令和从长上下文中提取信息，但不应该在业务规则制定上被赋予过多的自由裁量权。</strong>通过清晰的操作框架解放模型的认知资源，使其专注于真正需要思考的部分——就像好的新员工培训不是“你很聪明，自己看着办”，而是提供详细的标准操作流程，让员工在明确的框架内发挥能力。</p>
+</blockquote>
+<h5 id="Few-shot示例">Few-shot示例</h5>
+<p>除了规则和流程，示例（few-shot examples）是系统提示词中另一类重要内容。当期望的输出难以用规则精确描述时——比如特定风格的文案、结构化报告的格式、客服回复的语气分寸——与其堆砌冗长的文字定义，不如<strong>直接给出两三个高质量的输入-输出示例。</strong></p>
+<p>这种对于简单的就没必要。更多的是 角色扮演之类的吧？</p>
+<p>同时，这个位置应该放在提示词的前面，用于<strong>命中前缀缓存。</strong></p>
+<h5 id="工具注入">工具注入</h5>
+<p>常规的就是将所有的工具的使用方法以及说明全部给LLM。</p>
+<p>但是现在工具定义开始向 <strong>渐进式披露</strong> 发展了。<strong>会话启动时只注入工具名称和服务器说明，完整 schema 待模型搜索到之后才注入</strong>。</p>
+<p>注入之后，就成为了历史消息了，后续就不用再进行这个工具的搜索和注入了。</p>
+<blockquote>
+<p>上下文还是会膨胀，但是并不是一开始就被工具塞满了，而是逐步的一点一点地膨胀。</p>
+</blockquote>
+<hr>
+<h3 id="动态提示词与Skill">动态提示词与Skill</h3>
+<p><img src="/images/notes/agent-context/6-db6d730bf5d0.webp" alt="插图"></p>
+<p>这是Skill的<strong>渐进式披露机制</strong>，先给 Agent 看一份目录摘要，需要时再加载完整内容。</p>
+<p>即 agent的上下文中  只有 技能名 描述以及skill的地址。 在进行交互的过程中，等到<strong>匹配到skill之后，再按照地址进行读取。</strong></p>
+<blockquote>
+<p>大部分的coder 都是这样进行加载的。 Pi opencode DSH 。都是这样的。</p>
+</blockquote>
+<h4 id="SKill">SKill</h4>
+<p>Agent Skills 的核心思想是将 <strong>Agent 的能力模块化为独立的、可按需加载的知识包</strong>。每个 Skill 本质上是一套<strong>包含专业领域指导的提示词集合</strong>，就像为新员工准备的某个专项任务的操作手册。</p>
+<p>如上图，skill分成了<strong>三个部分</strong>。</p>
+<ul>
+<li>
+<p><strong>元数据</strong>： 开头是 YAML frontmatter（即文件顶部用 <code>---</code> 分隔的元数据块，类似书籍的版权页），包含 <strong><code>name</code> 和 <code>description</code> 两个字段。</strong>目录的共同作用是提供<strong>可发现性</strong>，并不承载完整的领域流程。</p>
+<blockquote>
+<p><strong>描述词</strong>需要写得像<strong>路由条件</strong>， “何时该用我”比“我能做什么”重要得多。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>核心流程</strong>：这就是完整的Skill文档。如果是是<strong>斜杠触发</strong>通常都是以 <strong>user/message</strong>的形式进入上下文，如果是 <strong>LLM按需触发</strong>则是 tool/result 形式进入上下文。</p>
+<blockquote>
+<p>使用斜杠触发 与LLM 自动触发 少了一次工具调用。 最后<strong>正文以 tool/result的方式进入上下文。</strong></p>
+</blockquote>
+</li>
+<li>
+<p><strong>子文档</strong>： 就是用于深入的文档，让LLM更深地了解地。</p>
+</li>
+</ul>
+<h5 id="怎么写skill呢？">怎么写skill呢？</h5>
+<p>Skill 建议包含四个部分：</p>
+<ul>
+<li>**角色与读者 **说明这份 Skill 服务谁、面向什么任务，以及输出应达到什么标准；</li>
+<li><strong>核心原则 <strong>只保留三到五条最重要的判断，并为关键原则配</strong>正例和反例</strong>；</li>
+<li><strong>禁止清单</strong> 记录高频错误、越权动作和容易误解的表达，同时写清合法例外；</li>
+<li><strong>参考资料</strong> 放术语表、模板、范文和更详细的子文档。规则应尽量写成 “作用域 + 动作 + 例外 + 验证方式”，避免把所有可能的情况堆成一张越来越长的禁用词表。</li>
+</ul>
+<blockquote>
+<p>目前coder 的gh-issue 更像一个工作流，反而不是一个skill。</p>
+</blockquote>
+<p>Skills 的价值不仅在于优雅的上下文管理，更在于为<strong>领域知识的积累提供了一条可持续的路径</strong>。每个 Skill 都是自包含的知识模块，可以独立开发和测试，也可以单独进行版本控制，便于分享。</p>
+<blockquote>
+<p>可以agent在实际的使用过程中，对skill进行<strong>自迭代</strong>。这个还没有尝试过欸。</p>
+</blockquote>
+<hr>
+<h4 id="Skill在上下文位置">Skill在上下文位置</h4>
+<p>目录必须<strong>先于正文</strong>被发现。因此，可将<strong>skill地址放置在system</strong>中。</p>
+<blockquote>
+<p>这是我的做法。因为目录通常不会改变的。</p>
+<p>这里的目录应该就是Skill文件存储的地址？ 不对啊，这个List应该就是目录吧。</p>
+</blockquote>
+<p>然后skill正文是以 <strong>user/meassage</strong> 或者 <strong>tool/result</strong>的角色进入到这个上下文的。</p>
+<p><img src="/images/notes/agent-context/7-e367895d01af.webp" alt="插图"></p>
+<p>这张图 很好。是展示的是 通过 LLM自主调用工具读取 Skill的，这个skill 是通过的<strong>tool/result</strong>的形式进入到的 上下文。</p>
+<blockquote>
+<p>问题是，<strong>skill list</strong> 是以特殊的<strong>user/meassage</strong>进入到 上下文的。这是每轮都必须要的吧？如果这样的话，经过压缩的话，可能会导致这个List的丢失啊。</p>
+<p>但是 这种方式进入的话，其拥有特殊的 XML 的标识符 <code>&lt;system-reminder&gt;</code>。</p>
+</blockquote>
+<p>同时，Skill 的<strong>渐进式披露机制</strong>对KVchache很友好。</p>
+<p>目录首次进入请求需要处理，完整 Skill 正文首次加载时也会产生新增计算；当前缀保持稳定时，后续请求才可以复用缓存。</p>
+<p>但Skills 的共同收益是：<strong>无需在启动时加载所有 Skill 正文，也无需在每次调用新 Skill 时回头改写已经建立的上下文。</strong></p>
+<blockquote>
+<p>Skill正文的加载就是从就是两种方式，这两种方式都是<strong>从上下文尾部插入的。</strong></p>
+</blockquote>
+<hr>
+<h3 id="状态栏">状态栏</h3>
+<p>这个状态栏是用来总结上下文中的隐式状态的。</p>
+<p>Agent 执行复杂任务时<strong>容易陷入无限循环、状态遗忘、目标偏离</strong>，根源都在于它<strong>缺乏对环境当前状态的感知和对任务进展的跟踪。</strong></p>
+<p>状态栏通过在上下文中嵌入结构化的元信息，为 Agent 补上<strong>自我感知和自我调节的机制。</strong></p>
+<blockquote>
+<p>在上下文中，是放在user 末尾的。</p>
+</blockquote>
+<h4 id="理论基础">理论基础</h4>
+<p>模型擅长从已有内容中查找信息，<strong>但不擅长主动归纳和总结。</strong>这里说的是模型在单次前向传播中如何处理已经在上下文里的信息，并不否定模型可以通过生成思维链来完成多步思考。</p>
+<blockquote>
+<p>指的是在单次请求中，模型无法很好的总结归纳前文的信息。</p>
+</blockquote>
+<p>状态栏机制的本质是<strong>把分散在上下文各处的隐式状态提炼为可直接使用的显式知识</strong>。原始轨迹中的信息是高度冗余的——大量的 token 中只包含少量关键的状态信息。<strong>Agent 状态栏主动提取这些关键状态，以极低的额外 token 成本，呈现出原本需要扫描数千个 token 才能获得的信息。</strong></p>
+<p>长上下文中，特别是在复杂的agent轨迹中，<strong>早期设定的任务目标和关键约束容易被后续大量的工具调用结果所淹没。</strong></p>
+<p>当我们将关键的元信息以结构化的形式放置在上下文末尾时，这些信息在空间上更接近模型即将生成的新 token，因而能获得更高的注意力权重——这是一种“<strong>强制性的注意力引导”。</strong></p>
+<hr>
+<h4 id="状态栏构成">状态栏构成</h4>
+<ul>
+<li>
+<p><strong>任务规划</strong>（todo-write）：处理复杂的多步骤任务时，可以引入 TODO 列表。将任务分解为清晰的步骤，<strong>再把列表放在轨迹末尾</strong>，不断提醒模型当前的进展和后续目标，确保行动与总体规划保持一致。</p>
+<blockquote>
+<p>这个很好地解决了昨天晚上的疑问欸。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>事件的侧信道信息</strong>（Side-channel Information）：侧信道信息是指不在主要数据通道中传递、但对<strong>理解事件很有帮助的辅助信息。</strong>为每个事件附加元数据——精确的时间、地理位置、距上次 Agent 回复的时间间隔等</p>
+<blockquote>
+<p>我认为这个对于coding agent的作用不是很大，但是对于 <strong>tekina的作用很大。</strong></p>
+</blockquote>
+</li>
+<li>
+<p><strong>环境当前状态的观察摘要</strong>：包括动态的环境信息（系统时间、工作目录等）、<strong>异常操作提醒（“该工具已被重复调用 N 次”）</strong>、以及从隐式状态到显式观察的转换。</p>
+<blockquote>
+<p>这个问题或许可以解决掉关于 <strong>工具重复调用，LLM过深研究</strong>的问题。</p>
+</blockquote>
+</li>
+</ul>
+<p>这些是一直在变化的。所以必须放在<strong>上下文的末尾</strong>。Agent 状态栏在 API 层面实际上是作为<strong>一条 user 角色的消息</strong>插入到上下文<strong>末尾</strong>的。</p>
+<blockquote>
+<p>这里的 user 角色只是 API 协议层面的技术选择，并不等同于第一章定义的“来自终端用户的输入”。换句话说，<strong>Harness 是在借用 user 角色这个消息槽位，向模型注入由 Agent 框架自动生成的系统状态信息——内容并非来自真实用户，只是复用了 user 角色的消息格式来挂到上下文末尾。</strong></p>
+</blockquote>
+<p><img src="/images/notes/agent-context/8-163b3ff055b5.webp" alt="插图"></p>
+<p>每个回合这个状态栏都是在变化的拉，放在末尾才是正常的。</p>
+<p><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">agent_status</span>&gt;</span></span><br><span class="line">Current State:</span><br><span class="line">- Tool call summary: &#x27;phone_call&#x27; has been invoked 3 times (Xfinity: 3 times)</span><br><span class="line">- Constraint check: Maximum calls to Xfinity reached (3/3)</span><br><span class="line"><span class="tag">&lt;/<span class="name">agent_status</span>&gt;</span></span><br></pre></td></tr></table></figure></p>
+<p>这条消息是在上下文的最末尾，<strong>紧邻模型即将生成的新token</strong>，能够获得最高的注意力权重。</p>
+<hr>
+<h4 id="状态更新实现">状态更新实现</h4>
+<p>状态是会更新的。这里主要有两种方式。</p>
+<ul>
+<li>
+<p><strong>每轮替换</strong>： 每次 API 调用前，从消息列表中移除上一轮的状态消息，在<strong>末尾追加最新状态</strong>。</p>
+<p>每轮都是新的。但是放在最后面的。并且还是放在每轮用户消息的后面，不会影响前缀的KVcache计算的。</p>
+<blockquote>
+<p>我认为这种更好一点的。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>持久追加</strong>：状态消息一旦注入就永久留在轨迹中，每轮只在末尾追加新的状态。</p>
+<p>Claude Code 的 <code>&lt;system-reminder&gt;</code> 采用的就是这种方式——历史状态消息保留在会话记录（transcript）中，从不删改。</p>
+</li>
+</ul>
+<p>Agent 状态栏技术有一个实用的优点：所有元信息都以<strong>人类可读</strong>的形式出现在上下文里，开发者随时可以检查 Agent 获得了哪些信息、做了什么决定。</p>
+<hr>
+<h3 id="上下文压缩">上下文压缩</h3>
+<p>当上下文太长会导致 LLM的注意力分散 导致 <strong>关键信息容易被遗漏。</strong></p>
+<ul>
+<li>
+<p>解决 <strong>长度约束</strong>和 <strong>成本约束</strong>。</p>
+<blockquote>
+<p>大部分模型都是 1M。  如果上下文长度长了，每次输入的上下文都很长，会有点贵。</p>
+</blockquote>
+</li>
+<li>
+<p>提高<strong>思考质量</strong>： 总结后的知识比原始形式更利于模型使用。</p>
+<blockquote>
+<p>注意力机制擅长在已有内容里 “查找”，却不擅长在一次前向传播里主动 “归纳统计”。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>把需要思考才能得到的结论，变成可以直接检索的知识。</strong>： 例如数数， 如果有思考过程，那么可以很快地算对。但是需要耗费token，可以提前检索一次，<strong>把结果统计直接写进上下文。</strong></p>
+</li>
+</ul>
+<p><strong>上下文腐化（Context Rot）</strong>：随着上下文长度的增加，注意力权重被分散到更多的 token 上，每个 token 获得的权重变小；更关键的是，无关的内容一旦占到了上下文的大头，<strong>Agent 的决策质量就会明显下滑。</strong>偶尔才用到的知识每次都加载、稳定的规则和动态的状态混在一起，模型能看到的内容越来越多，但真正有用的部分越来越难被注意到。</p>
+<p>上下文压缩的设计原则：主动地、显式地进行知识提炼。虽然需要额外的计算投入（用专门的 LLM 调用来做总结），但产生的是经过<strong>压缩的高密度知识表示</strong>——<strong>不要让模型被动地在海量信息中检索，而要主动为模型提供经过提炼的结构化知识</strong>。</p>
+<blockquote>
+<p>上下文学习允许模型在推理时快速调整行为以适应特定的任务，但这种调整是暂时的、浅层的，会话结束后就消失了。</p>
+<p>最近的理论研究支持这一判断：当模型看到上下文中的示例时，它的行为就像被“临时定制”过一样——不是真的改变了模型参数，但效果类似于做了一次小小的专项训练。</p>
+<p>这解释了为什么提示工程一节的少样本示例能显著改善输出质量，也解释了为什么这种改善不会跨会话累积。</p>
+</blockquote>
+<hr>
+<h4 id="压缩策略">压缩策略</h4>
+<p><img src="/images/notes/agent-context/9-225362e8d359.webp" alt="插图"></p>
+<p>上面有5种压缩策略。但是我们常用的是 <strong>6 加 4。</strong></p>
+<blockquote>
+<p>现在coder用的是，自适应窗口，检测<strong>到上下文长度超过阈值之后，触发压缩。</strong></p>
+<p>然后，压缩的时候，根据我们设置的规则（目标，已有条件）来进行<strong>结构化压缩。</strong></p>
+</blockquote>
+<h4 id="层级压缩">层级压缩</h4>
+<p>上下文中有各种信息。<strong>工具结果信息，噪声信息，对话信息</strong>，这些使用不同的压缩策略。</p>
+<ul>
+<li>
+<p><strong>工具结果</strong>： 它不压缩这些巨量工具结果数据，而是<strong>直接“驱逐”出上下文</strong>，存到外部磁盘。</p>
+<blockquote>
+<p>这些结果也没有必要存到外部磁盘吧？不然还得调用工具读取来着得。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>噪声信息</strong>：在压缩之前对噪声进行<strong>初筛</strong>。不对噪声信息做摘要，会浪费token。</p>
+<blockquote>
+<p>怎么判断这是 垃圾信息呢？</p>
+</blockquote>
+</li>
+<li>
+<p><strong>多轮对话决策过程</strong>： Agent 的思维链、为什么选择这个搜索词、排除了哪些假设。使用 git log形式，保留了<strong>决策的过程逻辑。</strong>保留了 <strong>“时间顺序”和“因果推理关系”</strong>。</p>
+</li>
+</ul>
+<p>就是在压缩的时候，将<strong>不同类型的消息 使用不同的压缩策略。</strong></p>
+<hr>
+<h3 id="上下文窗口替换">上下文窗口替换</h3>
+<blockquote>
+<p>codex 将上下文的管理方式 从<strong>压缩</strong> 替换为了  <strong>Token Budget（Token 额度感知）</strong>。</p>
+</blockquote>
+<p>这个改动本质是<strong>从 “把所有历史塞进同一个上下文窗口”，转变为 “多隔离窗口 + 外部原始会话存档 + 模型主动工具调用读取历史”</strong>。</p>
+<blockquote>
+<p>这样会不会增加LLM的调用次数？</p>
+</blockquote>
+<h4 id="压缩缺点">压缩缺点</h4>
+<ol>
+<li>
+<p><strong>有损，永久丢失细粒度信息</strong> 摘要只能保留高层意图，代码调试的报错堆栈、函数签名、中间修改尝试、踩过的坑全部丢失。</p>
+<p>一旦压缩，原始对话就从当前上下文消失；模型只能看摘要，很容易遗漏关键细节，后续代码生成出错。</p>
+</li>
+<li>
+<p><strong>模型被动，没有预算感知能力</strong> 模型<strong>不知道当前上下文还剩多少 token</strong>，压缩是系统侧后台触发。</p>
+<p>模型无法提前规划什么时候整理记忆、什么时候归档任务状态。只能被动等待系统压缩。</p>
+</li>
+<li>
+<p><strong>压缩容易产生摘要幻觉</strong> 模型概括历史的时候，可能歪曲之前的约定、代码约束，后续任务会沿着错误摘要继续推进。</p>
+</li>
+</ol>
+<h4 id="新架构优点">新架构优点</h4>
+<ol>
+<li><strong>解决代码任务对细节精度的强需求</strong>：代码调试、工程迭代不能接受摘要丢失报错、函数细节；随时可以回溯完整原始对话。</li>
+<li><strong>消除 Compaction 的摘要幻觉问题</strong>：不再依赖模型概括历史；<strong>需要证据就调取原始对话原文</strong>。</li>
+<li><strong>记忆分层设计</strong>：<code>notes</code>负责轻量任务交接（低成本）；<code>history</code>负责精细证据回溯（按需调用），平衡开销和能力。</li>
+<li><strong>模型获得记忆规划能力</strong>：模型知道 token 预算上限，<strong>可以提前规划归档任务</strong>，而不是被动被系统打断压缩。</li>
+</ol>
+<blockquote>
+<p>但是LLM的调用次数会多起来，尤其是工具的调用次数。</p>
+</blockquote>
+<h4 id="新架构四大组件">新架构四大组件</h4>
+<ul>
+<li>
+<p>Token Budget（<strong>Token 额度感知</strong>）</p>
+<p>模型在每一轮推理都可以<strong>感知当前上下文窗口的剩余 token 额度。</strong></p>
+<p>当模型感知到上下文窗口紧张，模型可以选择：<strong>收尾当前任务、写交接笔记、调用<code>new_context</code>新开窗口。</strong></p>
+</li>
+<li>
+<p><code>new_context</code>：<strong>硬上下文切换</strong>（隔离窗口）</p>
+<p>新窗口和旧窗口完全隔离：<strong>默认看不到旧窗口任何对话内容</strong>。</p>
+<p>旧对话的所有信息以及历史全部硬性存档。</p>
+</li>
+<li>
+<p><code>notes</code> 持久笔记（窗口间的交接记忆）</p>
+<p>在调用<code>new_context</code>切换窗口<strong>之前</strong>，模型主动调用<code>notes write</code>，把<strong>当前任务的核心状态写入持久笔记</strong>。</p>
+<p>包括 核心目标，代码约束，失败方案，待办清单。</p>
+<blockquote>
+<p>这个就是<strong>压缩功能呀</strong>。</p>
+</blockquote>
+<blockquote>
+<p>Notes 的定位：不需要每次都读完整旧会话，先用笔记快速<strong>恢复任务状态</strong>；笔记信息不足，再去调取完整历史。</p>
+</blockquote>
+</li>
+<li>
+<p><code>history</code> 历史检索工具（回溯完整原始会话）</p>
+<p>这是读取旧窗口原始对话的核心工具，<strong>不是向量 RAG，底层是 SQLite 存储 + 全文关键词检索（FTS）+ 会话元数据寻址</strong>。 <code>history</code> 提供 3 个子能力：</p>
+<ol>
+<li><code>history list</code>：列出所有历史窗口，附带简短标题、会话 ID；</li>
+<li><code>history search &lt;关键词&gt;</code>：在全部存档会话原文中<strong>做关键词全文检索</strong>，返回<strong>匹配会话列表 + 简短预览</strong>；</li>
+<li><code>history get &lt;context_id&gt;</code>：读取指定窗口<strong>完整原始对话全文</strong>，把完整对话注入当前活跃上下文窗口，供模型阅读。</li>
+</ol>
+<blockquote>
+<p>召回的是<strong>未经压缩、未经概括的原始对话原文</strong>，没有摘要带来的信息丢失、摘要幻觉；</p>
+<p>检索是<strong>模型主动调用工具</strong>，不是系统后台自动注入历史；</p>
+<p>检索基于关键词 / 会话元数据（项目目录、会话 ID、时间），<strong>不依赖 Embedding 向量相似度</strong>；</p>
+</blockquote>
+</li>
+</ul>
+<p>但是这个很依赖 LLM自己来判断是否<strong>需要读取之前的上下文来获得信息。</strong>如果，LLM没有这种能力的话，会出现完全失忆的情况。</p>
+<hr>
+<h4 id="完整工作流">完整工作流</h4>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    classDef action fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#000;</span><br><span class="line">    classDef decision fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000;</span><br><span class="line">    classDef terminator fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;</span><br><span class="line">    classDef process fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000;</span><br><span class="line"></span><br><span class="line">    A[&quot;模型在当前上下文窗口持续工作&lt;br/&gt;每一轮感知 Token Budget&quot;]:::action</span><br><span class="line">    B[&quot;监测到 Token 额度即将耗尽&quot;]:::decision</span><br><span class="line">    C[&quot;主动调用 `notes write`&lt;br/&gt;将当前任务核心状态写入持久笔记&quot;]:::action</span><br><span class="line">    D[&quot;调用 `new_context`&lt;br/&gt;硬切换，开启全新空白上下文窗口&quot;]:::action</span><br><span class="line">    E[&quot;新窗口初始化&lt;br/&gt;自动加载之前写好的 Notes&lt;br/&gt;快速恢复任务概览&quot;]:::action</span><br><span class="line">    F[&quot;Notes 信息&lt;br/&gt;是否足以完成任务？&quot;]:::decision</span><br><span class="line">    G[&quot;自主调用 history search(关键词)&lt;br/&gt;检索旧会话&quot;]:::process</span><br><span class="line">    H[&quot;根据搜索返回的会话 ID&lt;br/&gt;调用 history get &lt;id&gt;&lt;br/&gt;拉取旧窗口完整原始对话&quot;]:::process</span><br><span class="line">    I[&quot;旧对话原文被注入当前窗口&lt;br/&gt;模型读取原始记录继续工作&quot;]:::action</span><br><span class="line">    J[&quot;继续执行任务，完成目标&quot;]:::terminator</span><br><span class="line"></span><br><span class="line">    A --&gt; B</span><br><span class="line">    B -- 检测到即将耗尽 --&gt; C</span><br><span class="line">    C --&gt; D</span><br><span class="line">    D --&gt; E</span><br><span class="line">    E --&gt; F</span><br><span class="line">    F -- 是（信息充足） --&gt; J</span><br><span class="line">    F -- 否（信息不足） --&gt; G</span><br><span class="line">    G --&gt; H</span><br><span class="line">    H --&gt; I</span><br><span class="line">    I --&gt; J</span><br></pre></td></tr></table></figure></p>
+<p>那些函数的具体实现没有去看，等下可以看看。</p>
+<hr>
+</div>
+    <footer><strong>同类笔记</strong>
+      <a href="/notes/super-agent/">Super-Agent 架构</a><a href="/notes/agent-evaluation/">Agent 评测</a><a href="/notes/agent-interaction/">Agent 交互空间拓展</a>
+    </footer>
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
+    <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>

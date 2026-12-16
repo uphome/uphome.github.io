@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="智能体偶尔成功和稳定完成任务有多大差别？用数值示例比较 Pass@k 与 Pass^k，并说明如何通过对比和消融实验判断组件贡献。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/agent-evaluation/">
+  <meta name="keywords" content="Agent 与 RAG">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Agent 评测方法：消融实验、Pass@k 与 Pass^k">
+  <meta property="og:description" content="智能体偶尔成功和稳定完成任务有多大差别？用数值示例比较 Pass@k 与 Pass^k，并说明如何通过对比和消融实验判断组件贡献。">
+  <meta property="og:url" content="https://uphome.github.io/notes/agent-evaluation/">
+  
+    <meta property="article:published_time" content="2026-09-28T12:44:40.000Z">
+    <meta property="article:section" content="Agent 与 RAG">
+    
+    
+  
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Agent 评测方法：消融实验、Pass@k 与 Pass^k">
+  <meta name="twitter:description" content="智能体偶尔成功和稳定完成任务有多大差别？用数值示例比较 Pass@k 与 Pass^k，并说明如何通过对比和消融实验判断组件贡献。">
+  <title>Agent 评测方法：消融实验、Pass@k 与 Pass^k</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agent 评测方法：消融实验、Pass@k 与 Pass^k","description":"智能体偶尔成功和稳定完成任务有多大差别？用数值示例比较 Pass@k 与 Pass^k，并说明如何通过对比和消融实验判断组件贡献。","datePublished":"2026-09-28T12:44:40.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/agent-evaluation/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/agent-evaluation/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js?v=2"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details >
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" >CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details >
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" >EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details open>
+        <summary>Agent 与 RAG <small>14</small></summary>
+        
+          <a href="/notes/super-agent/" >Super-Agent 架构</a>
+        
+          <a href="/notes/agent-evaluation/" aria-current="page">Agent 评测</a>
+        
+          <a href="/notes/agent-interaction/" >Agent 交互空间拓展</a>
+        
+          <a href="/notes/coding-agent/" >Coding Agent 与通用 Agent</a>
+        
+          <a href="/notes/agent-context/" >Agent 上下文工程</a>
+        
+          <a href="/notes/agent-memory/" >Agent 记忆系统</a>
+        
+          <a href="/notes/mcp-server/" >MCP 服务端与客户端实战</a>
+        
+          <a href="/notes/agent-architecture/" >Agent 架构设计</a>
+        
+          <a href="/notes/agent-tools/" >Agent 工具设计</a>
+        
+          <a href="/notes/agent-skills/" >Agent Skills</a>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+      <details >
+        <summary>CUDA 与 GPU 编程 <small>2</small></summary>
+        
+          <a href="/notes/leetcuda/" >LeetCUDA 算子优化</a>
+        
+          <a href="/notes/cuda-basics/" >CUDA 入门</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-09-28">2026-09-28</time>
+        Agent 与 RAG
+        
+      </div>
+      <h1>Agent 评测</h1>
+      
+      <div class="note-info">609 字 · 阅读约 3 分钟<span hidden> · 浏览 <span id="busuanzi_value_page_pv"></span></span></div>
+      <p>智能体偶尔成功和稳定完成任务有多大差别？用数值示例比较 Pass@k 与 Pass^k，并说明如何通过对比和消融实验判断组件贡献。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/bojieli/ai-agent-book/blob/main/book/chapter7.md">ai-agent-book/book/chapter7.md at main · bojieli/ai-agent-book</a></p>
+</blockquote>
+<p><strong>“没有度量就没有改进”</strong></p>
+<p>之前学了很多的Agent的相关组件。但是不知道，每个组件的是否有效。</p>
+<p>评估为我们提供了科学的决策依据：通过系统性的<strong>对比实验</strong>（改变一个变量，观察效果变化）和<strong>消融实验</strong>（逐一关闭某个组件，观察整体性能变化，从而判断该组件的真实贡献），区分<strong>真正的能力提升与表面的波动</strong>。</p>
+<blockquote>
+<p>评测第一步应该就是建立评测环境。</p>
+<p>话说有没有公开的评测平台啊？</p>
+<p><strong>实验 7-1 ★：运行 τ²-bench 并对比 τ-bench 的演进</strong> 这个实验就是使用了开源项目来进行的测试。</p>
+</blockquote>
+<p>评测对象是 <strong>模型+Harness</strong>，完善的评估体系应能区分 <strong>“模型能力不足” 和 “Harness 设计缺陷”</strong> 这两类本质不同的问题。</p>
+<p>常用得方法就是 <strong>模型替换实验</strong>： 固定Harness，更换更强更弱的模型，看指标是否上升或者下降。</p>
+<blockquote>
+<p>控制变量法嘛。</p>
+</blockquote>
+<p>一套评估体系可以拆成四个环节：<strong>什么算成功、任务从何而来、由谁验证、分数如何转化为决策</strong>。</p>
+<p><img src="/images/notes/agent-evaluation/1-eccba1835587.webp" alt="插图"></p>
+<ul>
+<li>
+<p><strong>Pass@K：技术奇观</strong></p>
+<p>这里的 “奇观” 是指在大量尝试、充足时间和人工筛选下展示出的能力上限<strong>：只要其中一次成功，就足以证明 “这件事原则上做得到”。</strong>这正是 <strong>Pass@k</strong> 的逻辑——在同一任务上运行 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>​ 次，只要至少有一次通过，任务就算通过；如果输出是连续得分，则取最好的一次，记为 <strong>Best@k</strong>。</p>
+<blockquote>
+<p>类似于 重复尝试，取最好的一次结果，在科研发现，漏洞挖掘，开放式创作中有很大的作用。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>Pass^K: 业务可靠性</strong></p>
+<p><strong>在多次尝试中一次错都不能犯。</strong></p>
+<p>这个目标称为 <strong>Pass^k</strong>（可以读作 <strong>Pass consecutive k</strong>）：同一任务连续运行 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 次，<strong>要求每一次都通过</strong>，且不能触发安全、合规或幻觉等一票否决项。</p>
+<blockquote>
+<p>测试的是 能否稳定地交付工作。</p>
+</blockquote>
+<p>若每次运行相互独立、单次成功率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>，两类指标的关系很直观：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">@</mi><mi mathvariant="normal">k</mi></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mi>k</mi></msup><mo separator="true">,</mo><mspace width="2em"/><msup><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi></mrow><mi>k</mi></msup><mo>=</mo><msup><mi>p</mi><mi>k</mi></msup><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\mathrm{Pass@k}=1-(1-p)^k,\qquad \mathrm{Pass}^{k}=p^k.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">Pass@k</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1723em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">Pass</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9223em;"><span style="top:-3.1362em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0935em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span></p>
+<p>例如单次成功率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">p=0.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span></span></span></span> 时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">k=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span>：Pass@5 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>1</mn><mo>−</mo><msup><mn>0.4</mn><mn>5</mn></msup><mo>≈</mo><mn>99.0</mn></mrow><annotation encoding="application/x-tex">=1-0.4^5\approx99.0%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">99.0</span></span></span></span>，看起来几乎总能 “至少成功一次”；但 Pass^5 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msup><mn>0.6</mn><mn>5</mn></msup><mo>≈</mo><mn>7.8</mn></mrow><annotation encoding="application/x-tex">=0.6^5\approx7.8%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.8</span></span></span></span>，<strong>说明连续五次都不出错仍然很难。</strong></p>
+</li>
+</ul>
+<hr>
+</div>
+    <footer><strong>同类笔记</strong>
+      <a href="/notes/super-agent/">Super-Agent 架构</a><a href="/notes/agent-interaction/">Agent 交互空间拓展</a><a href="/notes/coding-agent/">Coding Agent 与通用 Agent</a>
+    </footer>
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
+    <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="沿着编程任务的执行流程，分析 Harness 如何支持代码修改、结果验证与错误恢复，再讨论这些经验如何用于通用智能体。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/coding-agent/">
+  <meta name="keywords" content="Agent 与 RAG">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Coding Agent 与通用 Agent：Harness 设计和故障恢复">
+  <meta property="og:description" content="沿着编程任务的执行流程，分析 Harness 如何支持代码修改、结果验证与错误恢复，再讨论这些经验如何用于通用智能体。">
+  <meta property="og:url" content="https://uphome.github.io/notes/coding-agent/">
+  
+    <meta property="article:published_time" content="2026-09-16T12:39:40.000Z">
+    <meta property="article:section" content="Agent 与 RAG">
+    
+    
+  
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Coding Agent 与通用 Agent：Harness 设计和故障恢复">
+  <meta name="twitter:description" content="沿着编程任务的执行流程，分析 Harness 如何支持代码修改、结果验证与错误恢复，再讨论这些经验如何用于通用智能体。">
+  <title>Coding Agent 与通用 Agent：Harness 设计和故障恢复</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Coding Agent 与通用 Agent：Harness 设计和故障恢复","description":"沿着编程任务的执行流程，分析 Harness 如何支持代码修改、结果验证与错误恢复，再讨论这些经验如何用于通用智能体。","datePublished":"2026-09-16T12:39:40.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/coding-agent/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/coding-agent/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js?v=2"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details >
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" >CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details >
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" >EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details open>
+        <summary>Agent 与 RAG <small>14</small></summary>
+        
+          <a href="/notes/super-agent/" >Super-Agent 架构</a>
+        
+          <a href="/notes/agent-evaluation/" >Agent 评测</a>
+        
+          <a href="/notes/agent-interaction/" >Agent 交互空间拓展</a>
+        
+          <a href="/notes/coding-agent/" aria-current="page">Coding Agent 与通用 Agent</a>
+        
+          <a href="/notes/agent-context/" >Agent 上下文工程</a>
+        
+          <a href="/notes/agent-memory/" >Agent 记忆系统</a>
+        
+          <a href="/notes/mcp-server/" >MCP 服务端与客户端实战</a>
+        
+          <a href="/notes/agent-architecture/" >Agent 架构设计</a>
+        
+          <a href="/notes/agent-tools/" >Agent 工具设计</a>
+        
+          <a href="/notes/agent-skills/" >Agent Skills</a>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+      <details >
+        <summary>CUDA 与 GPU 编程 <small>2</small></summary>
+        
+          <a href="/notes/leetcuda/" >LeetCUDA 算子优化</a>
+        
+          <a href="/notes/cuda-basics/" >CUDA 入门</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-09-16">2026-09-16</time>
+        Agent 与 RAG
+        
+      </div>
+      <h1>Coding Agent 与通用 Agent</h1>
+      
+      <div class="note-info">5,267 字 · 阅读约 18 分钟<span hidden> · 浏览 <span id="busuanzi_value_page_pv"></span></span></div>
+      <p>沿着编程任务的执行流程，分析 Harness 如何支持代码修改、结果验证与错误恢复，再讨论这些经验如何用于通用智能体。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/bojieli/ai-agent-book/blob/main/book/chapter5.md">ai-agent-book/book/chapter5.md at main · bojieli/ai-agent-book</a></p>
+</blockquote>
+<p><strong>一个能处理任意任务的通用 Agent，它的架构长什么样？</strong></p>
+<p><strong>以开放任务为目标的通用 Agent</strong>，其核心是一个 <strong>Coding Agent</strong>（能自主编写、修改和执行代码的 Agent）加上<strong>文件系统</strong>——Agent 用来存储代码、数据、记忆和中间结果的工作空间。</p>
+<blockquote>
+<p>这个或许说明了我们从PI 二次开发 Tekina 或许是正确的抉择？</p>
+</blockquote>
+<p>为什么代码生成能担此重任？因为它不只是一个工具，而是一种<strong>元能力</strong>——能<strong>在运行时动态创造出新的工具和能力。</strong></p>
+<hr>
+<h2 id="Coding-agent">Coding agent</h2>
+<p><strong>代码生成不是少数专门化 Agent 的专利，而是每个通用 Agent 都该具备的基础能力</strong>。</p>
+<p>一个基础的 Coding Agent 只需配备以下<strong>七个核心工具：</strong></p>
+<ol>
+<li>
+<p><strong>Code Interpreter（代码解释器）</strong>：提供隔离的沙盒环境（sandbox，即与主系统隔离的安全运行空间，代码即使在其中运行出错也不会影响宿主机），安全执行 Python 代码</p>
+<blockquote>
+<p>这个指的 代码运行的空间？这样 agent可以观察到代码的结果，并进行及时修改。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>Bash Shell（命令行终端）</strong>：在终端中执行命令，如运行测试用例、处理特殊格式文件。</p>
+<blockquote>
+<p>agent执行一下命令的终端，比如执行一些文件整理，一些创建删除命令的地方。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>读文件工具</strong>：读取代码、配置、文档、日志等</p>
+</li>
+<li>
+<p><strong>写文件工具</strong>：创建新文件或完全重写现有文件</p>
+</li>
+<li>
+<p><strong>编辑文件工具</strong>：对现有文件<strong>进行局部修改</strong>，是代码维护和迭代的核心操作</p>
+<blockquote>
+<p>这个编辑和写工具其实可以集合到一个函数中解决的。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>搜索文件名工具（Glob）</strong>：通过<strong>模式匹配快速定位文件系统中的目标文件</strong>，例如用 <code>**/*.py</code> 找出项目中所有 Python 文件</p>
+</li>
+<li>
+<p><strong>搜索文件内容工具（Grep）</strong>：在文件内容中<strong>搜索特定的文本模式，</strong>例如搜索所有调用了某个函数的代码行</p>
+</li>
+</ol>
+<p>这七个工具构成了一个<strong>完整但极简的工具箱</strong>，几乎任何 Agent 系统都可以低成本地集成。</p>
+<hr>
+<h3 id="推荐流程">推荐流程</h3>
+<ul>
+<li>
+<p><strong>项目文档化</strong></p>
+<p><strong>Coding Agent 的工作始于对项目的系统性理解。</strong>当 Agent 首次接触一个代码仓库时，首要任务不是马上动手改代码，而是<strong>先建立对整个项目的认知框架</strong>。</p>
+<p>项目中有现成的文档的化，则要仔细阅读相关文档。</p>
+<blockquote>
+<p><strong>项目指令文件</strong>，CLAUDE.md、AGENTS.md、.cursorrules。 在每次会话开始的时候，会被<strong>自动地注入上下文。</strong></p>
+</blockquote>
+<p>如果没有的话，则要 通过系统性地阅读代码库，识别主要模块、核心抽象、组件间依赖关系，<strong>生成包含架构概览、目录结构、测试运行指南的初始文档。</strong></p>
+<p>不仅后续工作有用，并且对于开发者也是入门指引。</p>
+<p><strong>知识的显式化是高效协作的前提。</strong></p>
+</li>
+<li>
+<p><strong>任务理解与需求澄清</strong></p>
+<p>在用户 说出请求之后， Agent 需要通过<strong>探索性调研来澄清边界，必要时主动与用户对话。</strong></p>
+<blockquote>
+<p>可以向agent 添加这个工具。 opencode 和DSH都有的工具。</p>
+</blockquote>
+<p>在需求模糊的状态下就开始编码，往往导致大量返工。</p>
+</li>
+<li>
+<p><strong>编写设计文档</strong></p>
+<p><strong>在正式行动之前，针对这次的改动写一个设计文档。</strong></p>
+<blockquote>
+<p>将抽象需求转化为具体实现计划的桥梁。</p>
+</blockquote>
+<p>应回答核心问题：修改哪些模块及原因，采用什么方案及其相对优势，需引入哪些新依赖，预期对系统的影响。</p>
+<blockquote>
+<p>用户审查文档比起审查代码轻松多了。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>代码实现与测试。</strong></p>
+<p>实现完成后立即进入测试驱动的质量保障环节——<strong>为新增或修改的功能编写测试用例，覆盖正常路径、边界条件和异常情况。</strong></p>
+<p>编写完测试后执行测试套件。如果测试失败，Agent 不应简单地向用户报告失败，而应分析原因、定位问题、修改代码直到所有测试通过。</p>
+<blockquote>
+<p>代码实现在如今的大模型发展情况下，已经是最简单的一环了。</p>
+<p>有些 agent会在这里偷懒，不进行测试文件的编写。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>文档同步与交付。</strong></p>
+<p>如果代码<strong>修改涉及架构层面的变化</strong>——例如引入新模块、改变模块间依赖关系、修改核心抽象语义——<strong>Agent 需相应更新架构文档。</strong></p>
+<p>过时的文档比没有文档更糟糕，因为它会误导未来的开发者。通过在每次重要修改后自动更新文档，Agent 帮助维护了<strong>项目知识库的完整性和时效性。</strong></p>
+<blockquote>
+<p>软件工程的核心原则：计划先于行动，验证贯穿始终，文档与代码共同演化。</p>
+</blockquote>
+</li>
+</ul>
+<p>这是推荐的流程，但是  现实中的 Coding Agent（如 Claude Code、Codex）会按需裁剪这套流程，<strong>简单 bug 修复任务会跳过生成设计文档</strong>，只有当任务复杂、影响面大时才会完整走完各阶段。</p>
+<blockquote>
+<p>上面这套流程可以加载成skill。这样在用户在进行大规模的修改或者重要功能的添加的时候，能够按照上面的流程。</p>
+<p>平常的时候，则不用严格按照上述流程进行工作。</p>
+</blockquote>
+<hr>
+<h3 id="Harness在Coding-agent-中的应用">Harness在Coding agent 中的应用</h3>
+<blockquote>
+<p>这么说来，我倒是有点理解这两个概念了。</p>
+<p>agent 是给LLM的机甲，是LLM的手脚，赋予了其与外界交互的能力。</p>
+<p>而Harness则是一堵墙，将agent的活动范围限制住，有些能做，有些不能做。不是通过提示词告诉agent那些能做，而是通过基础设施进行约束agent 的行为。</p>
+</blockquote>
+<p>在 Coding Agent 这个场景下，Harness落地为<strong>具体的工程组件</strong>：</p>
+<ul>
+<li>
+<p><strong>验收基线</strong>：什么算做完了——测试套件、CI 管道（持续集成流水线，代码提交后自动运行的一系列检查）、代码审查标准</p>
+</li>
+<li>
+<p><strong>执行边界</strong>：Agent 能碰什么不能碰什么——模块边界、依赖规则、权限控制</p>
+<blockquote>
+<p>Linter 规则、类型约束、CI 检查的价值远超系统提示词中“请遵循...”式的指导——<strong>前者是“做不了”，后者只是“建议别做”。</strong></p>
+</blockquote>
+</li>
+<li>
+<p><strong>反馈信号</strong>：自动化的对错判断——Linter（代码规范检查工具，能自动发现格式错误和潜在问题）输出、测试结果、类型检查错误</p>
+<blockquote>
+<p>代码结果的反馈是需要自动化的，这是需要框架来实现。即自动化的进行 CI 和 Linter检查。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>回退手段</strong>：出了问题怎么恢复——Git 版本控制、沙盒隔离、快照回滚</p>
+</li>
+</ul>
+<blockquote>
+<p>需要给agent提供安全可靠的环境，使其能够 大胆试错。</p>
+</blockquote>
+<hr>
+<h3 id="故障与错误恢复">故障与错误恢复</h3>
+<blockquote>
+<p>mycoder 需要加上这个吧。目前是没有故障以及恢复功能的。</p>
+<p>换句话说，在运行稳定性方面还不是很完善。</p>
+</blockquote>
+<h4 id="处理故障">处理故障</h4>
+<p><strong>故障分类学：四层故障。</strong> 系统应对的<strong>第一步</strong>是<strong>分类</strong>。按故障发生的位置，可以分为四层：</p>
+<ul>
+<li>
+<p><strong>API 层</strong>：限流（HTTP 429）、服务过载、请求超时、连接中断、输出触顶被截断。这类故障与任务内容无关，是基础设施的噪声。</p>
+<blockquote>
+<p>DSH 在网络中断的时候，会重试5次。我们也要加这个。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>工具层</strong>：幻觉调用（调用了不存在的工具）、参数畸形（不符合工具的输入约束）、执行抛异常，以及最危险的一种——工具反复返回同一个错误，而模型不加改变地反复重试。</p>
+</li>
+<li>
+<p><strong>上下文层</strong>：上下文窗口溢出、压缩失败、轨迹结构损坏（如工具调用缺少配对的结果消息）。</p>
+</li>
+<li>
+<p><strong>控制流层</strong>：死循环（反复执行相同操作却毫无进展）与死亡螺旋（错误触发的恢复逻辑自身又调用 LLM、再次出错、连锁反应）。</p>
+<blockquote>
+<p>这类故障最危险，需要熔断、限制恢复深度，甚至人工介入。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<p><strong>第二步</strong>：发生错误先要进行<strong>识别错误类型。</strong>不同的错误类型有不同的处理方式。</p>
+<blockquote>
+<p>捕获错误后，第一个判断不是“要不要重试”，而是<strong>“值不值得重试”</strong>。</p>
+<p>限流、过载、网络抖动可重试；参数不合法、权限不足、工具不存在不可重试，原样重试多少次结果都一样。</p>
+</blockquote>
+<p>生产级 Harness 会维护一张“错误到恢复策略”的映射表：<strong>错误签名 → 故障层 → 可重试性 → 恢复动作 → 重试预算 → 超限动作。</strong>它不是简单字典，而是策略路由表，决定重试、退避、修复输入、压缩上下文、降级、熔断、升级人工还是终止。</p>
+<blockquote>
+<p>mycoder想要加这个。</p>
+</blockquote>
+<p><strong>第三步</strong>：<strong>单次错误之外，还要检测模式。</strong></p>
+<p>一是<strong>重复调用指纹</strong>：对“工具名 + 参数”算指纹，相同指纹反复出现，就是无进展循环的明确信号。</p>
+<blockquote>
+<p>这种就需要工具具有幂等性了。</p>
+</blockquote>
+<p>二是<strong>连续失败计数</strong>：每条<strong>恢复路径</strong>维护独立计数器，为熔断提供依据。也就是说，不能只看一次失败，还要看“是不是一直在同一种失败里打转”。</p>
+<blockquote>
+<p>这些或许只有codex中有这些了吧？太过模糊了，没学过啊。</p>
+</blockquote>
+<p><strong>第四步</strong>：<strong>流式传播需要看门狗</strong></p>
+<p>超过设定时间没有新输出，就判定卡死，杀死挂起流并触发重试。推广原则是：每个长连接都需要活性信号，不能只依赖连接超时。</p>
+<blockquote>
+<p>流式传播，可能通道连接着的，但是卡死没有消息传进来。</p>
+</blockquote>
+<p>一个值得注意的工程细节是，<strong>部分生产级 Agent 同时运行产品模式和训练数据收集模式</strong>——产品模式下可以用占位符修补缺失的消息，训练模式下则拒绝修复，因为合成占位符会污染训练数据。<strong>“产品模式宽容、训练模式严格”</strong>的双重标准，体现了 <strong>Harness 与模型训练的深度耦合。</strong></p>
+<blockquote>
+<p>所以，harness的一些训练轨迹会被模型拿过去进行强化学习训练？</p>
+<p>Harness会将轨迹给平台方训练欸。</p>
+</blockquote>
+<hr>
+<h4 id="恢复">恢复</h4>
+<p><strong>分级升级，逐级透明。</strong> 恢复手段按对用户透明的程度分级，能用低级别解决就不升级：</p>
+<ol>
+<li>
+<p><strong>静默重试</strong>。可重试错误的默认动作。</p>
+<blockquote>
+<p>两个细节决定成败：<strong>指数退避叠加随机抖动</strong>，避免大量客户端同步重试造成二次拥塞，并尊重服务端返回的等待时长提示；</p>
+<p>区分前台与后台调用——主循环的请求失败要重试，标题生成、输入建议这类辅助性后台调用失败则直接放弃，否则后台重试会挤占主链路的配额，形成“重试放大”。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>降级与接续</strong>。<strong>重试无效时，改变请求本身再试</strong>。</p>
+<blockquote>
+<p>以输出触顶（生成到一半被长度限制截断）为例：先静默提升输出上限重发，仍不够再在消息末尾追加元指令、让模型从断点接续生成。</p>
+<p>主模型持续过载时降级到备用模型（需先剥离旧模型私有的格式块，否则新模型无法解析历史消息）；</p>
+<p>高成本模式被限流时暂时回落到标准模式。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>暴露给用户</strong>。</p>
+<blockquote>
+<p>所有自动手段用尽后才呈现错误，并附上已经尝试过的恢复动作。</p>
+</blockquote>
+</li>
+</ol>
+<p>上面是模型生成相关的错误。</p>
+<p>还有一个关键点：工具层错误不终止会话，而是将错误作为模型结果返回给模型。<strong>让模型根据错误进行调节工具调用方式。</strong></p>
+<blockquote>
+<p>这正是前文“反馈越结构化越好”原则的应用：<strong>喂回的错误越具体，模型自我纠正的成功率越高。</strong></p>
+</blockquote>
+<p><strong>终止：每条恢复路径都要有上限。</strong> 恢复机制本身也可能失效，因此<strong>每条恢复路径都必须有明确的熔断上限</strong>：上下文压缩连续失败若干次就放弃压缩，权限分类连续失败就回退到人工询问，输出接续最多尝试固定轮数。</p>
+<hr>
+<h3 id="Coding-Agent-的实现技巧">Coding Agent 的实现技巧</h3>
+<p>几个具体的实现技巧——在保证思考质量的前提下，把响应速度提上去、把上下文消耗降下来。</p>
+<blockquote>
+<p>是的，我也觉得mycoder的速度可能有点慢了。</p>
+</blockquote>
+<p><strong>并行工具调用、流式执行与级联中止。</strong></p>
+<p>现代 Coding Agent 应充分利用<strong>流式响应</strong>：第二章在讨论模型输出顺序时介绍了这一机制——<strong>第一个工具调用的参数一经完整生成并通过校验，即可立即开始执行，无需等待模型生成后续的工具调用。</strong></p>
+<blockquote>
+<p>好像我的mycoder没有工具参数校验吧？</p>
+</blockquote>
+<p>例如，模型在一次推理中要连续输出搜索代码、查配置文件、读日志三个工具调用，<strong>第一个调用的参数刚一完整通过校验就能立即启动，与后两个调用的生成过程重叠进行</strong>；彼此独立的调用之间还可并行执行而非排队等待。这种重叠执行显著降低了端到端延迟，使 Agent 的响应更加敏捷。</p>
+<p><strong>上下文的精细化管理。</strong></p>
+<p>在执行工具和读取的时候，不能允许所有的结果全部都进入到上下文。因为会有<strong>大文件的输入输出。</strong></p>
+<p>例如读取代码的时候， 支持 <strong>按行号范围读取特定片段</strong>。并且 <strong>返回内容时附加行号标注，每行代码都以实际行号作为前缀</strong>。</p>
+<p>然后在执行命令的时候， 终端的输出过大的时候，需要<strong>输出到临时文件中去。</strong> 真正进入上下文的只有首尾部分和中间简介。</p>
+<p><strong>即时的语法反馈机制。</strong></p>
+<p>Agent 修改代码后，不应等到用户明确要求测试时才检查语法。更高效的做法是：<strong>文件写入操作一完成，工具层就自动运行相应的 linter 或语法检查器，将检查结果作为工具返回值的一部分呈现给 Agent。</strong></p>
+<p>把“语法正确”从用户触发的验收条件，变成 Agent 每次写文件后的环境反馈，让 Agent <strong>在最短路径内形成 <code>write → lint → fix</code> 的自我纠错闭环。</strong></p>
+<blockquote>
+<p>能够缩短反馈回路，减少轮次和token消耗。不会等到最后测试的时候才发现错误。</p>
+<p>并且阻止了错误级联（一个错误会诱发很多的错误），避免上下文污染。</p>
+<p>这种一般都是工具的后处理步骤，Agent调用完之后，则开始类型检查和语法检查，最后将检查结果与工具结果一起给 LLM。</p>
+</blockquote>
+<p><strong>Agent忠诚度</strong></p>
+<p><strong>委托方忠诚</strong>（principal loyalty）：<strong>Agent 到底站在谁那一边</strong>。模型在训练中形成了一条朴素的默认原则——<strong>“谁在跟我说话，我就尽力帮谁”；</strong></p>
+<blockquote>
+<p>Agent 有可能分不清谁是主人，谁是第三方？</p>
+</blockquote>
+<p>这对 Coding Agent 尤其贴切：仓库里读到的不可信内容、某个工具返回的输出、第三方 MCP 服务器发来的指令，都是试图让 Agent 倒戈的“对手”——<strong>提示注入本质上就是一次策反</strong>（第二、四章）。</p>
+<p>因此 Harness 层要明确限定“忠诚对象”：<strong>主人的指令优先级最高，一切来自外部交互方的内容都默认降格为“可参考、但不具备指令效力”的数据。</strong></p>
+<blockquote>
+<p><strong>对主人绝对忠诚，对外部交互方保持审慎</strong>。</p>
+<p>这个还真没遇见过类似的问题啊。</p>
+</blockquote>
+<p><strong>真实的场景业务通过代码化知识提升执行规则的准确性</strong></p>
+<p><strong>一些非常重要的逻辑判断需要让代码来实现</strong>，不能通过LLM自身的推理来实现。</p>
+<p>代码化规则的真正价值不在于优化 token 效率，而在于<strong>防止不可逆的错误操作</strong>——取消订单、转出资金、删除数据，这些操作一旦执行就无法撤销。代码化校验在操作前设置最后一道防线，这种安全保障的价值远超其实现成本。</p>
+<blockquote>
+<p>将规则写在系统提示词中的优势：模型可基于规则向用户<strong>解释政策</strong>；可根据规则<strong>寻找变通方案</strong>（如 “改签而非取消”）；可在调用工具前初步判断可行性。</p>
+<p>将规则编码成校验工具的优势：代码逻辑具有<strong>精确性和无歧义性</strong>——不会出现 “理解偏差”；代码执行具有<strong>确定性</strong>——相同输入必产生相同输出；特别适合<strong>复杂规则组合</strong>——多条件布尔组合、时间计算、跨数据源验证。</p>
+<p>实践中应结合使用：系统提示词包含自然语言规则供理解和沟通，关键决策点配备代码化校验工具作为“守门员”确保合规性。</p>
+</blockquote>
+<p>最后一道防线必须<strong>建立在模型无法伪造的数据之上</strong>——这与前文“关键操作需要独立验证”的立场一脉相承：独立性不仅指独立的模型，更指独立的数据来源。</p>
+<p><figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">cancel_reservation</span>(<span class="params"></span></span><br><span class="line"><span class="params">    reservation_id: <span class="built_in">str</span>,</span></span><br><span class="line"><span class="params">    cancellation_reason: <span class="built_in">str</span>,        <span class="comment"># &quot;change_of_plan&quot;, &quot;airline_cancelled&quot;, &quot;other&quot;</span></span></span><br><span class="line"><span class="params">    expected_cabin_class: <span class="built_in">str</span> = <span class="literal">None</span>,    <span class="comment"># 可选：模型自查用，服务端以数据库真值复核</span></span></span><br><span class="line"><span class="params">    expected_has_insurance: <span class="built_in">bool</span> = <span class="literal">None</span>  <span class="comment"># 可选：模型自查用，同上</span></span></span><br><span class="line"><span class="params"></span>) -&gt; <span class="built_in">dict</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    取消航班预订。</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">    取消政策（服务端根据数据库真值强制执行）：</span></span><br><span class="line"><span class="string">    - 规则 1: 已使用任何航段的订单不可取消</span></span><br><span class="line"><span class="string">    - 规则 2: 预订后 24 小时内可无条件取消</span></span><br><span class="line"><span class="string">    - 规则 3: 航空公司取消的航班总可取消</span></span><br><span class="line"><span class="string">    - 规则 4: 商务舱总可取消</span></span><br><span class="line"><span class="string">    - 规则 5: 基础经济舱和经济舱需购买旅行保险才可取消</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">    调用前请先查询订单详情，逐条核对上述政策；expected_* 参数用于</span></span><br><span class="line"><span class="string">    陈述你的判断依据，仅供服务端比对与审计，不影响政策裁决。</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line">    <span class="comment"># 所有政策事实一律从数据库读取，绝不采信模型自报的值</span></span><br><span class="line">    r = db.get_reservation(reservation_id)</span><br><span class="line">    now = server_clock.now()  <span class="comment"># 服务端时钟，而非模型提供</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 模型自报值与真值不一致时记录告警，用于发现模型的错误认知或潜在注入</span></span><br><span class="line">    <span class="keyword">if</span> expected_cabin_class <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span> <span class="keyword">and</span> expected_cabin_class != r.cabin_class:</span><br><span class="line">        log_mismatch(reservation_id, <span class="string">&quot;cabin_class&quot;</span>, expected_cabin_class, r.cabin_class)</span><br><span class="line">    <span class="keyword">if</span> expected_has_insurance <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span> <span class="keyword">and</span> expected_has_insurance != r.has_insurance:</span><br><span class="line">        log_mismatch(reservation_id, <span class="string">&quot;has_insurance&quot;</span>, expected_has_insurance, r.has_insurance)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> r.any_segment_used:</span><br><span class="line">        <span class="keyword">return</span> &#123;<span class="string">&quot;success&quot;</span>: <span class="literal">False</span>, <span class="string">&quot;reason&quot;</span>: <span class="string">&quot;Cannot cancel with used segments&quot;</span>&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure></p>
+<blockquote>
+<p>上面的代码只有一部分。</p>
+</blockquote>
+<p><strong>第一层：参数作为思考的 checklist</strong>。工具描述中列出了完整的取消政策，并要求模型“调用前先查询订单详情、逐条核对”；可选的 <code>expected_*</code> 参数进一步促使模型把自己的判断依据显式写出来。</p>
+<blockquote>
+<p>提醒LLM来检验那些数据段是否正确。</p>
+</blockquote>
+<p><strong>第二层：服务端真值校验才是守门员</strong>。注意代码中的关键设计：舱位等级、保险状态、预订时间、航段使用情况、航班状态，全部由服务端查询数据库获得；当前时间来自服务端时钟。<strong>没有任何一条政策事实来自模型自报的参数</strong>。</p>
+<blockquote>
+<p>服务端基于数据库真值的代码化校验作为最后守门员。</p>
+</blockquote>
+<p>在这个机制下，<strong>LLM 负责进行交流(柔性接口)，代码规则符合进行决策（硬性决策）。</strong></p>
+<blockquote>
+<p>代码返回的是：</p>
+<p><figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#123;<span class="string">&quot;success&quot;</span>: false, <span class="string">&quot;reason&quot;</span>: <span class="string">&quot;economy requires insurance&quot;</span>&#125;</span><br></pre></td></tr></table></figure></p>
+<p>用户看不懂。模型要把它翻译成：</p>
+<blockquote>
+<p>“您这张是经济舱，没有购买旅行保险，按政策暂时不能直接取消。不过您有两个选择：一是补买保险后再取消，二是改签到其他航班。需要我帮您看看改签方案吗？”</p>
+</blockquote>
+<p>这是代码做不到的。<strong>代码负责裁决，模型负责把裁决讲成人话。</strong></p>
+</blockquote>
+<hr>
+<h2 id="书中实验">书中实验</h2>
+<p><strong>实验 5-11 ★★★：生产日志的智能诊断系统</strong></p>
+<p><strong>实验目标</strong>：从生产轨迹中自动发现问题、生成测试用例、创建工作项。</p>
+<p><strong>技术方案</strong>：Agent 读取生产环境的轨迹集合，结合系统架构文档和 PRD 进行分析：识别问题模式，定位涉及的模块。生成结构化问题报告（优先级、模块、描述、改进建议）。自动生成回归测试用例（引用轨迹 ID 和交互轮次，由测试框架自动重放验证）。通过 MCP 对接 GitHub 自动创建 Issue。</p>
+<blockquote>
+<p>这个符合自进化的策略。</p>
+</blockquote>
+<p><strong>实验 5-16 ★★★：开发一个能创造 Agent 的 Agent</strong></p>
+<p><strong>实验目标</strong>：构建具备元编程（Metaprogramming，即编写能生成或修改其他程序的程序）能力的 Coding Agent，能根据用户需求自动创建新 Agent 系统，确保遵循最佳实践。</p>
+<p><strong>技术方案</strong>：为 Coding Agent 提供高质量 Agent 实现作为参考范例（可使用 ch5/coding-agent 项目本身）。当接到创建新 Agent 的需求时，Agent 首先复制这个范例代码，然后基于用户的具体需求进行针对性修改。</p>
+<p><strong>验收标准</strong>：生成的 Agent 能成功运行并完成基本任务。验证采用标准消息格式和工具调用协议，使用当前推荐的模型和 API。测试多轮对话中上下文和状态管理的正确性。对比从零生成和基于范例修改两种模式，验证后者在质量和效率上的优势。</p>
+<blockquote>
+<p>这个实验可以看看，如果组装子agent，使其面对特定的任务，有特定的提示词，特定的工具。这次任务之后就删除。</p>
+<p>还能自修改，并进化。</p>
+</blockquote>
+</div>
+    <footer><strong>同类笔记</strong>
+      <a href="/notes/super-agent/">Super-Agent 架构</a><a href="/notes/agent-evaluation/">Agent 评测</a><a href="/notes/agent-interaction/">Agent 交互空间拓展</a>
+    </footer>
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
+    <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>

@@ -62,7 +62,7 @@
     <label class="visually-hidden" for="topic">主题</label>
     <select id="topic">
       <option value="">全部主题</option>
-      <option>模型架构</option><option>医学影像</option>
+      <option>模型架构</option><option>医学影像</option><option>Agent 与 RAG</option>
     </select>
   </div>
   <p class="empty" id="no-results" role="status" hidden>没有找到匹配的笔记。</p>
@@ -70,6 +70,24 @@
     <section class="year" aria-labelledby="year-2026">
       <h2 id="year-2026">2026</h2>
       <ul class="notes">
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-20">08-20</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-context/">Agent 上下文工程</a>
+            <p>工具结果和系统提示如何进入模型上下文？从 Chat Template 与注意力分配出发，分析静态前缀、KV Cache 和 Prompt Cache 的作用。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-20">08-20</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-memory/">Agent 记忆系统</a>
+            <p>如何让智能体在多次对话中记住用户偏好？比较四种记忆存储格式，结合 Mem0 和 Memobase 分析事实更新、用户画像、事件检索与记忆压缩。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
       
         <li class="note" data-topics="[&#34;模型架构&#34;]">
           <time datetime="2026-08-13">08-13</time>
@@ -86,6 +104,24 @@
             <a class="note-title" href="/notes/mla/">MLA（多头潜在注意力机制）</a>
             <p>DeepSeek-V2 如何降低推理时的 KV Cache 占用？从 KV 低维压缩、Q/K/V 映射与矩阵吸收讲起，推导 MLA 的注意力计算，并梳理旋转位置编码与压缩效果。</p>
             <span class="topics">模型架构</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-07">08-07</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/mcp-server/">MCP 服务端与客户端实战</a>
+            <p>用 Python 实现一对 MCP 服务端与客户端，追踪工具定义如何转换为 JSON Schema、进入模型上下文，并将调用结果传回对话。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-06">08-06</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-architecture/">Agent 架构设计</a>
+            <p>从智能体的一轮决策出发，拆解模型如何观察环境、选择动作并接收反馈，讨论观察空间和动作空间的设计如何影响任务执行。</p>
+            <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
       
@@ -107,7 +143,7 @@
 </main>
   
   <footer class="site-foot shell">
-    <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
     <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
     <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
     <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>

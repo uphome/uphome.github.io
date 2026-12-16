@@ -72,37 +72,91 @@
       <ul class="notes">
       
         <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
-          <time datetime="2026-07-07">07-07</time>
+          <time datetime="2026-11-03">11-03</time>
           <div class="note-content">
-            <a class="note-title" href="/notes/hello-langchain-graph/">Hello LangChain / LangGraph</a>
-            <p>如何把大模型调用组织成可靠应用？从 LangChain 的模型接口、提示词模板、解析器与 LCEL 讲起，再深入 LangGraph 的状态图、条件分支、多智能体协作和人工介入。</p>
+            <a class="note-title" href="/notes/super-agent/">Super-Agent 架构</a>
+            <p>结合 DeepSeek 的 Super-Agent 原型，梳理 Router 如何接收用户请求、分发任务，以及 Worker 如何通过事件反馈进展并与人协作。</p>
             <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
       
         <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
-          <time datetime="2026-06-11">06-11</time>
+          <time datetime="2026-09-28">09-28</time>
           <div class="note-content">
-            <a class="note-title" href="/notes/neo4j/">Neo4j 简单应用</a>
-            <p>为何 Graph RAG 需要图数据库？从知识图谱的节点、关系与属性讲起，结合实例练习 Neo4j 的 Cypher 增删改查、条件过滤、关联查询与排序更新，为构建 Graph RAG 打下基础。</p>
+            <a class="note-title" href="/notes/agent-evaluation/">Agent 评测</a>
+            <p>智能体偶尔成功和稳定完成任务有多大差别？用数值示例比较 Pass@k 与 Pass^k，并说明如何通过对比和消融实验判断组件贡献。</p>
             <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
       
         <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
-          <time datetime="2026-05-28">05-28</time>
+          <time datetime="2026-09-22">09-22</time>
           <div class="note-content">
-            <a class="note-title" href="/notes/hello-rag/">Hello RAG</a>
-            <p>一个可用的 RAG 系统由哪些环节组成？从文档加载、文本分块、向量嵌入与索引构建开始，逐步深入查询改写、混合检索、重排序与上下文压缩，并梳理 RAG 的评估方法。</p>
+            <a class="note-title" href="/notes/agent-interaction/">Agent 交互空间拓展</a>
+            <p>除了等待用户发消息，智能体还能在什么时候行动？以 OpenClaw 为例，梳理事件触发、异步处理、虚拟身份与隔离执行环境。</p>
             <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
       
         <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
-          <time datetime="2026-04-16">04-16</time>
+          <time datetime="2026-09-16">09-16</time>
           <div class="note-content">
-            <a class="note-title" href="/notes/hello-agents/">Hello-Agents 学习笔记</a>
-            <p>如何从零搭建 LLM 智能体？梳理 ReAct、Plan-and-Solve 与 Reflection 的工作循环，实践工具调用、记忆与上下文工程，并了解 AutoGen、LangGraph 和 MCP。</p>
+            <a class="note-title" href="/notes/coding-agent/">Coding Agent 与通用 Agent</a>
+            <p>沿着编程任务的执行流程，分析 Harness 如何支持代码修改、结果验证与错误恢复，再讨论这些经验如何用于通用智能体。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-20">08-20</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-context/">Agent 上下文工程</a>
+            <p>工具结果和系统提示如何进入模型上下文？从 Chat Template 与注意力分配出发，分析静态前缀、KV Cache 和 Prompt Cache 的作用。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-20">08-20</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-memory/">Agent 记忆系统</a>
+            <p>如何让智能体在多次对话中记住用户偏好？比较四种记忆存储格式，结合 Mem0 和 Memobase 分析事实更新、用户画像、事件检索与记忆压缩。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-07">08-07</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/mcp-server/">MCP 服务端与客户端实战</a>
+            <p>用 Python 实现一对 MCP 服务端与客户端，追踪工具定义如何转换为 JSON Schema、进入模型上下文，并将调用结果传回对话。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-08-06">08-06</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-architecture/">Agent 架构设计</a>
+            <p>从智能体的一轮决策出发，拆解模型如何观察环境、选择动作并接收反馈，讨论观察空间和动作空间的设计如何影响任务执行。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-07-31">07-31</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-tools/">Agent 工具设计</a>
+            <p>怎样让模型选对工具并正确传参？从工具描述和参数表达入手，讨论 MCP 的局限，以及感知、执行和协作工具各自承担的任务。</p>
+            <span class="topics">Agent 与 RAG</span>
+          </div>
+        </li>
+      
+        <li class="note" data-topics="[&#34;Agent 与 RAG&#34;]">
+          <time datetime="2026-07-17">07-17</time>
+          <div class="note-content">
+            <a class="note-title" href="/notes/agent-skills/">Agent Skills</a>
+            <p>一个 Skill 由哪些文件组成？结合技能目录和 SKILL.md，解释智能体如何按需读取说明、脚本与参考资料，控制上下文占用。</p>
             <span class="topics">Agent 与 RAG</span>
           </div>
         </li>
@@ -116,7 +170,7 @@
 </main>
   
   <footer class="site-foot shell">
-    <div><a href="/stats/">19 篇笔记 · 75,956 字</a>
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
     <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
     <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
     <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>

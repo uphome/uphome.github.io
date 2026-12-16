@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="如何让智能体在多次对话中记住用户偏好？比较四种记忆存储格式，结合 Mem0 和 Memobase 分析事实更新、用户画像、事件检索与记忆压缩。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/agent-memory/">
+  <meta name="keywords" content="Agent 与 RAG">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Agent 记忆系统设计：Mem0、Memobase 与记忆压缩">
+  <meta property="og:description" content="如何让智能体在多次对话中记住用户偏好？比较四种记忆存储格式，结合 Mem0 和 Memobase 分析事实更新、用户画像、事件检索与记忆压缩。">
+  <meta property="og:url" content="https://uphome.github.io/notes/agent-memory/">
+  
+    <meta property="article:published_time" content="2026-08-20T09:52:41.000Z">
+    <meta property="article:section" content="Agent 与 RAG">
+    
+    
+  
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Agent 记忆系统设计：Mem0、Memobase 与记忆压缩">
+  <meta name="twitter:description" content="如何让智能体在多次对话中记住用户偏好？比较四种记忆存储格式，结合 Mem0 和 Memobase 分析事实更新、用户画像、事件检索与记忆压缩。">
+  <title>Agent 记忆系统设计：Mem0、Memobase 与记忆压缩</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agent 记忆系统设计：Mem0、Memobase 与记忆压缩","description":"如何让智能体在多次对话中记住用户偏好？比较四种记忆存储格式，结合 Mem0 和 Memobase 分析事实更新、用户画像、事件检索与记忆压缩。","datePublished":"2026-08-20T09:52:41.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/agent-memory/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/agent-memory/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js?v=2"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details >
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" >CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details >
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" >EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details open>
+        <summary>Agent 与 RAG <small>14</small></summary>
+        
+          <a href="/notes/super-agent/" >Super-Agent 架构</a>
+        
+          <a href="/notes/agent-evaluation/" >Agent 评测</a>
+        
+          <a href="/notes/agent-interaction/" >Agent 交互空间拓展</a>
+        
+          <a href="/notes/coding-agent/" >Coding Agent 与通用 Agent</a>
+        
+          <a href="/notes/agent-context/" >Agent 上下文工程</a>
+        
+          <a href="/notes/agent-memory/" aria-current="page">Agent 记忆系统</a>
+        
+          <a href="/notes/mcp-server/" >MCP 服务端与客户端实战</a>
+        
+          <a href="/notes/agent-architecture/" >Agent 架构设计</a>
+        
+          <a href="/notes/agent-tools/" >Agent 工具设计</a>
+        
+          <a href="/notes/agent-skills/" >Agent Skills</a>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+      <details >
+        <summary>CUDA 与 GPU 编程 <small>2</small></summary>
+        
+          <a href="/notes/leetcuda/" >LeetCUDA 算子优化</a>
+        
+          <a href="/notes/cuda-basics/" >CUDA 入门</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-08-20">2026-08-20</time>
+        Agent 与 RAG
+        
+      </div>
+      <h1>Agent 记忆系统</h1>
+      
+      <div class="note-info">7,481 字 · 阅读约 25 分钟<span hidden> · 浏览 <span id="busuanzi_value_page_pv"></span></span></div>
+      <p>如何让智能体在多次对话中记住用户偏好？比较四种记忆存储格式，结合 Mem0 和 Memobase 分析事实更新、用户画像、事件检索与记忆压缩。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
+<p>API是无状态的。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/bojieli/ai-agent-book/blob/main/book/chapter3.md">ai-agent-book/book/chapter3.md at main · bojieli/ai-agent-book</a></p>
+</blockquote>
+<p>上下文是指在一个对话中的记忆。但是现在说的记忆是在对话结束之后，agent依然<strong>有跨对话和跨用户的记忆</strong>。</p>
+<p><strong>用户记忆</strong>是针对单个用户的<strong>个性化记忆</strong>——Agent 在与每位用户的交互中逐渐了解其偏好、习惯和需求，构建专属于该用户的知识模型。</p>
+<p><strong>知识库</strong>则是面向所有用户共享的<strong>集体知识</strong>。</p>
+<p><img src="/images/notes/agent-memory/1-fcf5f247710a.webp" alt="插图"></p>
+<hr>
+<h2 id="用户记忆">用户记忆</h2>
+<p>针对个人的用户记忆，使agent能够<strong>具有跨会话的个性化服务</strong>。</p>
+<blockquote>
+<p>Tekina 目前就是用户记忆阶段，通过各种方式实现的个性化服务。</p>
+</blockquote>
+<p>通过 LLM 对 对话 进行提取 来形成一层<strong>持久化的记忆</strong>。</p>
+<p>提取规则有三种规则： <strong>选择性</strong>（丢弃“搜索返回 3 个选项”这类短期细节）、<strong>抽象化</strong>（把本次“靠窗座位”归纳为长期偏好）和<strong>结构化</strong>（用可检索的字段保存事实）。</p>
+<blockquote>
+<p>tekina的各个提取LLM的提示词可以优化的。</p>
+</blockquote>
+<hr>
+<h3 id="记忆评估">记忆评估</h3>
+<p>这边有个开源框架 <strong>LoCoMo</strong>，可以用来评估 用户的记忆。</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/snap-research/LoCoMo">snap-research/locomo</a></p>
+</blockquote>
+<p>将记忆能力划分为<strong>三个递进层级</strong>:</p>
+<ul>
+<li>
+<p><strong>第一层：基础回忆</strong> —— 这是记忆系统最根本的能力，要求 Agent 能够准确存储和检索用户<strong>直接提供的、结构化的、无歧义的信息。</strong></p>
+<p>这类信息就是用户直接说的精确信息。这确保了信息的准确性。是<strong>后续复杂能力的基础</strong>。</p>
+</li>
+<li>
+<p><strong>第二层：多会话检索</strong> —— 要求 Agent 在面对来自不<strong>同对象、不同时期的多段会话</strong>时，能检索出所有相关信息并推理判断。</p>
+<p>这种是 <strong>跨会话的检索</strong>。</p>
+<blockquote>
+<p>真实世界的交互往往不是一次性完成的，<strong>而是通过不同客服渠道或在不同时间分别完成的。</strong></p>
+<p>当拥有两辆车的用户要求“为我的车预约保养”时，系统需找出两辆车的全部信息，并主动询问需要为哪辆车提供服务，而不是随便猜一辆。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>第三层：主动服务</strong>—— 这是衡量 Agent 是否达到“助理”水准的最高标准。它要求系统<strong>综合来自多个会话</strong>、甚至很久以前的信息，<strong>提供具有预见性的主动帮助</strong>，从看似无关的记忆中发现<strong>深层联系</strong>。</p>
+<blockquote>
+<p>相当于一个 能够综合之前对话的信息的角色。</p>
+<p>这种与tekina 还是不一样的。 是tekina的发展前景。</p>
+</blockquote>
+</li>
+</ul>
+<p>这里有一个<strong>评估仓库。</strong><a target="_blank" rel="noopener" href="https://github.com/bojieli/ai-agent-book/tree/main/chapter3/user-memory">ai-agent-book/chapter3/user-memory at main · bojieli/ai-agent-book</a></p>
+<hr>
+<h3 id="四种存储格式">四种存储格式</h3>
+<p><img src="/images/notes/agent-memory/2-6660d3b947b8.webp" alt="插图"></p>
+<ul>
+<li>
+<p><strong>Simple Notes</strong> 体现极简主义设计，每条记忆是一个<strong>最小的、不可再分</strong>的事实。如 “用户邮箱：<a href="mailto:john@example.com">john@example.com</a>”）。</p>
+<p>原子性意味着简单，但是 <strong>很多记忆之间的关联被切断了。</strong></p>
+</li>
+<li>
+<p><strong>Enhanced Notes</strong> 采用整体视角，将每条记忆保存为<strong>包含完整上下文的段落</strong>。</p>
+<p>这种就是保存一个<strong>长文本。</strong>这个长文本 来 描述记忆。但是这种在检索的时候不好检索，也不好进行修改的。</p>
+</li>
+<li>
+<p><strong>JSON Cards</strong> 三层嵌套结构（<strong>类别→子类别→键值对</strong>，如 personal.contact.email、work.position.title）。</p>
+<p>支持<strong>部分更新</strong>（修改 work.position.title 不影响 work.company.name）</p>
+<blockquote>
+<p>从文本记忆到这个 JSON文件的存储 是不是需要耗费大量的Token呢？</p>
+</blockquote>
+</li>
+<li>
+<p><strong>Advanced JSON Cards</strong> 代表了记忆系统从信息存储到知识管理的范式转变。每张卡片不仅<strong>记录事实</strong>，还加入信息来源的<strong>叙事背景（backstory）</strong>、<strong>主体身份（person）</strong>、与用户的<strong>关系（relationship）</strong>和时间戳。</p>
+<p>信息有来源，背景，在不同的叙事背景下，一条记忆可能代表着不同的含义。</p>
+<blockquote>
+<p>这种就是卡片记忆？</p>
+</blockquote>
+</li>
+</ul>
+<p>实践中的选择标准是：<strong>关键且少量</strong>的数据（如用户偏好、关键人物关系）用 <strong>Advanced JSON Cards</strong> 以保证可检索性；<strong>大量且非关键</strong>的对话事实用 Simple Notes 以降低成本；</p>
+<blockquote>
+<p>这里还谈到了一种，将记忆作为数据库的形式，LLM自动编码来程序化得到 结果，省去推理和心算的工作。<br>
+<a target="_blank" rel="noopener" href="https://arxiv.org/pdf/2606.16707">User as Code: Executable Memory for Personalized Agents</a></p>
+</blockquote>
+<hr>
+<h3 id="记忆类型">记忆类型</h3>
+<p>认知科学把记忆划分为<strong>工作记忆（Working Memory）</strong> 和<strong>长期记忆</strong>。</p>
+<p><strong>工作记忆对应 Agent 的上下文窗口</strong>——用于处理当前任务的临时信息空间（<strong>轨迹就是工作记忆中最核心的内容</strong>，但工作记忆还可能包含从长期记忆中激活加载的信息）。</p>
+<blockquote>
+<p>Tekina的工作记忆是每轮对话实时组装的。</p>
+</blockquote>
+<p><strong>长期记忆</strong>分为了 <strong>情景记忆，语义记忆 和程序记忆</strong>。</p>
+<ul>
+<li>
+<p><strong>情景记忆</strong>（Episodic Memory）：关于<strong>具体事件和经历</strong>的记忆。</p>
+<blockquote>
+<p>关于<strong>情景记忆</strong>，可以增加<strong>丰富元数据的存储。</strong>时间戳、情感标记、任务标识，这样的话，可按 <strong>时间、主题等多个维度组合检索</strong>（如“我们上次讨论预算是什么时候”）。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>语义记忆</strong>（Semantic Memory）：从具体事件中抽象出的<strong>一般性知识</strong>。</p>
+</li>
+<li>
+<p><strong>程序记忆</strong>（Procedural Memory）：关于行为<strong>模式</strong>和<strong>流程</strong>的记忆。</p>
+<blockquote>
+<p>这种一般都是流程，类似于SOP之类的？</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<table>
+<thead>
+<tr>
+<th>分类体系</th>
+<th>回答的问题</th>
+<th>具体类别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>记忆层次（本章开头）</td>
+<td><strong>存在哪里？</strong></td>
+<td>轨迹（当前会话）、用户长期记忆（跨会话）、业务状态（任务阶段）</td>
+</tr>
+<tr>
+<td>存储格式（“四种存储格式”一节）</td>
+<td><strong>怎么存？</strong></td>
+<td>Simple Notes、Enhanced Notes、JSON Cards、Advanced JSON Cards</td>
+</tr>
+<tr>
+<td>认知类型（本节）</td>
+<td><strong>存什么？</strong></td>
+<td>情景记忆（具体事件）、语义记忆（一般知识）、程序记忆（行为流程）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三套体系是正交的维度</strong>——可以自由组合。</p>
+<hr>
+<h3 id="记忆框架">记忆框架</h3>
+<h4 id="Mem0：从写入时消歧到检索时推理。">Mem0：从写入时消歧到检索时推理。</h4>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/mem0ai/mem0">mem0ai/mem0: The Memory Layer for AI Agents - Drop-in memory infrastructure for AI agents and apps. Context that persists. Built for production.</a></p>
+</blockquote>
+<p><img src="/images/notes/agent-memory/3-28a71b39a5cb.webp" alt="插图"></p>
+<p>我们可以看到上面有两个流程。</p>
+<p><strong>V2 流程</strong>： 对话结束后，LLM 先抽取候选事实；系统再用向量检索找到相近的已有记忆，由 LLM 在 <strong>ADD</strong>、<strong>UPDATE</strong>、<strong>DELETE</strong>、<strong>NOOP</strong> 中做出决定。</p>
+<blockquote>
+<p>这种是在进行数据插入的时候就判断 对数据采取何种操作。 这里有<strong>两次LLM调用</strong>。抽取记忆一次，判断记忆行为一次。</p>
+</blockquote>
+<p><strong>V3 流程：</strong>当前管线用一次 LLM 调用抽取事实，并且只做 <strong>ADD</strong>；“住在北京”和稍后的“搬到上海”会作为<strong>带时间信息</strong>的两条事实并存。</p>
+<blockquote>
+<p>这种是在检索的时候，通过<strong>时间近因权重性</strong>来判断事情那些是新鲜的那些是旧的。</p>
+<p>对于记忆全部都是 <strong>只有ADD</strong>。既避免错误 UPDATE/DELETE 丢失历史，<strong>又减少 LLM 调用</strong>（只有抽取的时候有一次），还能用<strong>多种检索信号和时间排序找出当前事实。</strong></p>
+</blockquote>
+<hr>
+<h4 id="Memobase：用户画像与事件记忆">Memobase：用户画像与事件记忆</h4>
+<p>聚焦“用户画像”这一具体形态。它把用户记忆组织为两部分。</p>
+<p><strong>用户画像（Profile）</strong> 是一组可由<strong>开发者配置的槽位</strong>，按主题—子主题两级组织<strong>（如 basic_info→姓名、interest→兴趣偏好、work→职位）</strong>，存放从对话中提取的<strong>稳定用户属性</strong>，开发者可以<strong>精确控制画像的范围和粒度</strong>。</p>
+<blockquote>
+<p>这种相当于身份卡来着的。</p>
+</blockquote>
+<p><strong>事件记忆（Event Memory）</strong> 则按<strong>时间线记录用户经历</strong>的事件。</p>
+<blockquote>
+<p>对于事件的话，agent 拥有线性事件逻辑。</p>
+</blockquote>
+<p>Memobase 采用<strong>缓冲批处理策略</strong>：对话先在<strong>缓冲区累积</strong>，达到一定规模或时限后<strong>再统一触发一次记忆提取</strong>，以摊薄 LLM 调用成本。</p>
+<blockquote>
+<p>这个与我们的记忆提取一致，并不是每句话都会调用LLM来提取信息，而是一定轮次或者对话关闭之后进行提取数据。</p>
+</blockquote>
+<hr>
+<h3 id="记忆压缩">记忆压缩</h3>
+<p>采用<strong>多层次</strong>的记忆压缩策略。</p>
+<ul>
+<li>
+<p>第一层通过<strong>重要性评分筛选</strong>。一种常见的重要性评分思路是综合四个因素：<strong>访问频率</strong>（经常被检索的记忆更重要）、<strong>时间衰减</strong>（越久远的记忆越容易被遗忘）、<strong>情感强度</strong>（带有强烈情感标记的记忆更易保留）和<strong>信息独特性</strong>（重复信息的重要性降低）。</p>
+<blockquote>
+<p>这条tekina是全部包含的。拥有每条记忆进行情绪判断，以及时间因子，信息重要性。</p>
+<p>上面这些<strong>都需要LLM进行判断。</strong></p>
+</blockquote>
+</li>
+<li>
+<p>第二层采用<strong>聚类</strong>。相似记忆被分组，每组生成代表性摘要（如多次天气对话压缩为 “用户经常询问天气，特别关心降雨”）。<strong>原始详细记忆可存档到二级存储。</strong></p>
+<blockquote>
+<p>将相似语义的句子聚成一类，然后生成简短的<strong>代表性摘要</strong>，放到主记忆库。原始句子放到二级记忆库。</p>
+</blockquote>
+</li>
+<li>
+<p>第三层是<strong>抽象和泛化</strong>——从具体情景记忆中提取一般性规律，转化为语义或程序记忆。例如从多次购物对话中学习到 “偏好性价比高的产品，重视用户评价”。</p>
+<blockquote>
+<p>从大量具体情景记忆里，提炼出通用规律，把<strong>事件级的记忆，升级成用户稳定属性 / 偏好</strong>。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<h3 id="隐私保护">隐私保护</h3>
+<p>在构建用户记忆系统时，核心挑战是让 Agent 既能利用用户信息提供个性化服务，又不让<strong>敏感数据暴露在 LLM 上下文和系统日志中。</strong></p>
+<blockquote>
+<p>这个确实没有想到过欸。</p>
+</blockquote>
+<p><img src="/images/notes/agent-memory/4-7d0682b7333f.webp" alt="插图"></p>
+<p>有时间了看看这个。</p>
+<hr>
+<h2 id="RAG基础">RAG基础</h2>
+<blockquote>
+<p>RAG就很像跨对话的知识库。</p>
+</blockquote>
+<p>构建共享知识库的核心技术是<strong>检索增强生成（Retrieval-Augmented Generation, RAG）</strong>。</p>
+<p>其核心思想是将大型语言模型的思考和生成能力，与外部知识库的广度和时效性相结合。</p>
+<p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">query = <span class="string">&quot;退款流程&quot;</span></span><br><span class="line">results = retriever.search(query, top_k=2)</span><br><span class="line"><span class="comment"># results = [</span></span><br><span class="line"><span class="comment"># &quot;退款政策：订单签收后7天内可申请全额退款，需提供订单号。退款将在3-5个工作日内...&quot;,</span></span><br><span class="line"><span class="comment"># &quot;退款操作步骤：1.进入&#x27;我的订单&#x27; 2.选择需退款的订单 3.点击&#x27;申请退款&#x27;...&quot;</span></span><br><span class="line"><span class="comment"># ]</span></span><br><span class="line">answer = llm.generate(system=<span class="string">&quot;你是客服助手。&quot;</span>, context=results, question=query)</span><br><span class="line"><span class="comment"># → &quot;您可以在签收后7天内申请全额退款。操作步骤：进入&#x27;我的订单&#x27;→选择订单→点击&#x27;申请退款&#x27;...&quot;</span></span><br></pre></td></tr></table></figure></p>
+<p>RAG 的核心流程是：<strong>检索相关片段 → 注入上下文 → LLM 基于上下文生成答案</strong>。</p>
+<p><img src="/images/notes/agent-memory/5-36260fc465d2.webp" alt="插图"></p>
+<hr>
+<h3 id="文档分块">文档分块</h3>
+<p>这是必须的一步<strong>预处理</strong>。把长文档切成适合<strong>独立检索的片段（chunk）。</strong></p>
+<p><strong>原因</strong></p>
+<ul>
+<li>嵌入模型对<strong>输入有限制。</strong>太长了的话，会将很多的信息压缩成一个向量，语义模糊。</li>
+<li>语义模糊的话，会<strong>引入无关的信息</strong>，浪费窗口，稀释注意力。</li>
+</ul>
+<p><strong>固定大小切分</strong>：<strong>按固定的 token 数（如 512）切分</strong>，通常在相邻块之间保留<strong>一定重叠</strong>（如 50-100 token），避免关键句子恰好在边界处被切断。</p>
+<blockquote>
+<p>实现简单、结果可预测，但完全无视文档结构——一个段落、一段代码、一张表格都可能被拦腰截断。</p>
+</blockquote>
+<p><strong>递归/结构感知切分</strong>：按文档的自然边界（章节标题、段落、句子）递归切分——先尝试按大边界切块，仍超长时再降级到更小的边界。</p>
+<blockquote>
+<p>Markdown、HTML 这类有显式结构的文档尤其适合。这是目前生产系统最常用的默认选择。</p>
+</blockquote>
+<p><strong>语义切分</strong>：计算相邻句子的嵌入相似度，在语义“断崖”处（相似度骤降的位置）下刀，使每个块内部主题尽量单一。</p>
+<blockquote>
+<p>切分质量更高，代价是需要额外的嵌入计算。</p>
+<p>这个额外的计算有点太多了吧，每个块都要计算来着的。</p>
+</blockquote>
+<p><strong>块的大小和重叠程度</strong> 是一对需要权衡的参数。需要根据实际的检索效果进行调优。</p>
+<p>但是无论怎么调，只要切块都会导致 <strong>片段与原始上下文的联系断开。</strong></p>
+<hr>
+<h3 id="稠密嵌入">稠密嵌入</h3>
+<p>计算机只能理解数字。</p>
+<p>嵌入将文字转成数字，并且让<strong>语义相近的内容转化出来的数字串也“相近”。</strong> 这些向量所在的数学空间被称为“向量空间”。</p>
+<blockquote>
+<p>这种相近 是使用余弦值来计算<strong>余弦相似度。</strong></p>
+<p>我们关心的是两个向量的<strong>方向</strong>是否一致（语义是否相近），而不是它们的<strong>长度</strong>（文本的长度或频率）。</p>
+</blockquote>
+<p>分为<strong>稠密向量</strong> 和 <strong>稀疏向量。</strong></p>
+<blockquote>
+<p>稠密向量就是所有的维度都有值。稀疏向量 是 大部分维度为零。</p>
+</blockquote>
+<p>在稠密嵌入的早期，以 <code>Word2Vec</code> 为代表的技术通过分析海量文本中词汇的共现关系，<strong>为每个词生成一个固定向量。</strong>并且证明了词向量空间<strong>能以线性可计算的方式编码复杂语义关系。</strong></p>
+<p>但是，在不同语境下，同一个单词会有截然不同的语义。<strong>静态词向量是无法处理的。</strong></p>
+<p><strong>现代嵌入模型</strong>（如 BERT、BGE-M3）能在生成一个词的向量时充分考虑其所在的整个句子甚至段落的上下文。</p>
+<blockquote>
+<p>这肯定是基于 tansformer 模型的，需要关注上下文的信息。</p>
+</blockquote>
+<blockquote>
+<p>在上百万的向量数据库中，找到与查询向量最相近的向量，这个也是一个知识点。</p>
+<p>看看 ANNOY 和 HNSW 。然后 book的实验部分。</p>
+</blockquote>
+<hr>
+<h3 id="稀疏嵌入">稀疏嵌入</h3>
+<p>稀疏嵌入（Sparse Embedding）根植于传统信息检索，核心是精确的关键词匹配。</p>
+<p>它将文档表示为极高维度的向量，绝大多数维度为零，只有与文档中出现的词汇对应的维度具有非零值。</p>
+<p>理论基石是<strong>经典的词袋模型（Bag of Words, BoW）</strong>——它把一段文本看作一个“装满词的袋子”，只关心哪些词出现了、出现了几次，完全忽略词序。</p>
+<blockquote>
+<p>名字来源：想象把句子里所有单词扔进一个袋子里，打乱顺序。袋子只装单词，不记录先后。 <code>I love AI, AI loves me</code> → 袋子里：<code>I, love, AI, AI, loves, me</code>，顺序信息直接丢掉。</p>
+</blockquote>
+<h4 id="TF-DF">TF-DF</h4>
+<p>一个词如果满足两个条件，就对检索更重要：</p>
+<p><strong>在当前文档里出现得多</strong>：说明文档可能真的在讲这个词。<strong>在整个语料库里出现得少</strong>：说明它稀有，区分能力强。</p>
+<p>词频：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>TF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mtext>词 </mtext><mi>t</mi><mtext> 在文档 </mtext><mi>d</mi><mtext> 中出现的次数</mtext></mrow><annotation encoding="application/x-tex">\text{TF}(t,d) = \text{词 } t \text{ 在文档 } d \text{ 中出现的次数}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">TF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord cjk_fallback">词</span><span class="mord"> </span></span><span class="mord mathnormal">t</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">在文档</span><span class="mord"> </span></span><span class="mord mathnormal">d</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">中出现的次数</span></span></span></span></span></span></p>
+<p>逆文档频率：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>IDF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>log</mi><mo>⁡</mo><mfrac><mi>N</mi><mrow><mtext>DF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{IDF}(t) = \log \frac{N}{\text{DF}(t)}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">IDF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2963em;vertical-align:-0.936em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">DF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>TF-IDF：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>TF-IDF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mtext>TF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>×</mo><mtext>IDF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{TF-IDF}(t,d) = \text{TF}(t,d) \times \text{IDF}(t)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">TF-IDF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">TF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">IDF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span></span></p>
+<p>查询 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> 对文档 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 的得分：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>score</mtext><mo stretchy="false">(</mo><mi>q</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>t</mi><mo>∈</mo><mi>q</mi></mrow></munder><mtext>TF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>×</mo><mtext>IDF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{score}(q,d) = \sum_{t \in q} \text{TF}(t,d) \times \text{IDF}(t)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">score</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4361em;vertical-align:-1.3861em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.9em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3861em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">TF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">IDF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span></span></p>
+<p>其中：</p>
+<ul>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>：文档总数</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>DF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{DF}(t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">DF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span>：包含词 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 的文档数</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mi>T</mi><mi>F</mi></mrow><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">text{TF}(t,d)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mord mathnormal">e</span><span class="mord mathnormal">x</span><span class="mord mathnormal">t</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span>​：词 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 在文档 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 中的词频</li>
+</ul>
+<blockquote>
+<p>但是，TF 会线性增长没有饱和，并且没有校正文档长度。</p>
+<p>所以<strong>朴素 TF-IDF 容易偏向长文档，也容易高估重复词。</strong></p>
+</blockquote>
+<h4 id="BM25-公式">BM25 公式</h4>
+<p>BM25 的 IDF（常见平滑写法）：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mtext>IDF</mtext><mtext>BM25</mtext></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ln</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>N</mi><mo>−</mo><mtext>DF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mn>0.5</mn></mrow><mrow><mtext>DF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mn>0.5</mn></mrow></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{IDF}_{\text{BM25}}(t) =
+\ln\left(1 + \frac{N - \text{DF}(t) + 0.5}{\text{DF}(t) + 0.5}\right)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord text"><span class="mord">IDF</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">BM25</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">DF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.5</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">DF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.5</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></p>
+<p>另一种常见写法：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mtext>IDF</mtext><mtext>BM25</mtext></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ln</mi><mo>⁡</mo><mfrac><mrow><mi>N</mi><mo>−</mo><mtext>DF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mn>0.5</mn></mrow><mrow><mtext>DF</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mn>0.5</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{IDF}_{\text{BM25}}(t) =
+\ln\frac{N - \text{DF}(t) + 0.5}{\text{DF}(t) + 0.5}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord text"><span class="mord">IDF</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">BM25</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">DF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.5</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">DF</span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.5</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>查询 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> 对文档 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 的 BM25 得分：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>score</mtext><mo stretchy="false">(</mo><mi>D</mi><mo separator="true">,</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>∈</mo><mi>q</mi></mrow></munder><msub><mtext>IDF</mtext><mtext>BM25</mtext></msub><mo stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">)</mo><mo>⋅</mo><mo stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>k</mi><mn>1</mn></msub><mrow><mo fence="true">(</mo><mn>1</mn><mo>−</mo><mi>b</mi><mo>+</mo><mi>b</mi><mo>⋅</mo><mfrac><mrow><mi mathvariant="normal">∣</mi><mi>D</mi><mi mathvariant="normal">∣</mi></mrow><mtext>avgdl</mtext></mfrac><mo fence="true">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{score}(D,q) =
+\sum_{q_i \in q}
+\text{IDF}_{\text{BM25}}(q_i)
+\cdot
+\frac{f(q_i,D) \cdot (k_1 + 1)}
+{f(q_i,D) + k_1 \left(1 - b + b \cdot \frac{|D|}{\text{avgdl}}\right)}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">score</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4361em;vertical-align:-1.3861em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.9em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3861em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord text"><span class="mord">IDF</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">BM25</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:3.117em;vertical-align:-1.69em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.11em;"><span class="pstrut" style="height:3.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">avgdl</span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∣</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">D</span><span class="mord mtight">∣</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span></span></span><span style="top:-3.38em;"><span class="pstrut" style="height:3.15em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.827em;"><span class="pstrut" style="height:3.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.69em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>也可以把分母里的长度归一化部分记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span>：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>K</mi><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><mrow><mo fence="true">(</mo><mn>1</mn><mo>−</mo><mi>b</mi><mo>+</mo><mi>b</mi><mo>⋅</mo><mfrac><mrow><mi mathvariant="normal">∣</mi><mi>D</mi><mi mathvariant="normal">∣</mi></mrow><mtext>avgdl</mtext></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">K = k_1 \left(1 - b + b \cdot \frac{|D|}{\text{avgdl}}\right)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">avgdl</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord">∣</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>score</mtext><mo stretchy="false">(</mo><mi>D</mi><mo separator="true">,</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>∈</mo><mi>q</mi></mrow></munder><msub><mtext>IDF</mtext><mtext>BM25</mtext></msub><mo stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">)</mo><mo>⋅</mo><mo stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">)</mo><mo>+</mo><mi>K</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{score}(D,q) =
+\sum_{q_i \in q}
+\text{IDF}_{\text{BM25}}(q_i)
+\cdot
+\frac{f(q_i,D) \cdot (k_1 + 1)}
+{f(q_i,D) + K}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">score</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4361em;vertical-align:-1.3861em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.9em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3861em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord text"><span class="mord">IDF</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">BM25</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>其中：</p>
+<ul>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(q_i,D)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span></span></span></span>：查询词 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">q_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 在文档 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 中的词频</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>D</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|D|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord">∣</span></span></span></span>：文档 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 的长度</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>avgdl</mtext></mrow><annotation encoding="application/x-tex">\text{avgdl}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">avgdl</span></span></span></span></span>：语料库平均文档长度</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">k_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>：控制词频饱和速度，常用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.2</mn><mo>∼</mo><mn>2.0</mn></mrow><annotation encoding="application/x-tex">1.2 \sim 2.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.0</span></span></span></span></li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>：控制长度归一化强度，常用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.75</mn></mrow><annotation encoding="application/x-tex">0.75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.75</span></span></span></span>，范围 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>∼</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 \sim 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></li>
+</ul>
+<p>BM25 通过<strong>词频饱和</strong>（词频线性增长）以及<strong>长度归一化</strong>（偏爱长文章）解决了朴素的TF-DF的最突出的两个问题。</p>
+<p>稀疏检索的优缺点：它<strong>凭借精确的关键词匹配，在技术代码、人名等查询上表现极佳</strong>，却读不懂同义表达（查一个词，只能匹配到字面相同的文档）。</p>
+<blockquote>
+<p>项目中有手写BM25 展现具体怎么算的实验项目。</p>
+</blockquote>
+<hr>
+<h3 id="混合检索">混合检索</h3>
+<p>混合检索就是将<strong>稠密嵌入</strong>和<strong>稀疏嵌入</strong>混合在一起。</p>
+<ul>
+<li>
+<p><strong>并行检索</strong>：分成进行检索。形成两个候选池。<strong>（稀疏Top100， 稠密Top100）</strong></p>
+</li>
+<li>
+<p><strong>结果融合</strong>：<strong>RRF</strong>，将两个候选池融合在一起。形成一个<strong>排序池</strong>。</p>
+<blockquote>
+<p><strong>倒数排名融合</strong>（Reciprocal Rank Fusion, RRF），完全抛开原始得分、只看排名，每个文档的综合得分是它在各路结果中排名的平滑倒数之和，即得分 = Σ 1/(k + rank)，其中 k 是平滑常数（常取 60），用于压低排名最靠前几个位置之间的得分差距。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>神经重排序</strong>： 会将<strong>查询 与 排序池中的 文档拼在一起 送入模型中</strong>，产生最终排序分数。</p>
+<blockquote>
+<p>排序器采用的正是“<strong>跨编码器（Cross-Encoder）</strong>”架构，与检索阶段的“双编码器（Bi-Encoder）”形成鲜明对比。</p>
+<p><strong>双编码器</strong>为查询和文档独立生成向量，通过向量运算计算相似度，速度极快，但无法捕捉深层的匹配关系，适合从海量数据中做初步筛选。</p>
+<p><strong>跨编码器</strong>则把查询和候选文档<strong>拼接成一段完整的文字</strong>送入模型，让模型逐词比对、输出一个综合的相关性得分，慢得多，但判断更准确。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<p>检索质量的<strong>三个核心指标</strong></p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>直觉解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>recall@k</strong>（召回率@k）</td>
+<td>包含正确答案的文档出现在前 k 个检索结果中的查询比例——回答“该找的找到了吗”，是最贴近 RAG 需求的指标：只要相关文档进入上下文，LLM 就有机会利用它</td>
+</tr>
+<tr>
+<td><strong>MRR</strong>（Mean Reciprocal Rank，平均倒数排名）</td>
+<td>每个查询取第一个相关文档排名的倒数，再对所有查询取平均——回答“找到得够不够靠前”：排第 1 得 1 分，排第 10 只得 0.1 分</td>
+</tr>
+<tr>
+<td><strong>nDCG</strong>（normalized Discounted Cumulative Gain，归一化折损累积增益）</td>
+<td>综合考虑所有相关文档的排名与相关程度，排名越靠后的相关文档得分折扣越大——回答“整个排序列表的质量如何”</td>
+</tr>
+</tbody>
+</table>
+<p>工业界的报告中还常见“检索失败率”的说法。例如<strong>检索失败率</strong>指正确信息未出现在 top-20 检索结果中的查询比例。</p>
+<hr>
+<h2 id="知识组织检索">知识组织检索</h2>
+<p>把文档切成互不关联的扁平文本块，会丢掉<strong>知识固有的内在层次和跨文档关联；</strong></p>
+<p><strong>把原始案例或文档不加处理地直接放进知识库是远远不够的</strong>。还需要特定的知识组织方式。</p>
+<h3 id="结构化索引">结构化索引</h3>
+<p>结构化索引的思路是：<strong>索引之前先用 LLM 把知识整理一遍——归纳、抽象、建立关联。</strong></p>
+<p>主要有两种 <strong>树状层次（RAPTOR）</strong>和<strong>实体关系图（GraphRAG</strong>，Graph-based RAG，基于知识图谱的检索增强生成）。</p>
+<h4 id="树状层次">树状层次</h4>
+<p><img src="/images/notes/agent-memory/6-dee35504a4e3.webp" alt="插图"></p>
+<p><strong>RAPTOR</strong>（Recursive Abstractive Processing for Tree-Organized Retrieval）采用自下而上的递归抽象方式。</p>
+<blockquote>
+<p>它首先将长文档切分为小的文本块作为“叶子节点”，然后通过<strong>聚类算法将语义相近的叶子节点分组</strong>——聚类类似于把图书馆的书按主题自动分堆：算法计算每本书（每个文本块）之间的相似度，把最相似的归为一类，每一类就代表一个主题。</p>
+</blockquote>
+<p>这个适合 “<strong>从概念逐步钻进细节</strong>” 的查询。</p>
+<h4 id="实体关系图">实体关系图</h4>
+<p><img src="/images/notes/agent-memory/7-b88215d63b48.webp" alt="插图"></p>
+<p>将文档知识建模为由<strong>实体（Entities）和关系（Relationships）构成的知识图谱。</strong>知识图谱通过实体-关系-实体三元组（Triple）构建信息网络。三元组用“主语-关系-宾语”的形式表达一条知识</p>
+<blockquote>
+<p>这需要LLM进行<strong>额外的提取。</strong>但是，提取的时候会导致<strong>语义降级。</strong></p>
+</blockquote>
+<p>GraphRAG 具有 <strong>多跳关系推理</strong> 和 <strong>实体消歧</strong>的优势。</p>
+<blockquote>
+<p>在知识图谱中，消歧成为图结构的原生能力：<strong>（张医生-A, 科室, 牙科）与（张医生-B, 科室, 心脏科）</strong>是图中的不同节点，通过各自的关系边连接到不同的人和机构，消歧过程无需额外推理。</p>
+<p>同名的节点会有不同的关系，这样天然地进行区分。</p>
+</blockquote>
+<p>并不是，所有的知识库都需要结构化索引的。</p>
+<p>一个简单的判断标准：如果你的查询主要是“找到包含某信息的文档片段”（如“退款政策是什么”），混合检索就够了；如果查询经常需要<strong>跨文档综合</strong>（如“CPU 的 SSE 指令集和 AVX 指令集在架构上有什么区别”）或<strong>多层次导航</strong>（如“从整体架构到具体指令的逐步深入”），结构化索引才值得投入。</p>
+<hr>
+<h3 id="文件系统范式">文件系统范式</h3>
+<p>字节跳动火山引擎开源的 <a target="_blank" rel="noopener" href="https://github.com/volcengine/OpenViking">OpenViking</a> 将所有上下文——<strong>记忆、资源、技能</strong>——映射为虚拟文件系统中的目录和文件，每个条目拥有<strong>唯一 URI</strong>：</p>
+<p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">viking://</span><br><span class="line">├── resources/          # 外部知识：文档、代码库、网页</span><br><span class="line">├── user/memories/      # 用户记忆：偏好、习惯</span><br><span class="line">└── agent/              # Agent 自身：技能、经验</span><br><span class="line">    ├── skills/</span><br><span class="line">    └── memories/</span><br></pre></td></tr></table></figure></p>
+<p>总共有三层级的设置。<strong>L0/L1/L2</strong>三层上下文按需加载.</p>
+<p>L0 是摘要， L1 是概述， L2才是正文。</p>
+<p>这种与<strong>Skill的渐进式披露（progressive disclosure）</strong>如出一辙——都是先让 Agent 只看到轻量的元信息，确有需要时再逐层拉取完整内容</p>
+<hr>
+<h4 id="MD文本记忆">MD文本记忆</h4>
+<p>选择使用<strong>纯文本来存储记忆。</strong></p>
+<p>纯文本意味着用户可直接<strong>阅读、编辑和修正</strong> Agent 的知识；可通过 <strong>Git 版本控制和回滚</strong>；</p>
+<p>更重要的是，Agent 拥有 <code>write_file</code> 能力后可在工作分支上<strong>自主记录和组织知识</strong>，再通过后文的审核流程合入主库。</p>
+<p>会话结束时，系统可以提议把用户偏好更新写入 <code>user/memories/</code>，把操作记录写入 <code>agent/memories/</code>。</p>
+<blockquote>
+<p>这个可以结合着文件系统范式来进行使用欸。</p>
+</blockquote>
+<p>如果只是把知识拆成一堆各自独立的文本文件平铺在目录里、彼此之间没有任何交叉引用，那么除了逐个全文扫描或向量检索之外，Agent 几乎无从在相关条目间导航；</p>
+<p>正确的做法是把知识库组织得像 <strong>Wikipedia</strong>：每个条目在<strong>提及其他条目时都以链接指向它</strong>，再辅以入口页与索引页，让 Agent 能顺着链接从一个概念走到相关概念——这相当于<strong>用轻量的文件链接，实现了 GraphRAG 实体关系图谱的一部分导航能力。</strong></p>
+<hr>
+<h4 id="知识空间更新">知识空间更新</h4>
+<p>一个完整的知识空间一般都是包括了两条路径，<strong>事件触发的增量更新</strong>，以及<strong>周期触发的全量整理</strong>。</p>
+<hr>
+<h5 id="增量更新"><strong>增量更新</strong></h5>
+<p>使用 <strong>提议者—审核者</strong>模式，把知识更新做成一个有外部证据的迭代闭环。</p>
+<ul>
+<li>
+<p>Proposer Agent：<strong>提交 PR</strong></p>
+<p>它从原始证据里发现新事实、冲突或过期内容，然后在工作分支上提出一个<strong>尽可能小而完整</strong>的 diff。</p>
+<p>先检索相关已有知识；再<strong>增、删、改</strong>对应条目；同步维护<strong>链接、索引、时间元数据和证据</strong>引用。</p>
+<blockquote>
+<p>提出的每次更新必须有<strong>原文证据支持</strong>。</p>
+</blockquote>
+</li>
+<li>
+<p>Reviewer Agent：<strong>独立审核</strong></p>
+<p>根据 PR的信息，然后按照规矩进行一些审核。然后给出审核意见给 提交agent。<strong>两者进行迭代。</strong></p>
+</li>
+</ul>
+<blockquote>
+<p>这里的提交和审核必须是agent，因为这两项工作涉及到了 <strong>大量的文件读取任务。</strong></p>
+<p>这两个agent需要能够查询完整的知识库和原始的证据库。</p>
+</blockquote>
+<p>同时，这种服务流水线是三层：<br>
+<strong>原始证据层</strong>保存只增不改的对话、轨迹和原始文档；<br>
+<strong>知识层</strong>保存经过提炼、可持续修订的 Markdown 或代码；<br>
+<strong>服务层</strong>保存从特定已合入版本生成的检索索引。</p>
+<hr>
+<h5 id="用户记忆和知识库的定期整理">用户记忆和知识库的定期整理</h5>
+<p>增量更新的优点是及时，但它每次只看到一个局部。</p>
+<p>长期运行后，多次局部正确的修改仍可能累积出全局问题：<strong>同一事实散落在多个文件中，新旧说法同时存在，摘要逐渐偏离原始证据，目录结构也不再适合当前的知识规模。</strong></p>
+<blockquote>
+<p>tekina 就是缺少这个。</p>
+</blockquote>
+<p>三项核心工作。</p>
+<ul>
+<li><strong>去重，去旧和合并。</strong>全量扫描当前知识，识别语义重复、已被取代、过度碎片化或只有表述差异的条目，将其删除、归并或重写。</li>
+<li><strong>回到原始数据审查</strong>。 所有的修改必须有原始数据作为证据来进行修改。</li>
+<li><strong>冲突解决与场景限定（qualification）。</strong>一般有冲突的记忆有可能是在不同场景下的记忆。如果两者都有效，就不是删除其中一条，而是把<strong>各自的适用场景明确写入知识；</strong></li>
+</ul>
+<hr>
+<h2 id="智能体RAG">智能体RAG</h2>
+<p>传统的 RAG 流程通常是一个<strong>简单直接的单向数据流</strong>：用户的查询直接用于检索，检索结果直接注入模型上下文，模型直接生成最终答案。</p>
+<blockquote>
+<p>这种检索下限高，但是上限太低了。</p>
+</blockquote>
+<p>智能的RAG 是 Agent的一个工具。Agent <strong>按需来调用工具获得信息。</strong>先 <strong>思考</strong> 分析核心需求，然后进行<strong>行动</strong> 调用工具 获得信息，<strong>观察</strong>是否拿到足够信息，生成答案。</p>
+<p><img src="/images/notes/agent-memory/8-fbd20665103e.webp" alt="插图"></p>
+<p>其实就是将RAG当成一个工具交给了agent，这个agent 按照自己的需求进行调取工具获得信息。这样就有能够将<strong>搜索和思考有机融合</strong>，能在海量非结构化知识中<strong>自主探索</strong>，通过<strong>多轮迭代逼近答案</strong>；</p>
+<blockquote>
+<p>这种耗费Token，但是效果一般会很好，会不会引入幻觉呢？</p>
+</blockquote>
+<p><img src="/images/notes/agent-memory/9-c78b64172461.webp" alt="插图"></p>
+<p>智能体化 RAG 的价值<strong>在于其 “解决问题” 而非 “回答问题” 的能力。</strong>它通过牺牲一定的响应速度，换来了对复杂问题更强的鲁棒性和更高的回答质量。</p>
+<p>Agent 能够进行分解问题，然后进行分别检索，最后综合所有检索结果进行回答。在简单问题上，AgentRAG与流程RAG的回答效果差不多。</p>
+<hr>
+<h2 id="上下文感知检索">上下文感知检索</h2>
+<p>传统文档<strong>分块方法</strong>本身存在的根本性缺陷，仍然是<strong>限制 RAG 系统性能的瓶颈。</strong>标准分块方法无论是固定大小切分还是递归切分，都<strong>不可避免地将紧密关联的上下文分离。</strong></p>
+<p><img src="/images/notes/agent-memory/10-75a369185d06.webp" alt="插图"></p>
+<p>解决办法：就是<strong>根据文档中的上下文 为这个 块 写一个前缀</strong>，然后将前缀与原始文本块<strong>拼接后再索引。</strong></p>
+<blockquote>
+<p>例如系统可能生成前缀：“[本段内容节选自 ACME 公司 2025 年 Q2 财务报告的‘关键业绩指标’章节]”。通过这种方式，原本模糊不清的文本块被重新“锚定”在了其原始的语义环境中。</p>
+</blockquote>
+<p>这种方法的巧妙之处在于<strong>同时增强了稀疏检索和稠密检索两种模式。</strong>对于 BM25 这样的稀疏检索，上下文前缀增加了丰富的、可精确匹配的关键词（“ACME”、“2025 年第二季度”）。对于向量嵌入这样的稠密检索，前缀注入了关键语义背景，使生成的向量表示能更精确地反映文本块的真实含义。</p>
+<hr>
+<h2 id="信息检索到知识发现">信息检索到知识发现</h2>
+<p>到目前为止，我们讨论的 RAG 技术都基于一个前提：知识以非结构化或半结构化的文档形式存在。然而<strong>在许多专业领域，知识更多以隐性、分散的形式蕴含在海量结构化案例数据中。</strong></p>
+<p>这里一般都是分成了两个步骤来构建这个。</p>
+<ul>
+<li>
+<p><strong>知识提取与结构化</strong>。利用 LLM 强大的理解和归纳能力，将每个案例的非结构化描述（如案情陈述）转换为包含所有关键判决因素的标准化 JSON 对象。<strong>核心挑战在于定义一个既全面又一致的数据模式（Schema）。</strong></p>
+<blockquote>
+<p>这里是使用LLM对所有的 数据知识进行分析，然后综合结果得到一个能够 全面描述数据的 特征 或 数据模式。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>因子分析与重要性建模。</strong> 在获得大规模结构化数据后，运用数据分析技术发现模式、提炼规律，识别出哪些因素对最终结果具有最显著影响并量化其权重，构建“<strong>判决因子重要性层次模型</strong>”</p>
+<blockquote>
+<p>获得数据模式之后，将相关特征翻译成向量（one-hot）编码，然后对向量进行聚类，将相似的案件聚拢在一起。</p>
+</blockquote>
+</li>
+</ul>
+<p>当用户描述案情时，Agent 利用该模型<strong>智能地、按重要性顺序向用户提出引导性问题补全所有关键判决因素。</strong>信息收集完毕后，Agent 在知识库中<strong>检索最相似的案件原型</strong>，基于该原型的统计数据（如典型刑期范围）提供<strong>数据驱动的、有充分判例支持的分析和解释。</strong></p>
+<blockquote>
+<p>就是对于案件进行分析，提取共有的特征，然后通过向量编码进行 共有的特征的案件聚合在一起，成为一个类别。这些类比具有共有的特征。</p>
+<p>agent在询问的时候，则会分析 案情的特征，根据特征进行检索，最后得到相似的数据库有的特征，然后根据案例进行有数据驱动的对话。</p>
+</blockquote>
+<p>这个可以具体看看实验 3-12，怎么构建的。</p>
+<hr>
+<h2 id="多模态">多模态</h2>
+<p>这里主要有三种方式。</p>
+<ul>
+<li>使用文本描述多模态，通过检索文本来检索多模态。</li>
+<li>通过将多模态转为嵌入向量，然后将向量嵌入到上下文中，通过注意力机制可以看见多模态。</li>
+<li>将多模态信息训练存入到 Lora 模型中。</li>
+</ul>
+<hr>
+<p><strong>冲突要版本化，检索要质量化，多模态要结构化，知识系统要可学习化，领域库要作为证据与权限层，结构化索引按查询类型选择，自动规则发现需人机协同，用户记忆库必须有独立评审、完整证据和严格权限。</strong></p>
+<h2 id=""></h2>
+</div>
+    <footer><strong>同类笔记</strong>
+      <a href="/notes/super-agent/">Super-Agent 架构</a><a href="/notes/agent-evaluation/">Agent 评测</a><a href="/notes/agent-interaction/">Agent 交互空间拓展</a>
+    </footer>
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
+    <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从智能体的一轮决策出发，拆解模型如何观察环境、选择动作并接收反馈，讨论观察空间和动作空间的设计如何影响任务执行。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://uphome.github.io/notes/agent-architecture/">
+  <meta name="keywords" content="Agent 与 RAG">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="uphome · 学习笔记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Agent 架构设计：智能体循环、观察空间与动作空间">
+  <meta property="og:description" content="从智能体的一轮决策出发，拆解模型如何观察环境、选择动作并接收反馈，讨论观察空间和动作空间的设计如何影响任务执行。">
+  <meta property="og:url" content="https://uphome.github.io/notes/agent-architecture/">
+  
+    <meta property="article:published_time" content="2026-08-06T13:33:30.000Z">
+    <meta property="article:section" content="Agent 与 RAG">
+    
+    
+  
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Agent 架构设计：智能体循环、观察空间与动作空间">
+  <meta name="twitter:description" content="从智能体的一轮决策出发，拆解模型如何观察环境、选择动作并接收反馈，讨论观察空间和动作空间的设计如何影响任务执行。">
+  <title>Agent 架构设计：智能体循环、观察空间与动作空间</title>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agent 架构设计：智能体循环、观察空间与动作空间","description":"从智能体的一轮决策出发，拆解模型如何观察环境、选择动作并接收反馈，讨论观察空间和动作空间的设计如何影响任务执行。","datePublished":"2026-08-06T13:33:30.000Z","inLanguage":"zh-CN","url":"https://uphome.github.io/notes/agent-architecture/","mainEntityOfPage":{"@type":"WebPage","@id":"https://uphome.github.io/notes/agent-architecture/"},"author":{"@type":"Person","name":"uphome","url":"https://github.com/uphome"},"publisher":{"@type":"Person","name":"uphome"},"articleSection":["Agent 与 RAG"],"keywords":"Agent 与 RAG"}</script>
+  
+  <script src="/js/reading-mode.js"></script>
+  <link rel="stylesheet" href="/css/site.css?v=journal1">
+  
+  
+    <link rel="stylesheet" href="/css/github-markdown.css">
+  
+  <link rel="stylesheet" href="/css/journal.css">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <script defer src="/js/journal.js"></script>
+  <link rel="stylesheet" href="/css/stats.css">
+  <script defer src="/js/stats.js?v=2"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="post-page">
+  <a class="skip" href="#main-content">跳到正文</a>
+  <header class="site-header shell">
+    <a class="brand" href="/">uphome<span>.</span></a>
+    <div class="header-actions">
+      <nav aria-label="主导航">
+        <a href="/#notes">笔记</a>
+        <a href="/categories/">分类</a>
+        <a href="/stats/">统计</a>
+        <a href="/search/" title="Ctrl + K">搜索</a>
+      </nav>
+      <div class="reading-mode" role="group" aria-label="阅读模式" hidden>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main-content">
+<div id="progress"></div>
+<div class="reader">
+  <aside class="library rail" aria-label="知识分类">
+    <strong>知识分类</strong>
+    
+      <details >
+        <summary>持续学习 <small>1</small></summary>
+        
+          <a href="/notes/clora/" >CLoRA 与持续学习</a>
+        
+      </details>
+    
+      <details >
+        <summary>构建工具 <small>1</small></summary>
+        
+          <a href="/notes/cmake/" >CMake学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型架构 <small>6</small></summary>
+        
+          <a href="/notes/moe/" >MoE（混合专家）</a>
+        
+          <a href="/notes/mhc/" >mHC</a>
+        
+          <a href="/notes/deepseek-sparse-attention/" >DeepSeek Sparse Attention（DSA）</a>
+        
+          <a href="/notes/mla/" >MLA（多头潜在注意力机制）</a>
+        
+          <a href="/notes/modern-llm-architecture/" >现代 LLM 架构</a>
+        
+          <a href="/notes/attention-is-all-you-need/" >Attention Is All You Need</a>
+        
+      </details>
+    
+      <details >
+        <summary>模型训练 <small>2</small></summary>
+        
+          <a href="/notes/minimind/" >MiniMind 学习记录</a>
+        
+          <a href="/notes/lora/" >LoRA</a>
+        
+      </details>
+    
+      <details >
+        <summary>三维视觉 <small>3</small></summary>
+        
+          <a href="/notes/d-nerf/" >D-NeRF 动态神经辐射场</a>
+        
+          <a href="/notes/3d-gaussian-splatting/" >3D Gaussian Splatting（3DGS）</a>
+        
+          <a href="/notes/nerf/" >NeRF 神经辐射场</a>
+        
+      </details>
+    
+      <details >
+        <summary>医学影像 <small>1</small></summary>
+        
+          <a href="/notes/echojepa/" >EchoJEPA 心脏超声基础模型</a>
+        
+      </details>
+    
+      <details open>
+        <summary>Agent 与 RAG <small>14</small></summary>
+        
+          <a href="/notes/super-agent/" >Super-Agent 架构</a>
+        
+          <a href="/notes/agent-evaluation/" >Agent 评测</a>
+        
+          <a href="/notes/agent-interaction/" >Agent 交互空间拓展</a>
+        
+          <a href="/notes/coding-agent/" >Coding Agent 与通用 Agent</a>
+        
+          <a href="/notes/agent-context/" >Agent 上下文工程</a>
+        
+          <a href="/notes/agent-memory/" >Agent 记忆系统</a>
+        
+          <a href="/notes/mcp-server/" >MCP 服务端与客户端实战</a>
+        
+          <a href="/notes/agent-architecture/" aria-current="page">Agent 架构设计</a>
+        
+          <a href="/notes/agent-tools/" >Agent 工具设计</a>
+        
+          <a href="/notes/agent-skills/" >Agent Skills</a>
+        
+          <a href="/notes/hello-langchain-graph/" >Hello LangChain / LangGraph</a>
+        
+          <a href="/notes/neo4j/" >Neo4j 简单应用</a>
+        
+          <a href="/notes/hello-rag/" >Hello RAG</a>
+        
+          <a href="/notes/hello-agents/" >Hello-Agents 学习笔记</a>
+        
+      </details>
+    
+      <details >
+        <summary>C++ 与网络编程 <small>1</small></summary>
+        
+          <a href="/notes/asio-network-programming/" >C++ ASIO 网络编程</a>
+        
+      </details>
+    
+      <details >
+        <summary>CUDA 与 GPU 编程 <small>2</small></summary>
+        
+          <a href="/notes/leetcuda/" >LeetCUDA 算子优化</a>
+        
+          <a href="/notes/cuda-basics/" >CUDA 入门</a>
+        
+      </details>
+    
+  </aside>
+  <article class="post">
+    <div class="tools"><a class="back" href="/#notes">← 笔记索引</a>
+      <button id="focus" hidden aria-pressed="false">专注阅读</button></div>
+    <header class="post-header">
+      <div class="post-meta"><time datetime="2026-08-06">2026-08-06</time>
+        Agent 与 RAG
+        
+      </div>
+      <h1>Agent 架构设计</h1>
+      
+      <div class="note-info">1,306 字 · 阅读约 5 分钟<span hidden> · 浏览 <span id="busuanzi_value_page_pv"></span></span></div>
+      <p>从智能体的一轮决策出发，拆解模型如何观察环境、选择动作并接收反馈，讨论观察空间和动作空间的设计如何影响任务执行。</p>
+    </header>
+    <details class="inline-nav" hidden><summary>本文目录</summary></details>
+    <div class="markdown-body"><blockquote>
+<p>这是在做tekina的过程中的时候，发现自己对于架构级别方面的知识缺乏。</p>
+<p>但是这个区别并不是 React 之类的范式。而是系统级的架构。</p>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1SgMz67ESb?buvid=XYCB82FC6756CF39EB6170C51BE8BD54AC978&amp;from_spmid=main.my-history.0.0&amp;is_story_h5=false&amp;mid=GkODyRiQOfe1MKYAhWmFFQ%3D%3D&amp;plat_id=116&amp;share_from=ugc&amp;share_medium=android&amp;share_plat=android&amp;share_session_id=b1007e37-b87a-4711-b7e4-b961709a9fdd&amp;share_source=WEIXIN&amp;share_tag=s_i&amp;spmid=united.player-video-detail.0.0&amp;timestamp=1785928555&amp;unique_k=4nBJlY0&amp;up_id=442551959&amp;vd_source=d12ac00d397dc0290b6207226dc53f01">agent开发对应的系统设计知识_哔哩哔哩_bilibili</a></p>
+<p><a target="_blank" rel="noopener" href="https://github.com/bojieli/ai-agent-book/blob/main/book/chapter1.md">ai-agent-book/book/chapter1.md at main · bojieli/ai-agent-book</a></p>
+</blockquote>
+<h3 id="零碎点">零碎点</h3>
+<ul>
+<li>
+<p>agent系统设计 分成4步走。</p>
+<ol>
+<li>
+<p>使用场景，约束和假设。</p>
+<p>比如，这个agent需要处理哪些任务，然后上下文的预算是多少，用户等待是否敏感，那些工具必须要用到的，那些是可选的。</p>
+</li>
+<li>
+<p>高层设计。</p>
+<p>这点的话，涉及到了系统的组件。那些组件可以复用的。哪些东西必须单独抽象管理。</p>
+</li>
+<li>
+<p>核心组件细节。</p>
+<p>那些部件的核心实现细节。</p>
+</li>
+<li>
+<p>系统瓶颈。</p>
+<p>模型太慢了，工具太慢了，串行太长了。一次模型调用的时间是内存读取的时间的好多好多倍。</p>
+</li>
+</ol>
+</li>
+<li>
+<p>单发模式下，上下文过长。</p>
+<p>单发模式的上下文太长，在进行并发模式的时候会增加系统负载。</p>
+</li>
+<li>
+<p>简单的agent会话不需要太长了。简单的对话，记忆上下文不需要太长。</p>
+</li>
+<li>
+<p>在进行LLM组件开发的时候，可以设定主副模型。</p>
+</li>
+<li>
+<p>进行模型路由的时候，应该是有小模型，或者简单的规则判断。而不是 使用大模型来判断大模型。</p>
+<blockquote>
+<p>否则省的一点钱就又被花光了。</p>
+</blockquote>
+</li>
+<li>
+<p>agent的状态不能存储在 进程的内存中。<strong>状态外置。</strong></p>
+<blockquote>
+<p>否则会出现，跟agent聊了半个小时，突然中断，程序再启动就会忘了半个小时聊了什么的情况。</p>
+</blockquote>
+</li>
+<li>
+<p>向量库索引可以存储元数据。</p>
+<blockquote>
+<p>向量库中不能只存单独的向量，还需要加上元数据。比如日期时间。</p>
+<p>这样不仅可以增加时间过滤，用户过滤的功能，还能节省时间。</p>
+</blockquote>
+</li>
+<li>
+<p>agent也应该具有缓存。这里一般都是说的是 提示词前缀缓存。</p>
+</li>
+<li>
+<p>异步队列。</p>
+</li>
+</ul>
+<blockquote>
+<p>分成了消息队列以及任务队列，这个在长任务agent中很适用的。</p>
+</blockquote>
+<ul>
+<li>重复逻辑</li>
+</ul>
+<blockquote>
+<p>当请求错误了之后，应该加上指数退避以及时间抖动的模块。防止马上重复给服务端过高的压力。<br>
+同时，在服务端，如果发现请求无法处理之后，立马跟上游说无法处理。防止请求堆积？</p>
+</blockquote>
+<ul>
+<li>幂等性</li>
+</ul>
+<blockquote>
+<p>任务的调用必须存在幂等性。即重复的调用结果必须一样的。否则会出现重复下单重复发货的情况。<br>
+解决办法也是每次请求都带一个独一无二的ID。服务端看见这个ID，就返回上次一样的请求。</p>
+</blockquote>
+<ul>
+<li>agent工具返回报错格式</li>
+</ul>
+<blockquote>
+<p>返回需要带上时间戳以及详细的报错信息，这样大模型能够根据报错进行调整。</p>
+</blockquote>
+<ul>
+<li>agent 沙箱</li>
+</ul>
+<blockquote>
+<p>agent 的工具应该都要运行在沙箱中。</p>
+</blockquote>
+<hr>
+<h3 id="Agent循环">Agent循环</h3>
+<p><img src="/images/notes/agent-architecture/1-aecf791b2637.webp" alt="插图"></p>
+<p>主要有<strong>两个循环。</strong></p>
+<ul>
+<li>
+<p>外部环境与Agetn的交互。</p>
+</li>
+<li>
+<p>Agent内部的 <strong>Model–Harness 结构</strong>。</p>
+<p>Model 是来决定策略的，Harness 是 Agent 边界内<strong>环绕模型的运行与治理层</strong>，负责构造上下文、暴露工具接口、维护循环和状态，并实施权限、验证与纠正。</p>
+</li>
+</ul>
+<hr>
+<h3 id="观察空间和动作空间">观察空间和动作空间</h3>
+<p>观察通道与动作接口共同构成了 Agent 与外部环境之间的边界。</p>
+<p><strong>观察通道</strong>：就是相当于LLM能够观察的外部信息的大小。一切没有进入上下文的信息全部都不存在。</p>
+<p><strong>动作空间</strong>：相当于被允许的动作接口，模型能够调用这些就可以的。</p>
+<blockquote>
+<p>在模型能力不可变的时候，拓展上下文和丰富工具可以显著提升Agent能力。</p>
+</blockquote>
+<p><strong>产品能力的演进往往就是观察空间和动作空间的演进</strong>。</p>
+<hr>
+<h3 id="模型即Agent">模型即Agent</h3>
+<p>先进模型通过后训练（特别是强化学习）将工具调用能力内化为原生能力：何时调用工具、调哪个、传什么参数，都由模型自己决定，无需人工编排。</p>
+<p>这些都是之前的Hareness的功能。但是都被<strong>LLM 给内化了。</strong></p>
+<blockquote>
+<p>之前 fable5 出来的时候，就有人说，其将很多工作流给内化了。</p>
+</blockquote>
+<p>毋庸置疑的是，随着模型发展，LLM会逐步蚕食Hareness的功能，以拓展自己的功能边界。</p>
+<p>但是 模型的自主边界越大，造成的影响就会越大，那么<strong>Harness的决策约束会更加重要的。</strong>所以，模型越发展，Harness越有存在的必要，<strong>模型还做不稳的，Harness 先补上；模型每内化一层，Harness 就卸下一层，转而兜底新的能力前沿。</strong></p>
+<blockquote>
+<p>LLM的能力总是有边界的。</p>
+<p>模型是那匹强大但不可预测的马，Harness 则是把<strong>它的能力引导成可靠任务执行的工程外壳。</strong>在 Agent 中，Harness 包括上下文管理、工具接口、安全约束、验证与纠正等基础设施</p>
+</blockquote>
+<hr>
+</div>
+    <footer><strong>同类笔记</strong>
+      <a href="/notes/super-agent/">Super-Agent 架构</a><a href="/notes/agent-evaluation/">Agent 评测</a><a href="/notes/agent-interaction/">Agent 交互空间拓展</a>
+    </footer>
+  </article>
+  <aside class="outline rail"><strong>本文目录</strong><nav aria-label="本文目录"></nav><a href="#main-content">↑ 回到开头</a></aside>
+</div>
+<dialog id="viewer" aria-label="查看大图"><img alt=""><button>关闭</button></dialog>
+</main>
+  
+  <footer class="site-foot shell">
+    <div><a href="/stats/">31 篇笔记 · 138,887 字</a>
+    <span hidden>浏览 <b id="busuanzi_value_site_pv"></b> · 访客 <b id="busuanzi_value_site_uv"></b></span></div>
+    <div><span>本版上线 <time id="edition" datetime="2026-12-14T03:35:18Z">2026-12-14</time></span>
+    <span>© uphome · Hexo · <a href="/feed.xml">RSS</a></span></div>
+  </footer>
+  <div id="tracking" hidden data-counter="true" data-id="64b94289-7697-49b8-b835-5f24db5c11e0" data-src="https://cloud.umami.is/script.js"></div>
+</body>
+</html>
