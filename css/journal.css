@@ -54,6 +54,9 @@ button,summary {cursor:pointer}
 .markdown-body h3 {font-size:1.24em}
 .markdown-body :is(h1,h2,h3,h4) {scroll-margin-top:2rem}
 .markdown-body img {max-width:100%;height:auto;cursor:zoom-in}
+.post .markdown-body img[alt="插图"],
+.post .markdown-body img[src^="/images/notes/"] {display:block;margin-inline:auto}
+.post .markdown-body img + img[src^="/images/notes/"] {margin-top:1rem}
 .code-tools {font:13px var(--mono);color:var(--muted);margin:1rem 0 .35rem}
 .post footer {border-top:1px solid var(--rule);margin-top:3rem;padding-top:2rem}
 #progress {position:fixed;inset:0 0 auto;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0);z-index:3}
